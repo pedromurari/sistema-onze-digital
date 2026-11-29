@@ -9,5 +9,10 @@ Leia também o `AGENTS.md` da raiz do monorepo.
 - Texto público: sem gíria, sem número de resultado ou depoimento que não
   exista de verdade, sem afirmar certificação/auditoria de segurança que não
   tenha sido feita.
+- Banco: projeto Supabase `svhherbceqsccikhyqmq` (era o "Gratuito #24", parado desde
+  ago/2026, reaproveitado em 30/11/2026 para não criar projeto novo enquanto
+  havia fatura em atraso). Tabelas da plataforma: terapeutas, clientes,
+  sessoes, cobrancas, anotacoes, registro_acesso (migration em
+  `supabase/migrations`). As tabelas antigas do protótipo continuam lá: não mexer.
 - Lista de espera: `src/app/api/lista-espera` repassa para
   `www.idmpsi.com.br/api/lista-espera` (produto `plataforma-terapeutas`).
