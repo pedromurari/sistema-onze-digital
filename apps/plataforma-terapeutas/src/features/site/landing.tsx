@@ -114,8 +114,8 @@ function Topo() {
           ))}
         </nav>
         <div className='flex items-center gap-2'>
-          <a href='/dashboard/overview' className='text-muted-foreground hover:text-foreground hidden px-3 text-sm font-medium sm:block'>
-            Ver o painel
+          <a href='/entrar' className='text-muted-foreground hover:text-foreground hidden px-3 text-sm font-medium sm:block'>
+            Entrar
           </a>
           <button
             type='button'
