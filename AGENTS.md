@@ -76,6 +76,15 @@ Deploy próprio no Vercel ("seu-numerologo-igeo"), domínio dedicado fora da
 reorganização institutodespertamente.com.br/idmpsi.com.br. Leia
 `apps/seu-numerologo/AGENTS.md` antes de mexer lá.
 
+## `apps/plataforma-terapeutas/` — software de gestão para terapeutas (monorepo, outro app)
+
+Desde 30/11/2026: produto novo com marca própria (provisória "Setting by
+IDM", domínio usesetting.com.br), Next.js 16 separado, deploy próprio na
+Vercel e, quando tiver login, Supabase próprio (nunca o banco do CRM).
+Plano em `docs/plataforma-terapeutas/PLANO.md`; mapa no Obsidian em
+`Cerebro Onze Digital/Produto/Plataforma Terapeutas`. Leia
+`apps/plataforma-terapeutas/AGENTS.md` antes de mexer lá.
+
 ## Segurança — convenções deste projeto
 
 - RLS em toda tabela nova, e a tabela também precisa de `GRANT` pro papel
