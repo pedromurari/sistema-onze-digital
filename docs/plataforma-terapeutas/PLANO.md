@@ -1,4 +1,6 @@
-# Plataforma de gestão para terapeutas ("by IDM"): plano de construção
+# Despertaweb (plataforma de gestão para terapeutas, "by IDM"): plano de construção
+
+Nome e domínio decididos em 30/11/2026: **Despertaweb**, despertaweb.com.br.
 
 Criado em 29/11/2026. Base: conversa com o Pedro + pesquisa de mercado em
 `reports/mercado/plataforma-terapeutas-2026-11-29.md`.

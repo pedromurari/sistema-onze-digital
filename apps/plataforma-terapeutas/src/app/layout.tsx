@@ -16,7 +16,7 @@ const META_THEME_COLORS = {
 };
 
 export const metadata: Metadata = {
-  title: { default: 'Setting by IDM', template: '%s | Setting' },
+  title: { default: 'Despertaweb by IDM', template: '%s | Despertaweb' },
   description: 'Agenda, pagamentos, nota fiscal e presença online para terapeutas.'
 };
 

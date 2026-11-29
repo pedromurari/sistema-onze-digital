@@ -1,4 +1,4 @@
-# Plataforma para terapeutas (nome provisório: Setting by IDM)
+# Plataforma para terapeutas Despertaweb by IDM
 
 Software de gestão para terapeutas: agenda, link de agendamento, checkout
 próprio com conectores de pagamento, nota fiscal, ficha de clientes, link da

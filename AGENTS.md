@@ -78,8 +78,8 @@ reorganização institutodespertamente.com.br/idmpsi.com.br. Leia
 
 ## `apps/plataforma-terapeutas/` — software de gestão para terapeutas (monorepo, outro app)
 
-Desde 30/11/2026: produto novo com marca própria (provisória "Setting by
-IDM", domínio usesetting.com.br), Next.js 16 separado, deploy próprio na
+Desde 30/11/2026: produto novo com marca própria ("Despertaweb by
+IDM", domínio despertaweb.com.br), Next.js 16 separado, deploy próprio na
 Vercel e, quando tiver login, Supabase próprio (nunca o banco do CRM).
 Plano em `docs/plataforma-terapeutas/PLANO.md`; mapa no Obsidian em
 `Cerebro Onze Digital/Produto/Plataforma Terapeutas`. Leia

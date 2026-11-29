@@ -6,7 +6,7 @@ export const DEFAULT_THEME = 'setting';
 
 export const THEMES = [
   {
-    name: 'Setting',
+    name: 'Despertaweb',
     value: 'setting'
   },
   {

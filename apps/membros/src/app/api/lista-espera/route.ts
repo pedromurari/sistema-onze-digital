@@ -20,7 +20,7 @@ const PRODUTOS: Record<string, string> = {
   'practitioner-pnl': 'Practitioner em PNL',
   'idm-pelo-brasil-psicanalise': 'IDM pelo Brasil — Psicanálise presencial',
   'sociedade-idm': 'Sociedade IDM',
-  'plataforma-terapeutas': 'Plataforma para terapeutas (Setting)',
+  'plataforma-terapeutas': 'Despertaweb (plataforma para terapeutas)',
 }
 
 // Produtos que ainda não estão à venda: o lead fica só no canal da lista de
