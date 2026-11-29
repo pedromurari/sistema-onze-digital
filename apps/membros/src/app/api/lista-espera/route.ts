@@ -20,7 +20,13 @@ const PRODUTOS: Record<string, string> = {
   'practitioner-pnl': 'Practitioner em PNL',
   'idm-pelo-brasil-psicanalise': 'IDM pelo Brasil — Psicanálise presencial',
   'sociedade-idm': 'Sociedade IDM',
+  'plataforma-terapeutas': 'Plataforma para terapeutas (Setting)',
 }
+
+// Produtos que ainda não estão à venda: o lead fica só no canal da lista de
+// espera, fora do Kanban da vendedora (origem "Site Institucional").
+// Plataforma para terapeutas: pré-lançamento, decisão de 30/11/2026.
+const PRE_LANCAMENTO = new Set(['plataforma-terapeutas'])
 
 const soDigitos = (v: unknown) => String(v ?? '').replace(/\D/g, '')
 const texto = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
@@ -83,7 +89,8 @@ export async function POST(request: Request) {
     // caminho do /api/lead-psicanalise). Pedido do Pedro em 24/11/2026; antes
     // caía como "Site Institucional" e ninguém via. O canal continua
     // "Lista de espera — X" porque é dele que sai o disparo quando a turma abrir.
-    const ehTimeComercial = produtoCategoria === 'time_comercial'
+    const ehTimeComercial =
+      produtoCategoria === 'time_comercial' && !PRE_LANCAMENTO.has(texto(body.produto, 60))
     const canalGravado = canal
 
     // Mesma pessoa entrando duas vezes na mesma lista não vira dois leads.
@@ -99,6 +106,7 @@ export async function POST(request: Request) {
 
     const observacoes = [
       `Origem: site institucional — ${eventoSlug ? 'IDM pelo Brasil' : canal}`,
+      texto(body.perfil, 200) && `Perfil: ${texto(body.perfil, 200)}`,
       texto(body.referrer, 500) && `Referência: ${texto(body.referrer, 500)}`,
       texto(body.utm_source, 100) && `UTM Source: ${texto(body.utm_source, 100)}`,
       texto(body.utm_campaign, 150) && `UTM Campaign: ${texto(body.utm_campaign, 150)}`,
