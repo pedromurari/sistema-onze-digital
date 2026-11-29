@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Despertaweb">
+  <rect width="64" height="64" rx="16" fill="#1F5C4A"/>
+  <clipPath id="c"><rect x="0" y="0" width="64" height="38"/></clipPath>
+  <circle cx="32" cy="38" r="12" fill="#E8875A" clip-path="url(#c)"/>
+  <line x1="16.5" y1="32.36" x2="11.33" y2="30.48" stroke="#F7F1E6" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="22.54" y1="24.48" x2="19.38" y2="19.98" stroke="#F7F1E6" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="32.0" y1="21.5" x2="32.0" y2="16.0" stroke="#F7F1E6" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="41.46" y1="24.48" x2="44.62" y2="19.98" stroke="#F7F1E6" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="47.5" y1="32.36" x2="52.67" y2="30.48" stroke="#F7F1E6" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M12 38 H52" stroke="#F7F1E6" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="23" cy="47.5" r="2.3" fill="#F7F1E6" opacity=".5"/>
+  <circle cx="32" cy="47.5" r="2.3" fill="#F7F1E6" opacity=".85"/>
+  <circle cx="41" cy="47.5" r="2.3" fill="#F7F1E6" opacity=".5"/>
+</svg>

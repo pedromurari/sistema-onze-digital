@@ -29,6 +29,7 @@ import {
   IconX
 } from '@tabler/icons-react';
 import { MARCA } from '@/config/marca';
+import { Logotipo } from '@/components/logo';
 
 /* ------------------------------------------------------------------ */
 /* utilidades                                                          */
@@ -97,14 +98,8 @@ function Topo() {
       className={`fixed inset-x-0 top-0 z-50 transition-all ${rolou ? 'bg-background/80 border-b backdrop-blur-xl' : 'bg-transparent'}`}
     >
       <div className='mx-auto flex h-16 max-w-6xl items-center justify-between px-5'>
-        <a href='#' className='flex items-center gap-2.5'>
-          <span className='bg-primary text-primary-foreground grid size-9 place-items-center rounded-xl text-base font-bold'>
-            {MARCA.nome.slice(0, 1)}
-          </span>
-          <span className='leading-none'>
-            <span className='block text-lg font-semibold'>{MARCA.nome}</span>
-            <span className='text-muted-foreground block text-[11px]'>{MARCA.assinatura}</span>
-          </span>
+        <a href='#' className='flex items-center'>
+          <Logotipo />
         </a>
         <nav className='hidden items-center gap-7 text-sm font-medium md:flex'>
           {links.map(([t, id]) => (
@@ -954,11 +949,9 @@ function Rodape() {
   return (
     <footer className='border-t py-12'>
       <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 text-sm'>
-        <div className='flex items-center gap-2.5'>
-          <span className='bg-primary text-primary-foreground grid size-8 place-items-center rounded-lg font-bold'>{MARCA.nome.slice(0, 1)}</span>
-          <span>
-            <b>{MARCA.nome}</b> <span className='text-muted-foreground'>{MARCA.assinatura} · Instituto Despertamente</span>
-          </span>
+        <div className='flex items-center gap-3'>
+          <Logotipo assinatura={false} tamanho='sm' />
+          <span className='text-muted-foreground'>{MARCA.assinatura} · Instituto Despertamente</span>
         </div>
         <span className='text-muted-foreground'>© {new Date().getFullYear()} · Feito para quem cuida de pessoas</span>
       </div>
