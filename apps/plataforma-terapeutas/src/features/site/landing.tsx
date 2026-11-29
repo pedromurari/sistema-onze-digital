@@ -99,7 +99,7 @@ function Topo() {
     >
       <div className='mx-auto flex h-16 max-w-6xl items-center justify-between px-5'>
         <a href='#' className='flex items-center'>
-          <Logotipo />
+          <Logotipo className='h-11' />
         </a>
         <nav className='hidden items-center gap-7 text-sm font-medium md:flex'>
           {links.map(([t, id]) => (
@@ -950,7 +950,7 @@ function Rodape() {
     <footer className='border-t py-12'>
       <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 text-sm'>
         <div className='flex items-center gap-3'>
-          <Logotipo assinatura={false} tamanho='sm' />
+          <Logotipo assinatura={false} className='h-7' />
           <span className='text-muted-foreground'>{MARCA.assinatura} · Instituto Despertamente</span>
         </div>
         <span className='text-muted-foreground'>© {new Date().getFullYear()} · Feito para quem cuida de pessoas</span>

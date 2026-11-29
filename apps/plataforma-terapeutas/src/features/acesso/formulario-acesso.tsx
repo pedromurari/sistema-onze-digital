@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { IconArrowRight, IconCheck, IconLock } from '@tabler/icons-react';
 import { MARCA } from '@/config/marca';
-import { Simbolo } from '@/components/logo';
+import { Logotipo } from '@/components/logo';
 import { supabaseConfigurado } from '@/lib/supabase/config';
 import { criarClienteNavegador } from '@/lib/supabase/client';
 
@@ -93,14 +93,8 @@ export function FormularioAcesso({ modo }: { modo: Modo }) {
       <div className='bg-primary text-primary-foreground relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-between'>
         <div className='absolute -top-32 -right-32 size-96 rounded-full bg-white/10 blur-3xl' />
         <div className='absolute -bottom-40 -left-24 size-96 rounded-full bg-black/10 blur-3xl' />
-        <Link href='/' className='relative flex items-center gap-3'>
-          <span className='rounded-2xl bg-white/10 p-1'>
-            <Simbolo className='size-10' />
-          </span>
-          <span className='leading-none'>
-            <span className='block text-xl font-bold tracking-tight'>despertaweb</span>
-            <span className='block text-xs opacity-75'>{MARCA.assinatura}</span>
-          </span>
+        <Link href='/' className='relative flex items-center'>
+          <Logotipo sobreVerde className='h-14' />
         </Link>
         <div className='relative max-w-md'>
           <h2 className='font-titulo text-4xl leading-tight font-semibold'>
