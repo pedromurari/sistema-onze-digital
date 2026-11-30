@@ -16,18 +16,16 @@ import {
 } from '@/components/ui/infobar';
 
 // Default/fallback data when no content is set
-const defaultData = {
-  title: 'Documentation',
+const defaultData: { title: string; sections: { title: string; description?: string; links?: { title: string; url: string }[] }[] } = {
+  title: 'Ajuda',
   sections: [
     {
-      title: 'Getting Started',
-      description: 'Learn how to get started with this application.',
-      links: [
-        {
-          title: 'Installation Guide',
-          url: '#'
-        }
-      ]
+      title: 'Primeiros passos',
+      description: 'Cadastre seus clientes em Clientes, marque as sessões na Agenda e registre os pagamentos na ficha de cada cliente.'
+    },
+    {
+      title: 'Atende pelo Divã IDM?',
+      description: 'Na Agenda, conecte com o mesmo WhatsApp e PIN do painel do Divã para ver as sessões vendidas pelo IDM.'
     }
   ]
 };
@@ -65,7 +63,7 @@ export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof
                     {section.links && section.links.length > 0 && (
                       <div className='flex flex-col gap-2'>
                         <h4 className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
-                          Learn more
+                          Saiba mais
                         </h4>
                         <ul className='flex flex-col gap-1.5'>
                           {section.links.map((link) => (
@@ -88,7 +86,7 @@ export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof
                 ))
               ) : (
                 <div className='text-muted-foreground px-2 py-4 text-center text-sm'>
-                  No content available
+                  Nada por aqui
                 </div>
               )}
             </div>

@@ -119,9 +119,9 @@ export function Agenda() {
     .sort((a, b) => (a.data_sessao + a.horario_inicio).localeCompare(b.data_sessao + b.horario_inicio))
     .slice(0, 5);
 
-  const rotuloSemana = `${new Date(`${dias[0]}T12:00:00Z`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' })} – ${new Date(
+  const rotuloSemana = `${new Date(`${dias[0]}T12:00:00Z`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).replace(' de ', ' ').replace('.', '')} – ${new Date(
     `${dias[6]}T12:00:00Z`
-  ).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+  ).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(' de ', ' ').replace('.', '')}`;
 
   const horas = Array.from({ length: HORA_FIM - HORA_INICIO }, (_, i) => HORA_INICIO + i);
   const expirou = painel.error instanceof DivaExpirou;
@@ -190,7 +190,7 @@ export function Agenda() {
               <Button variant='outline' size='icon-sm' aria-label='Próxima semana' onClick={() => setSemana(somarDias(semana, 7))}>
                 <IconChevronRight />
               </Button>
-              <span className='ml-2 text-sm font-medium capitalize'>{rotuloSemana}</span>
+              <span className='ml-2 text-sm font-medium'>{rotuloSemana}</span>
             </div>
             <div className='text-muted-foreground flex flex-wrap items-center gap-3 text-xs'>
               <span className='flex items-center gap-1.5'>
