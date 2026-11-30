@@ -18,7 +18,7 @@ export function MatriculasCTA() {
           <GraduationCap className="w-4.5 h-4.5" style={{ color: '#FFB800' }} />
         </span>
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: '#FFB800' }}>
-          Matrículas abertas
+          Black IDM · matrículas abertas
         </p>
       </div>
 
@@ -27,8 +27,9 @@ export function MatriculasCTA() {
           Formação em Psicanálise
         </h3>
         <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.55)' }}>
-          Continue sua jornada e se aprofunde na Psicanálise Prática. Mensalidades de{' '}
-          <strong className="text-white">R$ 150,00 no boleto</strong>.
+          Continue sua jornada e se aprofunde na Psicanálise Prática. Condição de Black Friday:{' '}
+          <strong className="text-white">15x de R$ 139,00 no boleto</strong> ou{' '}
+          <strong className="text-white">R$ 1.500,00 à vista no Pix</strong>.
         </p>
       </div>
 
