@@ -26,6 +26,8 @@
  */
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { lerTxidWorkshop } from '../_shared/efi-pix.ts';
+import { baixarWorkshop } from '../_shared/workshop-baixa.ts';
 
 const UA = 'IDM-CRM/1.0';
 const HOSTS = {
@@ -198,6 +200,23 @@ serve(async (req) => {
         continue;
       }
 
+      // Workshop (30/11/2026): txid `ws`/`wu` + uuid. Como `w` não é
+      // hexadecimal, nunca colide com o txid de parcela (uuid puro). A
+      // consulta acima já confirmou CONCLUIDA; a baixa confere o valor.
+      const ws = lerTxidWorkshop(txid);
+      if (ws) {
+        const res = await baixarWorkshop(sb, {
+          inscricaoId: ws.inscricaoId,
+          tipo: ws.tipo,
+          valorPagoCentavos: Math.round(Number(cob?.valor?.original ?? 0) * 100),
+          referencia: txid,
+          gateway: 'efi',
+        });
+        await gravar({ acao: res.aplicada ? 'baixa' : 'ignorado', detalhe: `workshop ${ws.tipo}: ${res.motivo}` });
+        resultados.push({ txid, workshop: ws.tipo, baixa: res.aplicada });
+        continue;
+      }
+
       const pagamentoId = txidParaUuid(txid);
       if (!pagamentoId) { await gravar({ acao: 'erro', detalhe: 'txid fora do formato de pagamentos.id' }); continue; }
 
@@ -235,10 +254,35 @@ serve(async (req) => {
 
       if (upErr) { await gravar({ pagamento_id: parcela.id, acao: 'erro', detalhe: `baixa falhou: ${upErr.message}` }); continue; }
 
+      // Pagou o PIX -> cancela o boleto da mesma parcela (30/11/2026).
+      // Espelho do que o efi-webhook faz no sentido contrario. Na Efi as
+      // duas cobrancas sao independentes e o checkout mostra as duas, entao
+      // sem isso o aluno consegue pagar o boleto depois de ja ter pago o
+      // Pix. Falha aqui nao desfaz a baixa.
+      let cancelIrma: unknown = null;
+      try {
+        const rc = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/efi-cobranca-gerar`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-financeiro-key': Deno.env.get('FINANCEIRO_INSTANCE_KEY') ?? 'financeiro-only-idm-2026',
+          },
+          body: JSON.stringify({ acao: 'cancelar_irma', pagamento_id: parcela.id, pago: 'pix', ambiente: amb }),
+          signal: AbortSignal.timeout(30_000),
+        });
+        cancelIrma = await rc.json().catch(() => ({ erro: 'resposta ilegivel' }));
+      } catch (e) {
+        cancelIrma = { erro: (e as Error).message };
+        console.error('efi-pix-webhook: falha ao cancelar o boleto irmao', parcela.id, e);
+      }
+
       await confirmarPagamento(sb, parcela as any).catch((e) =>
         console.error('efi-pix-webhook: falha na confirmacao', parcela.id, e));
 
-      await gravar({ pagamento_id: parcela.id, acao: 'baixa', detalhe: `parcela ${parcela.numero_parcela} paga via Pix` });
+      await gravar({
+        pagamento_id: parcela.id, acao: 'baixa',
+        detalhe: `parcela ${parcela.numero_parcela} paga via Pix | cancelamento do boleto irmao: ${JSON.stringify(cancelIrma)}`.slice(0, 900),
+      });
       resultados.push({ txid, baixa: true, parcela: parcela.numero_parcela });
     }
 

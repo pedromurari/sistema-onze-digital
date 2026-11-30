@@ -39,6 +39,7 @@ const WebinarioSala     = React.lazy(() => import("./pages/webinario/WebinarioSa
 const WebinarioOferta   = React.lazy(() => import("./pages/webinario/WebinarioOferta"));
 const WorkshopCaptura   = React.lazy(() => import("./pages/WorkshopCaptura"));
 const WorkshopConfirmacao = React.lazy(() => import("./pages/WorkshopConfirmacao"));
+const WorkshopCheckout  = React.lazy(() => import("./pages/WorkshopCheckout"));
 const DivaCaptura      = React.lazy(() => import("./pages/DivaCaptura"));
 const DivaConfirmacao  = React.lazy(() => import("./pages/DivaConfirmacao"));
 const DivaTerapeutaPainel = React.lazy(() => import("./pages/DivaTerapeutaPainel"));
@@ -147,6 +148,7 @@ const App = () => (
               <Route path="/turma/:slug/obrigado"         element={<TurmaObrigado />} />
               <Route path="/npa/:slug"                    element={<NPACaptura />} />
               <Route path="/workshop/:slug"               element={<WorkshopCaptura />} />
+              <Route path="/workshop/:slug/inscricao"     element={<WorkshopCheckout />} />
               <Route path="/workshop/confirmacao/:inscricaoId" element={<WorkshopConfirmacao />} />
               <Route path="/diva"                         element={<DivaCaptura />} />
               <Route path="/diva/confirmacao/:leadId"      element={<DivaConfirmacao />} />
