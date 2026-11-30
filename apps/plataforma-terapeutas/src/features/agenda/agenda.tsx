@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { IconChevronLeft, IconChevronRight, IconPlugConnected, IconPlus, IconRefresh } from '@tabler/icons-react';
+import { IconCalendarCheck, IconChevronLeft, IconChevronRight, IconPlugConnected, IconPlus, IconRefresh } from '@tabler/icons-react';
 import PageContainer from '@/components/layout/page-container';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,11 +13,14 @@ import { supabaseConfigurado } from '@/lib/supabase/config';
 import { STATUS_SESSAO, useClientes, useSessoesPeriodo, type SessaoAgenda } from '@/features/clientes/dados';
 import { DialogoSessao } from '@/features/clientes/dialogos';
 import { DialogoConectarDiva } from './conectar-diva';
-import { DivaExpirou, useConexaoDiva, useDesconectarDiva, usePainelDiva, type SessaoDiva } from './diva';
+import { toast } from 'sonner';
+import { DivaExpirou, useConexaoDiva, useDesconectarDiva, usePainelDiva, useSalvarDisponibilidadeDiva, type SessaoDiva } from './diva';
 
 const HORA_INICIO = 7;
 const HORA_FIM = 22;
 const ALTURA_HORA = 52; // px
+type Livre = { data: string; horario_inicio: string; horario_fim: string };
+
 const DIAS_CURTOS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
 /** Soma dias numa data 'AAAA-MM-DD' sem depender do fuso do navegador. */
@@ -45,6 +48,8 @@ type Bloco = {
   tipo: 'propria' | 'diva' | 'livre';
   status?: string;
   sessao?: SessaoAgenda;
+  /** horário livre do Divã: chave 'AAAA-MM-DD|HH:MM' */
+  livreChave?: string;
 };
 
 const estilo: Record<Bloco['tipo'], string> = {
@@ -67,6 +72,52 @@ export function Agenda() {
 
   const [conectarAberto, setConectarAberto] = useState(false);
   const [dialogo, setDialogo] = useState<{ sessao?: SessaoAgenda; sugestao?: { data: string; hora: string } } | null>(null);
+  const salvarHorarios = useSalvarDisponibilidadeDiva(conexao.data);
+
+  // Edição dos horários livres do Divã: rascunho com todos os horários livres
+  // da janela de 30 dias do Divã; salvar manda a lista inteira.
+  const [rascunho, setRascunho] = useState<Map<string, Livre> | null>(null);
+  const editando = rascunho !== null;
+  const janela = painel.data?.janela;
+
+  function comecarEdicao() {
+    const mapa = new Map<string, Livre>();
+    for (const h of painel.data?.disponibilidade ?? []) {
+      if (h.status !== 'livre') continue;
+      const l = { data: h.data, horario_inicio: h.horario_inicio.slice(0, 5), horario_fim: h.horario_fim.slice(0, 5) };
+      mapa.set(`${l.data}|${l.horario_inicio}`, l);
+    }
+    setRascunho(mapa);
+  }
+
+  function alternarHora(dia: string, hora: number) {
+    if (!rascunho || !janela) return;
+    if (dia < janela.hoje || dia > janela.limite) {
+      toast.info('O Divã aceita horários a partir de hoje e até 30 dias para frente.');
+      return;
+    }
+    const ini = `${String(hora).padStart(2, '0')}:00`;
+    if (dia === janela.hoje && minutos(ini) <= minutos(horaSP(new Date()))) {
+      toast.info('Esse horário já passou.');
+      return;
+    }
+    const chave = `${dia}|${ini}`;
+    const novo = new Map(rascunho);
+    if (novo.has(chave)) novo.delete(chave);
+    else novo.set(chave, { data: dia, horario_inicio: ini, horario_fim: `${String(hora + 1).padStart(2, '0')}:00` });
+    setRascunho(novo);
+  }
+
+  async function salvarEdicao() {
+    if (!rascunho) return;
+    try {
+      await salvarHorarios.mutateAsync([...rascunho.values()]);
+      toast.success(`Horários salvos no Divã (${rascunho.size}).`);
+      setRascunho(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível salvar no Divã.');
+    }
+  }
 
   const blocos = useMemo<Bloco[]>(() => {
     const lista: Bloco[] = [];
@@ -98,20 +149,25 @@ export function Agenda() {
         tipo: 'diva'
       });
     }
-    for (const [i, h] of (painel.data?.disponibilidade ?? []).entries()) {
-      if (h.status !== 'livre' || !dias.includes(h.data)) continue;
+    const livres: Livre[] = rascunho
+      ? [...rascunho.values()]
+      : (painel.data?.disponibilidade ?? []).filter((h) => h.status === 'livre');
+    for (const h of livres) {
+      if (!dias.includes(h.data)) continue;
+      const chave = `${h.data}|${h.horario_inicio.slice(0, 5)}`;
       lista.push({
-        chave: `livre-${i}`,
+        chave: `livre-${chave}`,
         dia: h.data,
         ini: minutos(h.horario_inicio),
         fim: minutos(h.horario_fim),
         titulo: 'Livre no Divã',
         detalhe: `${h.horario_inicio.slice(0, 5)}–${h.horario_fim.slice(0, 5)}`,
-        tipo: 'livre'
+        tipo: 'livre',
+        livreChave: chave
       });
     }
     return lista.sort((a, b) => a.ini - b.ini);
-  }, [proprias.data, painel.data, dias]);
+  }, [proprias.data, painel.data, dias, rascunho]);
 
   const aCombinar = (painel.data?.sessoes ?? []).filter((s) => !s.data_sessao);
   const proximasDiva = (painel.data?.sessoes ?? [])
@@ -127,6 +183,14 @@ export function Agenda() {
   const expirou = painel.error instanceof DivaExpirou;
 
   function abrirBloco(b: Bloco) {
+    if (editando) {
+      if (b.tipo === 'livre' && b.livreChave && rascunho) {
+        const novo = new Map(rascunho);
+        novo.delete(b.livreChave);
+        setRascunho(novo);
+      }
+      return;
+    }
     if (b.tipo === 'propria' && b.sessao) setDialogo({ sessao: b.sessao });
   }
 
@@ -141,7 +205,9 @@ export function Agenda() {
       className={cn(
         'overflow-hidden rounded-md border-l-[3px] px-1.5 py-1 text-left text-[11px] leading-tight transition',
         estilo[b.tipo],
-        b.tipo !== 'propria' && 'cursor-default',
+        b.tipo !== 'propria' && !(editando && b.tipo === 'livre') && 'cursor-default',
+        editando && b.tipo === 'livre' && 'hover:border-destructive hover:bg-destructive/10',
+        editando && b.tipo !== 'livre' && 'opacity-50',
         b.status === 'falta' && 'opacity-60',
         posicionado ? 'absolute right-0.5 left-0.5' : 'w-full'
       )}
@@ -209,6 +275,23 @@ export function Agenda() {
             </div>
           </div>
 
+          {editando && (
+            <div className='flex flex-wrap items-center justify-between gap-2 border-b bg-emerald-500/10 px-3 py-2 text-sm'>
+              <span>
+                <strong>Editando seus horários do Divã.</strong> Clique numa hora vazia para abrir, ou num horário verde para fechar. Vale de
+                hoje até 30 dias.
+              </span>
+              <div className='flex gap-2'>
+                <Button size='sm' variant='outline' onClick={() => setRascunho(null)}>
+                  Cancelar
+                </Button>
+                <Button size='sm' onClick={salvarEdicao} disabled={salvarHorarios.isPending}>
+                  {salvarHorarios.isPending ? 'Salvando...' : `Salvar no Divã (${rascunho?.size ?? 0})`}
+                </Button>
+              </div>
+            </div>
+          )}
+
           {/* Semana (tela média para cima) */}
           <div className='hidden overflow-x-auto md:block'>
             <div className='min-w-[720px]'>
@@ -236,7 +319,9 @@ export function Agenda() {
                         key={h}
                         className='hover:bg-muted/60 cursor-pointer border-b border-dashed'
                         style={{ height: ALTURA_HORA }}
-                        onClick={() => setDialogo({ sugestao: { data: d, hora: `${String(h).padStart(2, '0')}:00` } })}
+                        onClick={() =>
+                          editando ? alternarHora(d, h) : setDialogo({ sugestao: { data: d, hora: `${String(h).padStart(2, '0')}:00` } })
+                        }
                       />
                     ))}
                     {blocos.filter((b) => b.dia === d && b.fim > HORA_INICIO * 60 && b.ini < HORA_FIM * 60).map((b) => blocoVisual(b, true))}
@@ -337,6 +422,11 @@ export function Agenda() {
                         ))}
                       </ul>
                     </div>
+                  )}
+                  {!editando && (
+                    <Button className='w-full' variant='outline' onClick={comecarEdicao}>
+                      <IconCalendarCheck /> Editar meus horários livres
+                    </Button>
                   )}
                   <div className='flex items-center justify-between pt-1'>
                     <Button size='sm' variant='ghost' onClick={() => painel.refetch()}>

@@ -21,7 +21,8 @@ const NOMES: Record<string, string> = {
   'meu-site': 'Meu site',
   guardiao: 'Guardião',
   sociedade: 'Sociedade IDM',
-  configuracoes: 'Configurações'
+  configuracoes: 'Configurações',
+  admin: 'Admin'
 };
 const routeMapping: Record<string, BreadcrumbItem[]> = {};
 

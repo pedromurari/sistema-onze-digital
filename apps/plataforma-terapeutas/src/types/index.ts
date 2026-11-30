@@ -20,6 +20,8 @@ export interface NavItem {
   isActive?: boolean;
   items?: NavItem[];
   access?: PermissionCheck;
+  /** Só aparece para a equipe IDM (admin). */
+  soAdmin?: boolean;
 }
 
 export interface NavGroup {

@@ -32,5 +32,9 @@ export const navGroups: NavGroup[] = [
       { title: 'Sociedade IDM', url: '/dashboard/sociedade', icon: 'sociedade', isActive: false, items: [] },
       { title: 'Configurações', url: '/dashboard/configuracoes', icon: 'settings', isActive: false, items: [] }
     ]
+  },
+  {
+    label: 'Equipe IDM',
+    items: [{ title: 'Admin', url: '/dashboard/admin', icon: 'lock', isActive: false, items: [], soAdmin: true }]
   }
 ];
