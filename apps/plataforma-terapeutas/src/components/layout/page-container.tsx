@@ -6,7 +6,7 @@ function PageSkeleton() {
   return (
     <div
       role='status'
-      aria-label='Loading page'
+      aria-label='Carregando'
       className='flex flex-1 animate-pulse flex-col gap-4'
     >
       <div className='flex flex-col gap-2'>
@@ -42,7 +42,7 @@ export default function PageContainer({
       <div role='status' className='flex flex-1 items-center justify-center p-4 md:px-6'>
         {accessFallback ?? (
           <div className='text-muted-foreground text-center text-lg'>
-            You do not have access to this page.
+            Você não tem acesso a esta página.
           </div>
         )}
       </div>

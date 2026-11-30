@@ -28,7 +28,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const cookieStore = await cookies();
   const activeThemeValue = cookieStore.get('active_theme')?.value;
   const isValidTheme = THEMES.some((t) => t.value === activeThemeValue);
-  const themeToApply = isValidTheme ? activeThemeValue! : DEFAULT_THEME;
+  // Design fixo da marca: ignora qualquer tema antigo guardado no navegador.
+  const themeToApply = DEFAULT_THEME;
 
   return (
     <html lang='pt-BR' suppressHydrationWarning data-theme={themeToApply}>
