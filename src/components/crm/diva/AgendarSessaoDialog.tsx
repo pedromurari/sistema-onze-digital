@@ -6,6 +6,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { CheckCircle2 } from 'lucide-react';
 
 function hhmm(v: string) { return v.slice(0, 5); }
 function dataBR(iso: string) {
@@ -14,6 +16,11 @@ function dataBR(iso: string) {
 }
 function hoje(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+}
+function somarUmaHora(hhmmStr: string): string {
+  const [h, m] = hhmmStr.split(':').map(Number);
+  const total = Math.min(h + 1, 23);
+  return `${String(total).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
 async function avisarTerapetaAgendamento(
@@ -83,9 +90,16 @@ export function AgendarSessaoDialog(props: Props) {
   const [vendaEscolhida, setVendaEscolhida] = useState('');
   const [carregando, setCarregando] = useState(false);
   const [salvando, setSalvando] = useState(false);
+  // "Já aconteceu" -- pra sessão que rolou de verdade (às vezes combinada
+  // direto com a terapeuta, fora do que ela cadastrou como livre) mas não
+  // tem horário livre batendo pra Camila escolher. Em vez de ficar pendente
+  // pra sempre, registra a data que já aconteceu direto.
+  const [dataRealizada, setDataRealizada] = useState('');
+  const [horarioRealizada, setHorarioRealizada] = useState('09:00');
+  const [marcandoRealizada, setMarcandoRealizada] = useState(false);
 
   useEffect(() => {
-    if (!open) { setSelecionados([]); setVendaEscolhida(''); return; }
+    if (!open) { setSelecionados([]); setVendaEscolhida(''); setDataRealizada(''); setHorarioRealizada('09:00'); return; }
     if (props.mode !== 'porVenda') return;
     setCarregando(true);
     void supabase.from('diva_disponibilidade_dias' as never)
@@ -149,6 +163,25 @@ export function AgendarSessaoDialog(props: Props) {
     }
   };
 
+  const marcarRealizada = async () => {
+    if (props.mode !== 'porVenda' || !dataRealizada || marcandoRealizada) return;
+    setMarcandoRealizada(true);
+    const horarioFim = somarUmaHora(horarioRealizada);
+    const { error } = await supabase.from('diva_disponibilidade_dias' as never).insert({
+      terapeuta_id: props.venda.terapeuta_id,
+      data: dataRealizada,
+      horario_inicio: horarioRealizada,
+      horario_fim: horarioFim,
+      status: 'ocupado',
+      sessao_id: props.venda.id,
+    } as never);
+    setMarcandoRealizada(false);
+    if (error) { toast.error('Não foi possível marcar: ' + error.message); return; }
+    toast.success('Sessão marcada como realizada.');
+    onOpenChange(false);
+    onConfirmado();
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
@@ -176,6 +209,21 @@ export function AgendarSessaoDialog(props: Props) {
                 ))}
               </div>
             )}
+
+            <div className="rounded-lg border border-dashed border-border/70 p-3 space-y-2">
+              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Já aconteceu e não tem horário livre batendo?
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Input type="date" value={dataRealizada} onChange={e => setDataRealizada(e.target.value)} className="h-9 w-auto" />
+                <Input type="time" value={horarioRealizada} onChange={e => setHorarioRealizada(e.target.value)} className="h-9 w-auto" />
+                <Button size="sm" variant="secondary" onClick={() => void marcarRealizada()} disabled={!dataRealizada || marcandoRealizada}>
+                  {marcandoRealizada ? 'Marcando...' : 'Marcar como realizada'}
+                </Button>
+              </div>
+              <p className="text-[11px] text-muted-foreground">Registra 1 sessão dessa venda como feita nessa data, mesmo sem a terapeuta ter esse horário cadastrado como livre.</p>
+            </div>
+
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
               <Button onClick={() => void confirmar()} disabled={salvando || selecionados.length === 0}>
