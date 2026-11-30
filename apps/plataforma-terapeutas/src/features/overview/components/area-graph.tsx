@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
 import React from 'react';
 
-const chartData = [
+const demo = [
   { month: 'Jan', desktop: 6200, mobile: 900 },
   { month: 'Fev', desktop: 6800, mobile: 700 },
   { month: 'Mar', desktop: 7400, mobile: 1100 },
@@ -39,16 +39,25 @@ const chartConfig = {
   }
 } satisfies ChartConfig;
 
-export function AreaGraph() {
+type Ponto = { month: string; desktop: number; mobile: number };
+
+export function AreaGraph({ dados }: { dados?: Ponto[] }) {
+  const chartData = dados ?? demo;
+  const atual = chartData[chartData.length - 1]?.desktop ?? 0;
+  const anterior = chartData[chartData.length - 2]?.desktop ?? 0;
+  const variacao = anterior > 0 ? Math.round(((atual - anterior) / anterior) * 1000) / 10 : null;
   return (
     <Card>
       <CardHeader>
         <CardTitle>
           Faturamento
-          <Badge variant='outline'>
-            <Icons.trendingUp />
-            +8,6%
-          </Badge>
+          {variacao !== null && (
+            <Badge variant='outline'>
+              {variacao >= 0 ? <Icons.trendingUp /> : <Icons.trendingDown />}
+              {variacao >= 0 ? '+' : ''}
+              {variacao.toLocaleString('pt-BR')}%
+            </Badge>
+          )}
         </CardTitle>
         <CardDescription>Recebido e a receber, mês a mês (R$)</CardDescription>
       </CardHeader>

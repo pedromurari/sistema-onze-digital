@@ -12,7 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
 
-const chartData = [
+const demo = [
   { browser: 'chrome', visitors: 14, fill: 'var(--color-chrome)' },
   { browser: 'safari', visitors: 11, fill: 'var(--color-safari)' },
   { browser: 'firefox', visitors: 9, fill: 'var(--color-firefox)' },
@@ -46,7 +46,15 @@ const chartConfig = {
   }
 } satisfies ChartConfig;
 
-export function PieGraph() {
+type Origens = Record<'chrome' | 'safari' | 'firefox' | 'edge' | 'other', number>;
+
+export function PieGraph({ origens }: { origens?: Origens }) {
+  const chartData = origens
+    ? (Object.keys(origens) as (keyof Origens)[])
+        .filter((k) => origens[k] > 0)
+        .map((k) => ({ browser: k, visitors: origens[k], fill: `var(--color-${k})` }))
+    : demo;
+  const total = chartData.reduce((t, p) => t + p.visitors, 0);
   return (
     <Card className='flex h-full flex-col'>
       <CardHeader className='items-center pb-0'>
@@ -54,12 +62,15 @@ export function PieGraph() {
           De onde vêm seus clientes
           <Badge variant='outline'>
             <Icons.trendingUp />
-            44 ativos
+            {total} {total === 1 ? 'ativo' : 'ativos'}
           </Badge>
         </CardTitle>
         <CardDescription>Origem dos clientes ativos</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 items-center justify-center pb-0'>
+        {total === 0 ? (
+          <p className='text-muted-foreground py-16 text-center text-sm'>Cadastre seus clientes com a origem para ver de onde eles vêm.</p>
+        ) : (
         <ChartContainer
           config={chartConfig}
           className='[&_.recharts-text]:fill-background mx-auto aspect-square max-h-[300px] min-h-[250px]'
@@ -85,6 +96,7 @@ export function PieGraph() {
             </Pie>
           </PieChart>
         </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );

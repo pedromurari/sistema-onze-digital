@@ -12,7 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
 
-const chartData = [
+const demo = [
   { month: 'Jul', desktop: 58, mobile: 6 },
   { month: 'Ago', desktop: 63, mobile: 5 },
   { month: 'Set', desktop: 66, mobile: 4 },
@@ -32,16 +32,24 @@ const chartConfig = {
   }
 } satisfies ChartConfig;
 
-export function BarGraph() {
+type Ponto = { month: string; desktop: number; mobile: number };
+
+export function BarGraph({ dados }: { dados?: Ponto[] }) {
+  const chartData = dados ?? demo;
+  const realizadas = chartData.reduce((t, p) => t + p.desktop, 0);
+  const faltas = chartData.reduce((t, p) => t + p.mobile, 0);
+  const presenca = realizadas + faltas > 0 ? Math.round((realizadas / (realizadas + faltas)) * 100) : null;
   return (
     <Card>
       <CardHeader>
         <CardTitle>
           Sessões
-          <Badge variant='outline'>
-            <Icons.trendingUp />
-            96% presença
-          </Badge>
+          {presenca !== null && (
+            <Badge variant='outline'>
+              <Icons.trendingUp />
+              {presenca}% presença
+            </Badge>
+          )}
         </CardTitle>
         <CardDescription>Realizadas e faltas nos últimos 6 meses</CardDescription>
       </CardHeader>
