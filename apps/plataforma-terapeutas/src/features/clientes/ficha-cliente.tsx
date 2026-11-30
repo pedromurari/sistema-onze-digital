@@ -9,6 +9,7 @@ import {
   IconBrandWhatsapp,
   IconCalendarPlus,
   IconCash,
+  IconLink,
   IconLock,
   IconNotes,
   IconPencil,
@@ -23,6 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { dataSP, horaSP, reais } from '@/lib/datas';
+import { criarClienteNavegador } from '@/lib/supabase/client';
 import {
   FORMAS,
   ORIGENS,
@@ -143,6 +145,19 @@ export function FichaCliente({ id }: { id: string }) {
     }
   }
 
+  async function copiarLinkPagamento(c: Cobranca) {
+    const { data: pix } = await criarClienteNavegador().from('conectores_pix').select('terapeuta_id').maybeSingle();
+    if (!pix) {
+      toast.error('Conecte a sua chave Pix em Conectores para gerar links de pagamento.', {
+        action: { label: 'Conectores', onClick: () => router.push('/dashboard/conectores') }
+      });
+      return;
+    }
+    const link = `${window.location.origin}/p/${c.id}`;
+    await navigator.clipboard.writeText(link);
+    toast.success('Link de pagamento copiado. É só mandar para o cliente.');
+  }
+
   async function marcarPago(c: Cobranca) {
     try {
       await salvarCobranca.mutateAsync({ ...c, status: 'paga', forma: c.forma ?? 'pix_manual', pago_em: new Date().toISOString() });
@@ -202,6 +217,11 @@ export function FichaCliente({ id }: { id: string }) {
         </Badge>
       </div>
       <div className='flex opacity-0 transition group-hover:opacity-100 max-md:opacity-100'>
+        {c.status === 'aberta' && (
+          <Button variant='ghost' size='sm' onClick={() => copiarLinkPagamento(c)} title='Copiar link de pagamento por Pix'>
+            <IconLink /> Link
+          </Button>
+        )}
         {c.status === 'aberta' && (
           <Button variant='ghost' size='sm' onClick={() => marcarPago(c)}>
             Pago
