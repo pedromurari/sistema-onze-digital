@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { diaSP } from '@/lib/datas';
-import { FORMAS, STATUS_SESSAO, useSalvarCobranca, useSalvarSessao, type Cobranca, type Sessao } from './dados';
+import { FORMAS, STATUS_SESSAO, useExcluir, useSalvarCobranca, useSalvarSessao, type Cobranca, type Sessao } from './dados';
 import { selectClasse } from './formulario-cliente';
 
 const agoraHora = () =>
@@ -21,15 +21,23 @@ export function DialogoSessao({
   aoFechar,
   clienteId,
   valorPadrao,
-  sessao
+  sessao,
+  clientes,
+  inicioSugerido
 }: {
   aberto: boolean;
   aoFechar: () => void;
-  clienteId: string;
-  valorPadrao: number | null;
+  clienteId?: string | null;
+  valorPadrao?: number | null;
   sessao?: Sessao | null;
+  /** Na agenda: lista para escolher o cliente. */
+  clientes?: { id: string; nome: string; valor_sessao: number | null }[];
+  /** Na agenda: dia e hora do quadro clicado. */
+  inicioSugerido?: { data: string; hora: string } | null;
 }) {
   const salvar = useSalvarSessao();
+  const excluir = useExcluir('sessoes');
+  const [cliente, setCliente] = useState('');
   const [data, setData] = useState('');
   const [hora, setHora] = useState('');
   const [duracao, setDuracao] = useState(50);
@@ -46,15 +54,24 @@ export function DialogoSessao({
       setModalidade(sessao.modalidade);
       setStatus(sessao.status);
       setValor(sessao.valor?.toString() ?? '');
+      setCliente(sessao.cliente_id ?? '');
     } else {
-      setData(diaSP(new Date()));
-      setHora(agoraHora());
+      setData(inicioSugerido?.data ?? diaSP(new Date()));
+      setHora(inicioSugerido?.hora ?? agoraHora());
       setDuracao(50);
       setModalidade('presencial');
-      setStatus('realizada');
+      // marcando para o futuro, a sessão nasce "agendada"
+      setStatus(inicioSugerido && new Date(instante(inicioSugerido.data, inicioSugerido.hora)) > new Date() ? 'agendada' : 'realizada');
       setValor(valorPadrao?.toString() ?? '');
+      setCliente(clienteId ?? '');
     }
-  }, [aberto, sessao, valorPadrao]);
+  }, [aberto, sessao, valorPadrao, clienteId, inicioSugerido]);
+
+  function escolherCliente(id: string) {
+    setCliente(id);
+    const c = clientes?.find((x) => x.id === id);
+    if (c?.valor_sessao && valor === '') setValor(String(c.valor_sessao));
+  }
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -67,7 +84,7 @@ export function DialogoSessao({
     try {
       await salvar.mutateAsync({
         id: sessao?.id,
-        cliente_id: clienteId,
+        cliente_id: cliente || null,
         inicio,
         fim,
         modalidade,
@@ -89,6 +106,19 @@ export function DialogoSessao({
             <DialogTitle>{sessao ? 'Editar sessão' : 'Registrar sessão'}</DialogTitle>
             <DialogDescription>Horário de Brasília.</DialogDescription>
           </DialogHeader>
+          {clientes && (
+            <div className='grid gap-1.5'>
+              <Label htmlFor='s-cliente'>Cliente</Label>
+              <select id='s-cliente' className={selectClasse} value={cliente} onChange={(e) => escolherCliente(e.target.value)}>
+                <option value=''>Sem cliente (compromisso)</option>
+                {clientes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className='grid grid-cols-3 gap-3'>
             <div className='col-span-1 grid gap-1.5'>
               <Label htmlFor='s-data'>Data</Label>
@@ -127,6 +157,21 @@ export function DialogoSessao({
             </div>
           </div>
           <DialogFooter>
+            {sessao && clientes && (
+              <Button
+                type='button'
+                variant='ghost'
+                className='text-destructive mr-auto'
+                onClick={async () => {
+                  if (!window.confirm('Apagar esta sessão?')) return;
+                  await excluir.mutateAsync(sessao.id);
+                  toast.success('Sessão apagada.');
+                  aoFechar();
+                }}
+              >
+                Apagar
+              </Button>
+            )}
             <Button type='button' variant='outline' onClick={aoFechar}>
               Cancelar
             </Button>

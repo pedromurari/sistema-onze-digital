@@ -133,6 +133,7 @@ function useGravar<T, R>(fn: (v: T) => Promise<R>) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['clientes'] });
       qc.invalidateQueries({ queryKey: ['ficha'] });
+      qc.invalidateQueries({ queryKey: ['agenda'] });
     }
   });
 }
@@ -183,6 +184,25 @@ export function useExcluir(tabela: 'sessoes' | 'cobrancas' | 'anotacoes') {
   return useGravar(async (id: string) => {
     const { error } = await sb().from(tabela).delete().eq('id', id);
     falhou(error);
+  });
+}
+
+export type SessaoAgenda = Sessao & { clientes: { nome: string } | null };
+
+/** Sessões entre dois instantes (agenda). */
+export function useSessoesPeriodo(inicio: string, fim: string) {
+  return useQuery({
+    queryKey: ['agenda', inicio, fim],
+    queryFn: async (): Promise<SessaoAgenda[]> => {
+      const { data, error } = await sb()
+        .from('sessoes')
+        .select('*, clientes(nome)')
+        .gte('inicio', inicio)
+        .lt('inicio', fim)
+        .order('inicio');
+      falhou(error);
+      return (data ?? []) as SessaoAgenda[];
+    }
   });
 }
 
