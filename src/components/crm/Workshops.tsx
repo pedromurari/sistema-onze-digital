@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 // Tabelas novas ainda não constam dos tipos Supabase gerados.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as unknown as SupabaseClient<any>;
-type Edicao = { id: string; slug: string; titulo: string; headline: string; subheadline: string; descricao: string | null; bonus_descricao: string | null; modalidade: 'gratuito' | 'pago'; valor_centavos: number | null; inicio_em: string | null; ativo: boolean };
+type Edicao = { id: string; slug: string; titulo: string; headline: string; subheadline: string; descricao: string | null; bonus_descricao: string | null; modalidade: 'gratuito' | 'pago'; valor_centavos: number | null; inicio_em: string | null; ativo: boolean; pagina_url?: string | null };
 type Inscricao = { id: string; status: string; created_at: string; leads: { nome: string; whatsapp: string | null; email: string | null; vendedor: string | null } };
 type Form = Omit<Edicao, 'id'>;
 const vazio: Form = { slug: '', titulo: '', headline: '', subheadline: '', descricao: '', bonus_descricao: '', modalidade: 'gratuito', valor_centavos: null, inicio_em: null, ativo: false };
@@ -33,7 +33,7 @@ export function Workshops() {
   const edicao = edicoes.find((item) => item.id === id);
 
   const carregar = useCallback(async () => {
-    const { data, error } = await db.from('workshop_edicoes').select('id,slug,titulo,headline,subheadline,descricao,bonus_descricao,modalidade,valor_centavos,inicio_em,ativo').order('created_at');
+    const { data, error } = await db.from('workshop_edicoes').select('id,slug,titulo,headline,subheadline,descricao,bonus_descricao,modalidade,valor_centavos,inicio_em,ativo,pagina_url').order('created_at');
     if (error) { setErro(error.message); return; }
     const itens = (data ?? []) as Edicao[];
     setEdicoes(itens); setId((atual) => itens.some((item) => item.id === atual) ? atual : itens[0]?.id ?? ''); setErro('');
@@ -87,7 +87,7 @@ export function Workshops() {
     <header className="flex flex-col gap-3 sm:flex-row sm:justify-between"><div><h1 className="text-2xl font-bold">Workshop</h1><p className="text-sm text-muted-foreground">Edições, inscrições e funil para a Formação em Psicanálise Integrativa.</p></div><Button variant="outline" onClick={() => void carregar()}><RefreshCw className="mr-2 h-4 w-4" />Atualizar</Button></header>
     {erro && <p role="alert" className="rounded-lg border border-destructive/30 p-3 text-sm text-destructive">{erro}</p>}
     <div className="flex flex-col gap-2 sm:flex-row sm:items-end"><div className="min-w-0 flex-1 space-y-1"><Label>Edição</Label><Select value={id} onValueChange={(value) => { setId(value); setCriando(false); }}><SelectTrigger><SelectValue placeholder="Escolha uma edição" /></SelectTrigger><SelectContent>{edicoes.map((item) => <SelectItem key={item.id} value={item.id}>{item.titulo} · {item.modalidade}</SelectItem>)}</SelectContent></Select></div><Button variant="outline" onClick={() => { setCriando(true); setForm(vazio); }}><Plus className="mr-2 h-4 w-4" />Nova edição</Button></div>
-    {edicao && <a className="inline-flex items-center gap-2 text-sm text-primary underline" href={`/workshop/${edicao.slug}`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Página pública {edicao.ativo ? '' : '(desativada)'}</a>}
+    {edicao && <a className="inline-flex items-center gap-2 text-sm text-primary underline" href={edicao.pagina_url || `/workshop/${edicao.slug}`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Página pública {edicao.ativo ? '' : '(desativada)'}</a>}
     <Tabs defaultValue="visao" className="space-y-4"><TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4"><TabsTrigger value="visao" className="min-h-11">Visão geral</TabsTrigger><TabsTrigger value="leads" className="min-h-11">Leads</TabsTrigger><TabsTrigger value="kanban" className="min-h-11">Kanban</TabsTrigger><TabsTrigger value="config" className="min-h-11">Configuração</TabsTrigger></TabsList>
       <TabsContent value="visao" className="space-y-3"><FiltroPeriodo value={periodo} onChange={setPeriodo} /><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[
         ['Inscrições', filtradas.length], ['Gratuitos confirmados', filtradas.filter((i) => i.status === 'inscrito').length], ['Pagamento pendente', filtradas.filter((i) => i.status === 'pendente_pagamento').length], ['Ingressos pagos', filtradas.filter((i) => i.status === 'pago').length],

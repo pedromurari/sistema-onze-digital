@@ -1,18 +1,17 @@
 'use client'
 
 /**
- * Landing do workshop "Seu Ano 2027" com o Rodrygo (30/11/2026).
+ * Página de vendas do workshop "Seu Ano 2027" com o Rodrygo (30/11/2026).
  *
- * A peça central é a calculadora da primeira dobra: entrega o número do Ano
- * Pessoal de 2027 de graça, sem pedir e-mail. Foi o mecanismo mais eficiente
- * que a pesquisa de mercado encontrou (reports/mercado/low-ticket/) -- a
- * pessoa recebe valor antes de pagar, e o número dela vira o motivo para
- * assistir.
+ * Segue o mesmo desenho das páginas de produto do site (Psicanálise,
+ * Constelação): design system `fds`, menu e rodapé do institucional, faixa
+ * em letreiro, seções alternando fundo. Não é landing solta.
  *
- * A conta é a MESMA do Mapa 7 Esferas (apps/seu-numerologo, calcAnoPessoal):
- * soma os dígitos do dia, do mês e do ano e reduz até 1-9, sem número
- * mestre. Se mudar lá, muda aqui -- o número da página tem que bater com o
- * número do mapa que a pessoa recebe depois.
+ * A calculadora da abertura entrega o número do Ano Pessoal de 2027 de
+ * graça, sem pedir e-mail -- a pessoa recebe valor antes de pagar e o
+ * número dela vira o motivo para assistir. A conta é a MESMA do Mapa 7
+ * Esferas (apps/seu-numerologo, calcAnoPessoal): soma os dígitos do dia, do
+ * mês e do ano e reduz até 1-9, sem número mestre. Se mudar lá, muda aqui.
  *
  * O pagamento NÃO acontece aqui: o botão leva para o checkout do CRM
  * (Pix Efí + cartão Mercado Pago), que é quem guarda a regra de dinheiro.
@@ -22,12 +21,30 @@
  * de atributos pessoais da Meta).
  */
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ArrowRight, CalendarDays, Check, Clock, FileText, Gift, PlayCircle, ShieldCheck, Video, X } from 'lucide-react'
+import { motion, useInView, useReducedMotion } from 'framer-motion'
+import {
+  ArrowRight,
+  CalendarDays,
+  CheckCircle,
+  Clock,
+  Coffee,
+  Compass,
+  FileText,
+  Gift,
+  Hash,
+  MapPin,
+  PlayCircle,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Video,
+  X,
+} from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { FaixaLetreiro } from '@/components/marketing/FaixaLetreiro'
 import { GaleriaCarrossel } from '@/components/marketing/GaleriaCarrossel'
-import { SiteFooter } from '@/components/marketing/SiteFooter'
 
 const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/seu-ano-2027/inscricao'
 
@@ -35,7 +52,8 @@ const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/seu-ano-2027/inscri
 // YouTube (regra da casa). Enquanto estiver vazio, a seção não aparece.
 const VIDEO_URL = ''
 
-const DATA_TEXTO = 'Sábado, 19 de dezembro · 14h às 16h30 (Brasília)'
+const DATA_CURTA = 'Sábado, 19 de dezembro'
+const HORARIO = '14h às 16h30 (Brasília)'
 const PRECO = 'R$ 37'
 
 // Mesmos textos da plataforma Mapa 7 Esferas (TITULOS + a jornada de cada ano).
@@ -60,291 +78,516 @@ function reduzir(n: number) {
 }
 const anoPessoal = (dia: number, mes: number, ano: number) => reduzir(somarDigitos(dia) + somarDigitos(mes) + somarDigitos(ano))
 
-const gold = '#C8A96E'
-const goldBright = '#E8D29A'
-const cinzel = { fontFamily: 'var(--font-cinzel), Georgia, serif' }
+/* ── Dados ─────────────────────────────────────────────────────────────── */
 
-function Cta({ children = `Quero meu lugar — ${PRECO}`, className = '' }: { children?: React.ReactNode; className?: string }) {
+const FAIXA_TOPO = ['Workshop online ao vivo', `${DATA_CURTA}, às 14h`, 'Com Rodrygo Murari', 'Mapa 7 Esferas incluso', `Inscrição ${PRECO}`]
+const FAIXA_PRECO = [`${PRECO} no Pix ou no cartão`, 'Mapa 7 Esferas liberado na hora', 'Gravação por 7 dias', 'Garantia de 7 dias']
+const FAIXA_FIM = ['O seu 2027 começa no seu aniversário', `${DATA_CURTA}, 14h`, 'Ao vivo com Rodrygo Murari']
+
+const DESTAQUES = [
+  { icone: Video, titulo: 'Ao vivo e online', texto: 'De onde você estiver, com o chat aberto para perguntas.' },
+  { icone: Clock, titulo: 'Duas horas e meia', texto: 'Com uma pausa no meio. Começa às 14h, termina às 16h30.' },
+  { icone: Gift, titulo: 'Mapa 7 Esferas', texto: 'O seu mapa completo, liberado assim que você se inscreve.' },
+  { icone: PlayCircle, titulo: 'Gravação por 7 dias', texto: 'Para rever no seu tempo o que passou rápido.' },
+]
+
+const RESPOSTAS = [
+  { numero: '01', titulo: 'Que ano você vive', texto: 'O seu Ano Pessoal em 2027, calculado por você, na sua folha.' },
+  { numero: '02', titulo: 'O que ele pede', texto: 'O tema do ciclo em dinheiro, relação e trabalho: o que avança e o que trava.' },
+  { numero: '03', titulo: 'Quando agir', texto: 'Os meses certos para decidir, assinar, começar e recuar.' },
+  { numero: '04', titulo: 'O plano', texto: 'O seu 2027 inteiro em uma página, escrito ali, ao vivo.' },
+]
+
+const ROTEIRO = [
+  { rotulo: 'Bloco 1', icone: Compass, titulo: 'O relógio', texto: 'O ciclo de nove anos e por que o seu ano vira no aniversário, e não em 1º de janeiro.' },
+  { rotulo: 'Bloco 2', icone: Sparkles, titulo: 'As 7 esferas', texto: 'Alma, Imagem, Expressão, Talento, Psíquico, Destino e Ano Pessoal, lidas no seu próprio mapa.' },
+  { rotulo: 'Pausa', icone: Coffee, titulo: '10 minutos', texto: 'Um café, uma água, e a gente volta.' },
+  { rotulo: 'Bloco 3', icone: Hash, titulo: 'O seu número', texto: 'Os nove anos pessoais, um por um: o que avança e o que trava em cada um.' },
+  { rotulo: 'Bloco 4', icone: CalendarDays, titulo: 'O calendário', texto: 'O mês pessoal e o plano de 2027 em uma página, montado durante o encontro.' },
+]
+
+const INCLUSO = [
+  { icone: Video, titulo: 'Workshop ao vivo', texto: `2h30 com o Rodrygo Murari. ${DATA_CURTA}, ${HORARIO}.` },
+  { icone: Gift, titulo: 'O seu Mapa 7 Esferas', texto: 'Gerado com o seu nome e data de nascimento e liberado na hora da inscrição. Você chega ao encontro com ele aberto.' },
+  { icone: PlayCircle, titulo: 'Gravação por 7 dias', texto: 'O encontro inteiro gravado, para rever no seu tempo.' },
+  { icone: FileText, titulo: 'Folha de exercícios', texto: 'Para montar o seu plano de 2027 junto com o Rodrygo.' },
+]
+
+const PARA_QUEM = [
+  'Quem quer entender por que alguns anos fluem e outros travam',
+  'Quem já conhece o próprio número e quer saber o que fazer com ele',
+  'Quem quer planejar 2027 por outro critério que não a pressa de janeiro',
+  'Quem tem curiosidade pela numerologia e quer começar por algo prático',
+]
+
+// Números do IDM Pelo Brasil conferidos no CRM em 30/11/2026 (npa_eventos e
+// npa_evento_leads). Atualizar contra o banco, nunca de cabeça.
+const NUMEROS = [
+  { icone: MapPin, numero: '6', rotulo: 'Cidades com encontro presencial' },
+  { icone: Users, numero: '+350', rotulo: 'Pessoas nos encontros de numerologia' },
+  { icone: Hash, numero: '9', rotulo: 'Anos pessoais no ciclo' },
+  { icone: Sparkles, numero: '7', rotulo: 'Esferas no seu mapa' },
+]
+
+const FAQ = [
+  { q: 'Preciso entender de numerologia?', a: 'Não. O workshop começa do zero: a conta do Ano Pessoal é feita na tela, passo a passo, e você faz a sua junto.' },
+  { q: 'Como recebo o meu mapa?', a: 'Na hora: assim que o pagamento é confirmado, a tela já mostra o link do seu mapa, que também chega por e-mail e WhatsApp. Por isso a inscrição pede o seu nome completo de nascimento e a sua data de nascimento.' },
+  { q: 'Por que o meu nome completo de nascimento?', a: 'Porque três das sete esferas (Alma, Imagem e Expressão) são calculadas pelas letras do nome com que você foi registrada, não pelo nome que usa hoje.' },
+  { q: 'E se eu não puder assistir ao vivo?', a: 'A gravação fica disponível por 7 dias. Mas o ao vivo tem o exercício corrigido no chat, então vale a pena estar.' },
+  { q: 'Onde acontece?', a: 'Online, ao vivo. O link chega por e-mail e WhatsApp antes do encontro.' },
+  { q: 'Quais as formas de pagamento?', a: `${PRECO} à vista, no Pix ou no cartão de crédito. No Pix a confirmação é na hora.` },
+  { q: 'Posso pedir o dinheiro de volta?', a: 'Sim, em até 7 dias depois da compra, sem precisar explicar.' },
+]
+
+/* ── Utilidades visuais ────────────────────────────────────────────────── */
+
+function Reveal({ children, className = '', style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, margin: '-80px' as `${number}px` })
+  const reduce = useReducedMotion()
   return (
-    <a
-      href={CHECKOUT_URL}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-7 py-4 text-base font-bold text-[#06060C] transition-transform hover:scale-[1.02] active:scale-[0.99] ${className}`}
-      style={{ background: `linear-gradient(135deg, ${goldBright}, ${gold})`, boxShadow: '0 10px 30px rgba(200,169,110,0.25)' }}
+    <motion.div
+      ref={ref}
+      className={className}
+      style={style}
+      initial={{ opacity: 0, y: reduce ? 0 : 14 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
     >
-      {children} <ArrowRight className="h-5 w-5" />
-    </a>
+      {children}
+    </motion.div>
   )
 }
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs font-semibold uppercase tracking-[0.35em]" style={{ color: gold }}>{children}</p>
-}
-
-function Titulo({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <h2 className={`mt-3 text-3xl sm:text-4xl leading-tight ${className}`} style={{ ...cinzel, color: goldBright }}>{children}</h2>
+function Cta({ texto = `Quero meu lugar · ${PRECO}`, largo = false }: { texto?: string; largo?: boolean }) {
+  return (
+    <a href={CHECKOUT_URL} className={`fds-btn fds-btn--primary ${largo ? 'w-full' : ''}`} style={{ fontSize: '1rem', padding: '18px 32px' }}>
+      {texto} <ArrowRight className="h-4 w-4" />
+    </a>
+  )
 }
 
 function Calculadora() {
   const [dia, setDia] = useState('')
   const [mes, setMes] = useState('')
   const numero = useMemo(() => (dia && mes ? anoPessoal(Number(dia), Number(mes), 2027) : null), [dia, mes])
-  const sel = 'w-full rounded-lg border border-white/15 bg-[#0B0B14] px-3 py-3 text-[#E6DFD2] outline-none focus:border-[#C8A96E]'
 
   return (
-    <div className="rounded-2xl border p-6 sm:p-8" style={{ borderColor: 'rgba(200,169,110,0.35)', background: 'rgba(11,11,20,0.85)', backdropFilter: 'blur(6px)' }}>
-      <p className="text-sm font-semibold uppercase tracking-[0.25em]" style={{ color: gold }}>Descubra agora</p>
-      <p className="mt-2 text-xl" style={{ ...cinzel, color: goldBright }}>O número do seu 2027</p>
-      <p className="mt-2 text-sm text-white/55">Só o dia e o mês do seu aniversário. Não pedimos e-mail.</p>
-      <div className="mt-5 grid grid-cols-[1fr_1.6fr] gap-3">
-        <select aria-label="Dia do aniversário" className={sel} value={dia} onChange={e => setDia(e.target.value)}>
+    <div className="fds-card" style={{ padding: 'var(--fds-8)', background: 'rgba(8,9,13,0.88)', backdropFilter: 'blur(6px)' }}>
+      <p className="fds-eyebrow block">Descubra agora</p>
+      <h2 className="fds-h3 mt-3">O número do seu 2027</h2>
+      <p className="fds-small mt-3">Só o dia e o mês do seu aniversário. Não pedimos e-mail.</p>
+      <div className="mt-6 grid grid-cols-[1fr_1.6fr] gap-3">
+        <select aria-label="Dia do aniversário" className="fds-field" style={{ background: 'var(--fds-bg)' }} value={dia} onChange={e => setDia(e.target.value)}>
           <option value="">Dia</option>
           {Array.from({ length: 31 }, (_, i) => i + 1).map(d => <option key={d} value={d}>{d}</option>)}
         </select>
-        <select aria-label="Mês do aniversário" className={sel} value={mes} onChange={e => setMes(e.target.value)}>
+        <select aria-label="Mês do aniversário" className="fds-field" style={{ background: 'var(--fds-bg)' }} value={mes} onChange={e => setMes(e.target.value)}>
           <option value="">Mês</option>
           {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
         </select>
       </div>
 
       {numero ? (
-        <div className="mt-6 border-t border-white/10 pt-6 text-center">
-          <p className="text-sm text-white/55">O seu Ano Pessoal em 2027 é</p>
-          <p className="mt-1 text-7xl leading-none" style={{ ...cinzel, color: goldBright }}>{numero}</p>
-          <p className="mt-3 text-lg font-semibold">{ANOS[numero].titulo}</p>
-          <p className="mt-1 text-white/70">{ANOS[numero].jornada}</p>
-          <p className="mt-4 text-sm text-white/55">
-            Ele começa no seu aniversário: <b className="text-white/80">{dia} de {MESES[Number(mes) - 1]} de 2027</b>.
+        <div className="mt-8 text-center" style={{ borderTop: '1px solid var(--fds-line)', paddingTop: 'var(--fds-8)' }}>
+          <p className="fds-meta">O seu Ano Pessoal em 2027 é</p>
+          <p className="fds-display mt-2" style={{ fontSize: '5.5rem', lineHeight: 1 }}>
+            <span className="fds-accent">{numero}</span>
+          </p>
+          <p className="fds-h3 mt-4" style={{ fontSize: '1.375rem' }}>{ANOS[numero].titulo}</p>
+          <p className="fds-small mt-2">{ANOS[numero].jornada}</p>
+          <p className="fds-small mt-5">
+            Ele começa no seu aniversário: <strong style={{ color: 'var(--fds-ink)' }}>{dia} de {MESES[Number(mes) - 1]} de 2027</strong>.
             No workshop você descobre o que fazer com ele, mês a mês.
           </p>
-          <Cta className="mt-5 w-full">Quero entender o meu {numero}</Cta>
+          <div className="mt-6"><Cta texto={`Quero entender o meu ${numero}`} largo /></div>
         </div>
       ) : (
-        <p className="mt-6 text-center text-sm text-white/40">Escolha o dia e o mês para ver o seu número.</p>
+        <p className="fds-meta mt-8 text-center">Escolha o dia e o mês para ver o seu número.</p>
       )}
     </div>
   )
 }
 
-const LEVA = [
-  { n: '01', t: 'Que ano você vive', d: 'O seu Ano Pessoal em 2027, calculado por você, na sua folha.' },
-  { n: '02', t: 'O que ele pede', d: 'O tema do ciclo em dinheiro, relação e trabalho: o que avança e o que trava.' },
-  { n: '03', t: 'Quando agir', d: 'Os meses certos para decidir, assinar, começar e recuar.' },
-  { n: '04', t: 'O plano', d: 'O seu 2027 inteiro em uma página, escrito ali, ao vivo.' },
-]
-
-const BLOCOS = [
-  { t: 'O relógio', d: 'O ciclo de nove anos e por que o seu ano vira no aniversário.' },
-  { t: 'As 7 esferas', d: 'Alma, Imagem, Expressão, Talento, Psíquico, Destino e Ano Pessoal, lidas no seu próprio mapa.' },
-  { t: 'Pausa', d: '10 minutos.' },
-  { t: 'O seu número', d: 'Os nove anos pessoais, um por um: o que avança e o que trava.' },
-  { t: 'O calendário', d: 'O mês pessoal e o plano de 2027 em uma página.' },
-]
-
-const FAQ = [
-  { q: 'Preciso entender de numerologia?', a: 'Não. O workshop começa do zero: a conta do Ano Pessoal é feita na tela, passo a passo, e você faz a sua junto.' },
-  { q: 'Como recebo o meu mapa?', a: 'Na hora: assim que o pagamento é confirmado, a tela já mostra o link do seu mapa, que também chega por e-mail e WhatsApp. Por isso o checkout pede o seu nome completo de nascimento e a sua data de nascimento.' },
-  { q: 'Por que o meu nome completo de nascimento?', a: 'Porque três das sete esferas (Alma, Imagem e Expressão) são calculadas pelas letras do nome com que você foi registrada, não pelo nome que usa hoje.' },
-  { q: 'E se eu não puder assistir ao vivo?', a: 'A gravação fica disponível por 7 dias. Mas o ao vivo tem o exercício corrigido no chat, então vale a pena estar.' },
-  { q: 'Onde acontece?', a: 'Online, ao vivo. O link chega por e-mail e WhatsApp no dia.' },
-  { q: 'Posso pedir o dinheiro de volta?', a: 'Sim, em até 7 dias depois da compra, sem precisar explicar.' },
-]
+/* ── Página ────────────────────────────────────────────────────────────── */
 
 export function SeuAno2027Content() {
   return (
-    <>
-      {/* ───────────────────────────── HERO ───────────────────────────── */}
-      <section className="relative isolate">
-        <Image src="/images/turmas/turma-certificados.jpg" alt="" fill priority className="-z-20 object-cover object-center" />
-        <div className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(180deg, rgba(6,6,12,0.82) 0%, rgba(6,6,12,0.94) 55%, #06060C 100%)' }} />
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-14 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em]" style={{ borderColor: 'rgba(200,169,110,0.4)', color: goldBright }}>
-              <CalendarDays className="h-4 w-4" /> Workshop online ao vivo
-            </p>
-            <h1 className="mt-6 text-4xl leading-[1.08] sm:text-6xl" style={{ ...cinzel, color: goldBright }}>
-              O seu 2027 não começa em 1º de janeiro.
+    <div className="fds">
+      <FaixaLetreiro itens={FAIXA_TOPO} selo="SEU ANO 2027" abaixoDoMenu />
+
+      {/* ══ ABERTURA ═══════════════════════════════════════════════════ */}
+      <section className="relative isolate overflow-hidden fds-band--deep" style={{ paddingTop: 'var(--fds-16)', paddingBottom: 'var(--fds-24)' }}>
+        <Image src="/images/turmas/aula-sala-cheia.jpg" alt="" fill priority className="-z-20 object-cover object-center" />
+        <div className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(180deg, rgba(9,18,44,0.86) 0%, rgba(8,9,13,0.93) 60%, var(--fds-bg) 100%)' }} />
+        <div className="fds-wrap grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+          <Reveal>
+            <p className="fds-eyebrow block">Workshop online ao vivo · Numerologia</p>
+            <p className="fds-meta mt-4">{DATA_CURTA} · {HORARIO}</p>
+            <h1 className="fds-display mt-8">
+              O seu 2027 não começa em <span className="fds-accent">1º de janeiro</span>.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-              Começa no dia do seu aniversário. Em duas horas e meia ao vivo, o Rodrygo Murari mostra que ciclo você atravessa em 2027,
-              o que ele pede de você e quais meses são para avançar — e quais são para esperar.
+            <p className="fds-lead mt-8">
+              <strong style={{ color: 'var(--fds-ink)' }}>Começa no dia do seu aniversário.</strong> Em duas horas e meia ao vivo,
+              o Rodrygo Murari mostra que ciclo você atravessa em 2027, o que ele pede de você e quais meses são para avançar,
+              e quais são para esperar.
             </p>
-            <p className="mt-6 flex items-center gap-2 text-sm text-white/70"><Clock className="h-4 w-4" style={{ color: gold }} /> {DATA_TEXTO}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Cta />
+            <div className="mt-10 grid gap-4 sm:grid-cols-2">
+              {['Mapa 7 Esferas incluso', 'Gravação por 7 dias', 'Folha de exercícios', 'Garantia de 7 dias'].map(item => (
+                <div key={item} className="flex items-start gap-3">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
+                  <span className="fds-small">{item}</span>
+                </div>
+              ))}
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60">
-              <li className="flex items-center gap-1.5"><Check className="h-4 w-4" style={{ color: gold }} /> Mapa 7 Esferas incluso</li>
-              <li className="flex items-center gap-1.5"><Check className="h-4 w-4" style={{ color: gold }} /> Gravação por 7 dias</li>
-              <li className="flex items-center gap-1.5"><Check className="h-4 w-4" style={{ color: gold }} /> Garantia de 7 dias</li>
-            </ul>
-          </div>
-          <Calculadora />
+            <div className="mt-12 flex flex-wrap items-center gap-6">
+              <Cta />
+              <p className="fds-meta">Inscrições até sábado, 19/12, às 12h</p>
+            </div>
+          </Reveal>
+          <Reveal>
+            <Calculadora />
+          </Reveal>
         </div>
       </section>
 
-      {/* ───────────────────────────── VÍDEO ──────────────────────────── */}
+      {/* ══ VÍDEO ══════════════════════════════════════════════════════ */}
       {VIDEO_URL && (
-        <section className="mx-auto max-w-4xl px-5 py-12">
-          <div className="overflow-hidden rounded-2xl border border-white/10">
-            <video src={VIDEO_URL} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
+        <section className="fds-section">
+          <div className="fds-wrap" style={{ maxWidth: 960 }}>
+            <Reveal>
+              <p className="fds-eyebrow block">Um recado do Rodrygo</p>
+              <div className="fds-card mt-8 overflow-hidden" style={{ padding: 0 }}>
+                <video src={VIDEO_URL} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
+              </div>
+            </Reveal>
           </div>
         </section>
       )}
 
-      {/* ───────────────────────────── A DOR ──────────────────────────── */}
-      <section className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
-        <Eyebrow>O calendário errado</Eyebrow>
-        <Titulo>Por que as metas de janeiro morrem em março</Titulo>
-        <div className="mt-6 space-y-5 text-lg leading-relaxed text-white/75">
-          <p>Todo ano a mesma cena: lista de metas em janeiro, energia lá em cima, e em março tudo parado. A explicação mais comum é falta de disciplina.</p>
-          <p>A numerologia tem outra: <b className="text-white">calendário errado</b>. O seu ano pessoal não vira em 1º de janeiro, vira no seu aniversário. Quem faz aniversário em outubro passa quase o ano inteiro de 2027 ainda no tema de 2026 — e tenta começar coisa nova num ciclo que está pedindo para fechar.</p>
-          <p className="border-l-2 pl-5 text-white" style={{ borderColor: gold }}>Fazer a coisa certa na hora errada cansa igual a fazer a coisa errada.</p>
-        </div>
-      </section>
-
-      {/* ──────────────────────────── O QUE LEVA ──────────────────────── */}
-      <section className="border-y border-white/5 bg-[#0B0B14] py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <Eyebrow>O que você leva</Eyebrow>
-          <Titulo>Você sai do workshop com quatro respostas</Titulo>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {LEVA.map(i => (
-              <div key={i.n} className="rounded-xl border border-white/10 bg-[#10101E] p-6" style={{ borderTopColor: gold, borderTopWidth: 2 }}>
-                <p className="text-4xl" style={{ ...cinzel, color: gold }}>{i.n}</p>
-                <p className="mt-3 text-lg font-semibold text-white">{i.t}</p>
-                <p className="mt-2 text-white/60">{i.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ──────────────────────────── O ENCONTRO ──────────────────────── */}
-      <section className="mx-auto max-w-4xl px-5 py-16 sm:py-20">
-        <Eyebrow>Duas horas e meia</Eyebrow>
-        <Titulo>O que acontece no encontro</Titulo>
-        <ol className="mt-10 space-y-0">
-          {BLOCOS.map((b, i) => (
-            <li key={b.t} className="flex gap-5 border-l border-white/10 pb-8 pl-6 last:pb-0" style={{ position: 'relative' }}>
-              <span className="absolute -left-[7px] top-1 h-3.5 w-3.5 rounded-full" style={{ background: b.t === 'Pausa' ? 'rgba(255,255,255,0.25)' : gold }} />
-              <div>
-                <p className="text-sm text-white/40">{b.t === 'Pausa' ? '—' : `Bloco ${i < 2 ? i + 1 : i}`}</p>
-                <p className="text-lg font-semibold text-white">{b.t}</p>
-                <p className="text-white/60">{b.d}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* ──────────────────────────── INCLUSO ─────────────────────────── */}
-      <section className="border-y border-white/5 bg-[#0B0B14] py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-5">
-          <Eyebrow>Incluso na inscrição</Eyebrow>
-          <Titulo>Você não chega de mãos vazias</Titulo>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {[
-              { I: Video, t: 'Workshop ao vivo', d: `2h30 com o Rodrygo. ${DATA_TEXTO}.` },
-              { I: Gift, t: 'O seu Mapa 7 Esferas', d: 'Gerado com o seu nome e data de nascimento e liberado assim que você se inscreve. Você chega ao encontro com ele aberto.' },
-              { I: PlayCircle, t: 'Gravação por 7 dias', d: 'Para rever no seu tempo.' },
-              { I: FileText, t: 'Folha de exercícios', d: 'Para montar o seu plano de 2027 durante o encontro.' },
-            ].map(({ I, t, d }) => (
-              <div key={t} className="flex gap-4 rounded-xl border border-white/10 bg-[#10101E] p-5">
-                <I className="mt-0.5 h-6 w-6 shrink-0" style={{ color: gold }} />
-                <div><p className="font-semibold text-white">{t}</p><p className="mt-1 text-white/60">{d}</p></div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ──────────────────────────── QUEM CONDUZ ─────────────────────── */}
-      <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-16 sm:py-20 md:grid-cols-[0.8fr_1.2fr]">
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl border border-white/10">
-          <Image src="/images/rodrygo-murari.jpg" alt="Rodrygo Murari" fill className="object-cover" sizes="(max-width: 768px) 100vw, 380px" />
-        </div>
-        <div>
-          <Eyebrow>Quem conduz</Eyebrow>
-          <Titulo>Rodrygo Murari</Titulo>
-          <p className="mt-5 text-lg leading-relaxed text-white/75">
-            Numerólogo e fundador do Instituto Despertamente. Conduz o IDM Pelo Brasil, encontros presenciais de Numerologia
-            Pitagórica em cidades de todo o país, e forma numerólogos na NPS — Numerologia Pitagórica Sistêmica.
-          </p>
-          <p className="mt-4 text-white/60">Agora o encontro é online, e o tema é o seu 2027.</p>
-        </div>
-      </section>
-
-      <section className="pb-16">
-        <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.35em]" style={{ color: gold }}>Turmas do IDM Pelo Brasil</p>
-        <GaleriaCarrossel />
-      </section>
-
-      {/* ──────────────────────────── PARA QUEM / NÃO É ───────────────── */}
-      <section className="border-y border-white/5 bg-[#0B0B14] py-16 sm:py-20">
-        <div className="mx-auto grid max-w-5xl gap-6 px-5 md:grid-cols-2">
-          <div className="rounded-xl border border-white/10 bg-[#10101E] p-7">
-            <p className="text-xl" style={{ ...cinzel, color: goldBright }}>Para quem é</p>
-            <ul className="mt-5 space-y-3 text-white/75">
-              {[
-                'Quem quer entender por que alguns anos fluem e outros travam',
-                'Quem já conhece o próprio número e quer saber o que fazer com ele',
-                'Quem quer planejar 2027 por outro critério que não a pressa de janeiro',
-                'Quem tem curiosidade pela numerologia e quer começar por algo prático',
-              ].map(t => <li key={t} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0" style={{ color: gold }} /> {t}</li>)}
-            </ul>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-[#10101E] p-7">
-            <p className="text-xl" style={{ ...cinzel, color: goldBright }}>O que o workshop não é</p>
-            <p className="mt-5 flex gap-3 text-white/75"><X className="mt-1 h-4 w-4 shrink-0 text-white/40" />
-              Não é previsão. Numerologia não diz o que vai acontecer com você — ela descreve o terreno. Quem anda é você.
-              Se você procura alguém que diga o que vai acontecer em 2027, este encontro não é para você.
+      {/* ══ O WORKSHOP ═════════════════════════════════════════════════ */}
+      <section className="fds-section">
+        <div className="fds-wrap">
+          <Reveal>
+            <p className="fds-eyebrow block">O workshop</p>
+            <h2 className="fds-h2 mt-4 max-w-4xl">
+              Seu Ano 2027, <span className="fds-accent">ao vivo</span> com Rodrygo Murari
+            </h2>
+            <p className="fds-lead mt-6">
+              Um encontro de numerologia pitagórica para você entender o ciclo que começa no seu próximo aniversário
+              e sair com o ano planejado no papel.
             </p>
+          </Reveal>
+
+          <div className="mt-16 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: 'var(--fds-line)' }}>
+            {DESTAQUES.map(({ icone: Icone, titulo, texto }) => (
+              <div key={titulo} style={{ background: 'var(--fds-bg)', padding: 'var(--fds-8)' }}>
+                <Icone className="h-5 w-5" style={{ color: 'var(--fds-accent)' }} />
+                <h3 className="fds-h3 mt-6" style={{ fontSize: '1.25rem' }}>{titulo}</h3>
+                <p className="fds-small mt-3">{texto}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-24 grid items-center gap-16 lg:grid-cols-2">
+            <Reveal>
+              <p className="fds-eyebrow block">O calendário errado</p>
+              <h2 className="fds-h2 mt-4">Por que as metas de janeiro morrem em março</h2>
+              <p className="fds-body mt-8">
+                Todo ano a mesma cena: lista de metas em janeiro, energia lá em cima, e em março tudo parado.
+                A explicação mais comum é falta de disciplina.
+              </p>
+              <p className="fds-body mt-5">
+                A numerologia tem outra: <strong style={{ color: 'var(--fds-ink)' }}>calendário errado</strong>. O seu ano pessoal
+                não vira em 1º de janeiro, vira no seu aniversário. Quem faz aniversário em outubro passa quase o ano inteiro de
+                2027 ainda no tema de 2026, e tenta começar coisa nova num ciclo que está pedindo para fechar.
+              </p>
+              <p className="fds-h3 mt-8" style={{ fontSize: '1.375rem', borderLeft: '2px solid var(--fds-accent)', paddingLeft: 'var(--fds-6)' }}>
+                Fazer a coisa certa na hora errada cansa igual a fazer a coisa errada.
+              </p>
+            </Reveal>
+            <Reveal>
+              <div className="relative overflow-hidden" style={{ borderRadius: 8, aspectRatio: '4 / 5' }}>
+                <Image src="/images/turmas/rodrygo-alunas.jpg" alt="Rodrygo Murari com alunas em um encontro do IDM Pelo Brasil" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 560px" />
+              </div>
+              <p className="fds-meta mt-4">Rodrygo Murari com alunas no IDM Pelo Brasil</p>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* ──────────────────────────── PREÇO ───────────────────────────── */}
-      <section id="inscricao" className="mx-auto max-w-xl px-5 py-16 sm:py-24 text-center">
-        <Eyebrow>Seu lugar no workshop</Eyebrow>
-        <div className="mt-6 rounded-2xl border p-8" style={{ borderColor: 'rgba(200,169,110,0.4)', background: '#0B0B14' }}>
-          <p className="text-6xl" style={{ ...cinzel, color: goldBright }}>{PRECO}</p>
-          <p className="mt-2 text-white/60">à vista no Pix ou no cartão</p>
-          <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-white/75">
-            {['Workshop ao vivo, 2h30', 'O seu Mapa 7 Esferas', 'Gravação por 7 dias', 'Folha de exercícios'].map(t => (
-              <li key={t} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0" style={{ color: gold }} /> {t}</li>
+      {/* ══ O QUE VOCÊ LEVA ════════════════════════════════════════════ */}
+      <section className="fds-band fds-section">
+        <div className="fds-wrap">
+          <Reveal>
+            <p className="fds-eyebrow block">O que você leva</p>
+            <h2 className="fds-h2 mt-4 max-w-3xl">
+              Você sai do workshop com <span className="fds-accent">quatro respostas</span>
+            </h2>
+          </Reveal>
+          <div className="mt-16 grid gap-px md:grid-cols-2" style={{ background: 'var(--fds-line)' }}>
+            {RESPOSTAS.map(({ numero, titulo, texto }) => (
+              <div key={numero} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-12)' }}>
+                <span className="fds-meta" style={{ color: 'var(--fds-accent)' }}>{numero}</span>
+                <h3 className="fds-h3 mt-6">{titulo}</h3>
+                <p className="fds-body mt-4" style={{ margin: 0 }}>{texto}</p>
+              </div>
             ))}
-          </ul>
-          <Cta className="mt-8 w-full" />
-          <p className="mt-5 flex items-center justify-center gap-2 text-sm text-white/55">
-            <ShieldCheck className="h-4 w-4" style={{ color: gold }} /> Garantia de 7 dias: participou, não era para você, devolvemos.
-          </p>
-          <p className="mt-2 text-sm text-white/40">As inscrições fecham no sábado, 19/12, às 12h.</p>
+          </div>
+          <Reveal className="mt-16"><Cta /></Reveal>
         </div>
       </section>
 
-      {/* ──────────────────────────── FAQ ─────────────────────────────── */}
-      <section className="mx-auto max-w-3xl px-5 pb-20">
-        <Titulo className="text-center">Perguntas frequentes</Titulo>
-        <Accordion type="single" collapsible className="mt-8">
-          {FAQ.map(f => (
-            <AccordionItem key={f.q} value={f.q} className="border-white/10">
-              <AccordionTrigger className="text-left text-white">{f.q}</AccordionTrigger>
-              <AccordionContent className="text-white/65">{f.a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+      {/* ══ ROTEIRO ════════════════════════════════════════════════════ */}
+      <section className="fds-section">
+        <div className="fds-wrap">
+          <Reveal>
+            <p className="fds-eyebrow block">Roteiro do encontro</p>
+            <h2 className="fds-h2 mt-4 max-w-3xl">
+              Duas horas e meia, <span className="fds-accent">quatro blocos</span>
+            </h2>
+            <p className="fds-lead mt-6">{DATA_CURTA}, das 14h às 16h30, horário de Brasília.</p>
+          </Reveal>
+          <div className="fds-list mt-16" style={{ maxWidth: 900 }}>
+            {ROTEIRO.map(({ rotulo, icone: Icone, titulo, texto }) => (
+              <div key={rotulo} className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8" style={rotulo === 'Pausa' ? { opacity: 0.6 } : undefined}>
+                <p className="fds-meta shrink-0 sm:mt-1" style={{ minWidth: 80, color: rotulo === 'Pausa' ? undefined : 'var(--fds-accent)' }}>{rotulo}</p>
+                <Icone className="h-5 w-5 shrink-0 sm:mt-1" style={{ color: 'var(--fds-ink-3)' }} />
+                <div className="flex-1">
+                  <h3 className="fds-h3" style={{ fontSize: '1.125rem' }}>{titulo}</h3>
+                  <p className="fds-small mt-2">{texto}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
-      {/* Barra fixa no celular: o botão nunca some da tela. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#06060C]/95 p-3 backdrop-blur md:hidden">
-        <a href={CHECKOUT_URL} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold text-[#06060C]"
-          style={{ background: `linear-gradient(135deg, ${goldBright}, ${gold})` }}>
-          Quero meu lugar — {PRECO} <ArrowRight className="h-5 w-5" />
+      {/* ══ OS NOVE ANOS ═══════════════════════════════════════════════ */}
+      <section className="fds-band fds-section">
+        <div className="fds-wrap">
+          <Reveal>
+            <p className="fds-eyebrow block">O ciclo de nove anos</p>
+            <h2 className="fds-h2 mt-4 max-w-3xl">
+              Cada ano pede <span className="fds-accent">uma coisa diferente</span>
+            </h2>
+            <p className="fds-lead mt-6">
+              A vida anda em ciclos de nove anos. Em qual deles você entra em 2027 muda o que vale a pena começar, manter ou encerrar.
+              No workshop, os nove são explicados um por um.
+            </p>
+          </Reveal>
+          <div className="mt-16 grid gap-px sm:grid-cols-2 lg:grid-cols-3" style={{ background: 'var(--fds-line)' }}>
+            {Object.entries(ANOS).map(([n, { titulo, jornada }]) => (
+              <div key={n} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-8)' }}>
+                <p className="fds-h2" style={{ fontSize: '2.5rem' }}><span className="fds-accent">{n}</span></p>
+                <h3 className="fds-h3 mt-4" style={{ fontSize: '1.125rem' }}>{titulo}</h3>
+                <p className="fds-small mt-2">{jornada}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ INCLUSO ════════════════════════════════════════════════════ */}
+      <section className="fds-section">
+        <div className="fds-wrap">
+          <Reveal>
+            <p className="fds-eyebrow block">Incluso na inscrição</p>
+            <h2 className="fds-h2 mt-4 max-w-3xl">
+              Você não chega de <span className="fds-accent">mãos vazias</span>
+            </h2>
+          </Reveal>
+          <div className="fds-list mt-16" style={{ maxWidth: 900 }}>
+            {INCLUSO.map(({ icone: Icone, titulo, texto }) => (
+              <div key={titulo} className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8">
+                <Icone className="h-5 w-5 shrink-0 sm:mt-1" style={{ color: 'var(--fds-accent)' }} />
+                <div className="flex-1">
+                  <h3 className="fds-h3" style={{ fontSize: '1.125rem' }}>{titulo}</h3>
+                  <p className="fds-small mt-2">{texto}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ QUEM CONDUZ ════════════════════════════════════════════════ */}
+      <section className="fds-band fds-section">
+        <div className="fds-wrap">
+          <div className="grid items-center gap-16 lg:grid-cols-[0.85fr_1.15fr]">
+            <Reveal>
+              <div className="relative mx-auto w-full overflow-hidden" style={{ borderRadius: 8, aspectRatio: '4 / 5', maxWidth: 440 }}>
+                <Image src="/images/rodrygo-murari.jpg" alt="Rodrygo Murari" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 440px" />
+              </div>
+            </Reveal>
+            <Reveal>
+              <p className="fds-eyebrow block">Quem conduz</p>
+              <h2 className="fds-h2 mt-4">Rodrygo Murari</h2>
+              <p className="fds-lead mt-8">
+                Numerólogo e fundador do Instituto Despertamente.
+              </p>
+              <p className="fds-body mt-5">
+                Conduz o IDM Pelo Brasil, encontros presenciais de Numerologia Pitagórica em cidades de todo o país, e forma
+                numerólogos na NPS, a Numerologia Pitagórica Sistêmica. Agora o encontro é online, e o tema é o seu 2027.
+              </p>
+            </Reveal>
+          </div>
+
+          <Reveal className="mt-24">
+            <h3 className="fds-h3">O IDM Pelo Brasil em números</h3>
+            <div className="mt-10 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: 'var(--fds-line)' }}>
+              {NUMEROS.map(({ icone: Icone, numero, rotulo }) => (
+                <div key={rotulo} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-8)' }}>
+                  <Icone className="h-4 w-4" style={{ color: 'var(--fds-ink-4)' }} />
+                  <p className="fds-h2 mt-6" style={{ fontSize: '2.5rem' }}>{numero}</p>
+                  <p className="fds-meta mt-3">{rotulo}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ══ TURMAS ═════════════════════════════════════════════════════ */}
+      <section className="fds-section">
+        <div className="fds-wrap">
+          <Reveal>
+            <p className="fds-eyebrow block">Turmas reais</p>
+            <h2 className="fds-h2 mt-4 max-w-3xl">
+              Quem já esteve com o <span className="fds-accent">Rodrygo</span>
+            </h2>
+            <p className="fds-lead mt-6">Encontros do IDM Pelo Brasil em São Paulo, Rio de Janeiro, Curitiba, Campinas, Santos e São José dos Campos.</p>
+          </Reveal>
+        </div>
+        <div className="mt-12">
+          <GaleriaCarrossel />
+        </div>
+      </section>
+
+      {/* ══ PARA QUEM ══════════════════════════════════════════════════ */}
+      <section className="fds-band fds-section">
+        <div className="fds-wrap">
+          <div className="grid gap-px md:grid-cols-2" style={{ background: 'var(--fds-line)' }}>
+            <div style={{ background: 'var(--fds-surface)', padding: 'var(--fds-12)' }}>
+              <p className="fds-eyebrow block">Para quem é</p>
+              <ul className="mt-8 space-y-4">
+                {PARA_QUEM.map(t => (
+                  <li key={t} className="flex items-start gap-3">
+                    <CheckCircle className="mt-1 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
+                    <span className="fds-body" style={{ margin: 0 }}>{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div style={{ background: 'var(--fds-surface)', padding: 'var(--fds-12)' }}>
+              <p className="fds-eyebrow block">O que o workshop não é</p>
+              <div className="mt-8 flex items-start gap-3">
+                <X className="mt-1 h-4 w-4 shrink-0" style={{ color: 'var(--fds-ink-4)' }} />
+                <p className="fds-body" style={{ margin: 0 }}>
+                  Não é previsão. Numerologia não diz o que vai acontecer com você: ela descreve o terreno. Quem anda é você.
+                  Se você procura alguém que diga o que vai acontecer em 2027, este encontro não é para você.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══ INVESTIMENTO ═══════════════════════════════════════════════ */}
+      <FaixaLetreiro itens={FAIXA_PRECO} selo="SEU ANO 2027" compacta />
+      <section className="fds-section" id="inscricao">
+        <div className="fds-wrap">
+          <Reveal>
+            <p className="fds-eyebrow block">Investimento</p>
+            <h2 className="fds-h2 mt-4 max-w-3xl">
+              O seu lugar no <span className="fds-accent">workshop</span>
+            </h2>
+          </Reveal>
+
+          <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+            <Reveal>
+              <p className="fds-meta">Inscrição</p>
+              <p className="fds-display mt-3" style={{ fontSize: 'clamp(3.5rem, 9vw, 6rem)', lineHeight: 1 }}>
+                <span className="fds-accent">{PRECO}</span>
+              </p>
+              <p className="fds-small mt-4">à vista no Pix ou no cartão de crédito</p>
+              <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <Cta />
+              </div>
+              <div className="mt-8 flex items-start gap-3" style={{ maxWidth: 440 }}>
+                <ShieldCheck className="mt-1 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
+                <p className="fds-small">
+                  <strong style={{ color: 'var(--fds-ink)' }}>Garantia de 7 dias.</strong> Participou e não era para você? Devolvemos
+                  o valor, sem precisar explicar.
+                </p>
+              </div>
+              <p className="fds-meta mt-6">As inscrições fecham no sábado, 19/12, às 12h.</p>
+            </Reveal>
+
+            <Reveal>
+              <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+                <h3 className="fds-h3" style={{ fontSize: '1.25rem' }}>O que está incluído</h3>
+                <ul className="mt-8 space-y-4">
+                  {INCLUSO.map(({ icone: Icone, titulo }) => (
+                    <li key={titulo} className="flex items-start gap-3">
+                      <Icone className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
+                      <span className="fds-body" style={{ margin: 0 }}>{titulo}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex items-center gap-3" style={{ borderTop: '1px solid var(--fds-line)', paddingTop: 'var(--fds-6)' }}>
+                  <CalendarDays className="h-4 w-4 shrink-0" style={{ color: 'var(--fds-ink-3)' }} />
+                  <p className="fds-small">{DATA_CURTA} · {HORARIO}</p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ══ FAQ ════════════════════════════════════════════════════════ */}
+      <section className="fds-band fds-section">
+        <div className="fds-wrap" style={{ maxWidth: 900 }}>
+          <Reveal>
+            <p className="fds-eyebrow block">Dúvidas</p>
+            <h2 className="fds-h2 mt-4">Perguntas frequentes</h2>
+          </Reveal>
+          <Accordion type="single" collapsible className="mt-12">
+            {FAQ.map((f, i) => (
+              <AccordionItem key={f.q} value={String(i)} style={{ borderColor: 'var(--fds-line)' }}>
+                <AccordionTrigger className="py-5 text-left hover:no-underline">
+                  <span className="fds-h3" style={{ fontSize: '1.0625rem' }}>{f.q}</span>
+                </AccordionTrigger>
+                <AccordionContent className="pb-6">
+                  <p className="fds-body" style={{ margin: 0 }}>{f.a}</p>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      {/* ══ FECHAMENTO ═════════════════════════════════════════════════ */}
+      <FaixaLetreiro itens={FAIXA_FIM} selo="SEU ANO 2027" compacta />
+      <section className="fds-band--deep" style={{ paddingBlock: 'var(--fds-24)' }}>
+        <div className="fds-wrap">
+          <h2 className="fds-h2 max-w-3xl">
+            Chegue ao seu aniversário <span className="fds-accent">sabendo o que fazer</span> com o ano que começa
+          </h2>
+          <div className="mt-10 flex flex-wrap items-center gap-6">
+            <Cta />
+            <p className="fds-meta">{DATA_CURTA} · {HORARIO}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Barra fixa no celular: o botão de inscrição nunca some da tela. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 px-4 py-3 md:hidden" style={{ background: 'rgba(8,9,13,0.96)', borderTop: '1px solid var(--fds-line)', backdropFilter: 'blur(12px)' }}>
+        <a href={CHECKOUT_URL} className="fds-btn fds-btn--primary w-full" style={{ fontSize: '1rem' }}>
+          Quero meu lugar · {PRECO} <ArrowRight className="h-4 w-4" />
         </a>
       </div>
       <div className="h-20 md:hidden" />
-
-      <SiteFooter />
-    </>
+    </div>
   )
 }

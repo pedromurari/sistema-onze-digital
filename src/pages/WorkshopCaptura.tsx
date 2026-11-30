@@ -9,7 +9,7 @@ import './webinario/webinario.css';
 interface EdicaoPublica {
   id: string; slug: string; titulo: string; headline: string; subheadline: string;
   descricao: string | null; bonus_descricao: string | null; modalidade: 'gratuito' | 'pago';
-  valor_centavos: number | null; inicio_em: string | null;
+  valor_centavos: number | null; inicio_em: string | null; pagina_url: string | null;
 }
 
 export default function WorkshopCaptura() {
@@ -26,8 +26,12 @@ export default function WorkshopCaptura() {
   useEffect(() => {
     let ativo = true;
     void supabase.from('workshop_edicoes' as never)
-      .select('id,slug,titulo,headline,subheadline,descricao,bonus_descricao,modalidade,valor_centavos,inicio_em')
+      .select('id,slug,titulo,headline,subheadline,descricao,bonus_descricao,modalidade,valor_centavos,inicio_em,pagina_url')
       .eq('slug', slug).eq('ativo', true).maybeSingle().then(({ data }) => {
+        // Edição com página de vendas própria (site institucional): este
+        // formulário é o fluxo antigo, então quem cair aqui vai pra página.
+        const pagina = (data as EdicaoPublica | null)?.pagina_url;
+        if (pagina) { window.location.replace(pagina); return; }
         if (ativo) { setEdicao(data as EdicaoPublica | null); setCarregando(false); }
       });
     return () => { ativo = false; };
