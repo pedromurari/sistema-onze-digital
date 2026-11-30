@@ -23,6 +23,25 @@ const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-key',
 };
 
+const encoder = new TextEncoder();
+async function hmacHex(value: string, secret: string) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const bytes = await crypto.subtle.sign('HMAC', key, encoder.encode(value));
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Link estável (não expira em 1h como o magic link puro do Supabase) --
+// aponta pra /api/entrar-direto em apps/membros, que valida essa mesma
+// chave (HMAC com AREA_MEMBROS_API_KEY/CRIAR_USUARIO_API_KEY, já
+// compartilhada com a Área de Membros) e só aí gera o magic link de
+// verdade, na hora do clique. Achado 30/11/2026: o link antigo (gerado
+// aqui e mandado por e-mail) expirava antes de várias alunas abrirem a
+// caixa de entrada.
+async function entrarDiretoUrl(email: string, secret: string) {
+  const chave = await hmacHex(`entrar-direto:${email}`, secret);
+  return `https://www.idmpsi.com.br/api/entrar-direto?email=${encodeURIComponent(email)}&chave=${chave}`;
+}
+
 function respond(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,
@@ -88,9 +107,9 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
 async function notificarAcessoMembros(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
-  params: { email: string; nome: string; whatsapp?: string | null; loginUrl: string; produtoNome: string; enviarEmail: boolean; enviarWhatsapp: boolean },
+  params: { email: string; nome: string; whatsapp?: string | null; loginUrl: string; primeiroAcesso: boolean; produtoNome: string; enviarEmail: boolean; enviarWhatsapp: boolean },
 ) {
-  const { email, nome, whatsapp, loginUrl, produtoNome, enviarEmail, enviarWhatsapp } = params;
+  const { email, nome, whatsapp, loginUrl, primeiroAcesso, produtoNome, enviarEmail, enviarWhatsapp } = params;
   const siteUrl = 'https://www.idmpsi.com.br';
   const primeiroNome = (nome || '').trim().split(/\s+/)[0] || '';
   const resultado = { email: { ok: false as boolean, erro: undefined as string | undefined, pulado: undefined as boolean | undefined }, whatsapp: { ok: false as boolean, erro: undefined as string | undefined, pulado: undefined as boolean | undefined } };
@@ -125,10 +144,9 @@ async function notificarAcessoMembros(
   }
 
   try {
-    // Quem nunca logou antes (link manda pra /reset-password) ainda não tem
-    // senha nenhuma -- "não precisa de senha" e o link direto de /login
-    // confundem e levam a nada. Achado 13/11/2026 com a Karina.
-    const primeiroAcesso = loginUrl.includes('reset-password');
+    // Quem nunca logou antes ainda não tem senha nenhuma -- "não precisa de
+    // senha" e o link direto de /login confundem e levam a nada. Achado
+    // 13/11/2026 com a Karina.
     const mensagem = primeiroAcesso
       ? `Oi${primeiroNome ? ', ' + primeiroNome : ''}! 💛\n\nTe mandamos um e-mail com o link pra você criar sua senha e acessar a área de membros da *${produtoNome}*. É só abrir o e-mail e clicar no link — ele vai te levar direto pra tela de criar sua senha.\n\nNão achou o e-mail? Olha também a caixa de spam/promoções 🙏`
       : `Oi${primeiroNome ? ', ' + primeiroNome : ''}! 💛\n\nSeu acesso à *${produtoNome}* já está liberado. Te mandamos um e-mail em *${email}* com o link direto pra entrar na área de membros — é só clicar, não precisa de senha.\n\nNão achou o e-mail? Olha também a caixa de spam/promoções. Login direto: ${siteUrl}/login`;
@@ -219,10 +237,15 @@ serve(async (req) => {
       return respond(502, { error: (data as { error?: string })?.error || `Falha ao liberar acesso na Área de Membros (HTTP ${resp.status})` });
     }
 
-    const loginUrl = data.loginUrl as string;
+    // data.loginUrl (magic link do Supabase) só serve de sinal de primeiro
+    // acesso aqui -- quem de fato vai pro e-mail/WhatsApp é o link estável
+    // de /api/entrar-direto, que não expira em 1h.
+    const primeiroAcesso = (data.loginUrl as string).includes('reset-password');
+    const linkEstavel = await entrarDiretoUrl(email, areaMembrosKey);
+
     const { error: updateError } = await supabase
       .from('alunos')
-      .update({ acesso_membros_url: loginUrl, acesso_membros_liberado_em: new Date().toISOString() })
+      .update({ acesso_membros_url: linkEstavel, acesso_membros_liberado_em: new Date().toISOString() })
       .eq('id', aluno.id as string);
     if (updateError) return respond(500, { error: `Acesso liberado, mas falhou ao salvar: ${updateError.message}` });
 
@@ -230,7 +253,8 @@ serve(async (req) => {
       email,
       nome,
       whatsapp,
-      loginUrl,
+      loginUrl: linkEstavel,
+      primeiroAcesso,
       produtoNome: PRODUTO_NOME[aluno.produto as string] ?? 'Área de Membros',
       enviarEmail: enviarEmail !== false,
       enviarWhatsapp: enviarWhatsapp !== false,
@@ -238,7 +262,7 @@ serve(async (req) => {
 
     return respond(200, {
       aluno: { id: aluno.id, nome, email, produto: aluno.produto },
-      loginUrl,
+      loginUrl: linkEstavel,
       notificacao,
     });
   } catch (err) {
