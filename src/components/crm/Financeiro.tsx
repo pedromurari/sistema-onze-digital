@@ -169,6 +169,7 @@ interface Pagamento {
   link_pagamento_asaas?: string | null;
   link_pagamento_mp?: string | null;
   link_pagamento_voomp?: string | null;
+  checkout_token?: string | null;
   asaas_payment_id?: string | null;
   conta_recebimento?: string | null;
   nf_status?: string | null;
@@ -2006,8 +2007,15 @@ export function Financeiro({ initialAlunoId }: { initialAlunoId?: string } = {})
     setShowPagoDialog(true);
   };
 
-  // Link do boleto da parcela: prioriza Asaas, cai pro Mercado Pago.
-  const linkBoleto = (p: Pagamento) => p.link_pagamento_asaas || p.link_pagamento_mp || p.link_pagamento_voomp || null;
+  // Link de pagamento da parcela. Desde 30/11/2026 o primeiro é o nosso
+  // checkout (/pagar/<token>): ele resolve o gateway na hora, reusa o PIX do
+  // Mercado Pago se ainda houver um vivo e, nas turmas da Keila, mostra o
+  // boleto da Voomp guardado. Os campos antigos ficam só de reserva para
+  // parcela sem token. Domínio fixo para o link copiado em ambiente local
+  // não sair apontando para localhost.
+  const linkBoleto = (p: Pagamento) =>
+    (p.checkout_token ? `https://sistema.idmpsi.com.br/pagar/${p.checkout_token}` : null)
+    || p.link_pagamento_asaas || p.link_pagamento_mp || p.link_pagamento_voomp || null;
 
   const copiarLinkParcela = (p: Pagamento) => {
     const link = linkBoleto(p);
