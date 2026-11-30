@@ -142,7 +142,7 @@ const BLOCOS = [
 
 const FAQ = [
   { q: 'Preciso entender de numerologia?', a: 'Não. O workshop começa do zero: a conta do Ano Pessoal é feita na tela, passo a passo, e você faz a sua junto.' },
-  { q: 'Como recebo o meu mapa?', a: 'Depois da inscrição, por e-mail e WhatsApp, antes do encontro. Por isso o checkout pede o seu nome completo de nascimento e a sua data de nascimento.' },
+  { q: 'Como recebo o meu mapa?', a: 'Na hora: assim que o pagamento é confirmado, a tela já mostra o link do seu mapa, que também chega por e-mail e WhatsApp. Por isso o checkout pede o seu nome completo de nascimento e a sua data de nascimento.' },
   { q: 'Por que o meu nome completo de nascimento?', a: 'Porque três das sete esferas (Alma, Imagem e Expressão) são calculadas pelas letras do nome com que você foi registrada, não pelo nome que usa hoje.' },
   { q: 'E se eu não puder assistir ao vivo?', a: 'A gravação fica disponível por 7 dias. Mas o ao vivo tem o exercício corrigido no chat, então vale a pena estar.' },
   { q: 'Onde acontece?', a: 'Online, ao vivo. O link chega por e-mail e WhatsApp no dia.' },
@@ -245,7 +245,7 @@ export function SeuAno2027Content() {
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {[
               { I: Video, t: 'Workshop ao vivo', d: `2h30 com o Rodrygo. ${DATA_TEXTO}.` },
-              { I: Gift, t: 'O seu Mapa 7 Esferas', d: 'Gerado com o seu nome e data de nascimento e entregue antes do encontro. Você chega com ele aberto.' },
+              { I: Gift, t: 'O seu Mapa 7 Esferas', d: 'Gerado com o seu nome e data de nascimento e liberado assim que você se inscreve. Você chega ao encontro com ele aberto.' },
               { I: PlayCircle, t: 'Gravação por 7 dias', d: 'Para rever no seu tempo.' },
               { I: FileText, t: 'Folha de exercícios', d: 'Para montar o seu plano de 2027 durante o encontro.' },
             ].map(({ I, t, d }) => (

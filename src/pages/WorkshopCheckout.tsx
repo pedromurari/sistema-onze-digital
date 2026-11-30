@@ -352,7 +352,18 @@ export default function WorkshopCheckout() {
         <div className="obrigado-rule" />
         <div className="obrigado-card">
           {quando && <p style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}><CalendarDays className="h-4 w-4" /> {quando}</p>}
-          {ed.pede_dados_nascimento && <p style={{ marginTop: 12 }}>O seu <b>Mapa 7 Esferas</b> chega por e-mail e WhatsApp antes do encontro.</p>}
+          {ed.pede_dados_nascimento && inscricaoId && (
+            <>
+              <p style={{ marginTop: 12 }}>O seu <b>Mapa 7 Esferas</b> já está pronto. Abra agora e leve para o encontro:</p>
+              <a className="btn-submit" style={{ marginTop: 12, display: 'inline-flex', textDecoration: 'none' }}
+                href={`https://mapa.seunumerologo.com.br/mapa-7-esferas?ws=${inscricaoId}`} target="_blank" rel="noopener noreferrer">
+                <span className="btn-text">Abrir o meu Mapa 7 Esferas</span>
+              </a>
+              <p style={{ marginTop: 8, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                Guarde este link: ele também chega por e-mail e WhatsApp.
+              </p>
+            </>
+          )}
           {upsellPago && <p style={{ marginTop: 12 }}>A sua <b>{ed.upsell_nome}</b> está confirmada. Os detalhes chegam junto com o link do workshop.</p>}
           <p style={{ marginTop: 12 }}>O link da transmissão é enviado no dia, por e-mail e WhatsApp.</p>
           <p style={{ marginTop: 12, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>

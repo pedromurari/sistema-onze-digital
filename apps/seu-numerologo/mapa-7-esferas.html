@@ -2795,6 +2795,8 @@
     <div class="v2-map-badge">✓ Mapa Completo</div>
   </div>
   <div class="v2-phases" id="mPhases"></div>
+  <!-- Order bump do workshop: só aparece para quem comprou (ver mostrarDatasDeOuro). -->
+  <div id="mDatasOuro" style="display:none"></div>
 </div>
 
 <script>
@@ -2859,7 +2861,131 @@ var REASON_MSG = {
   sem_acesso: 'Este mapa é um benefício exclusivo da Mentoria NPA/NPS.'
 };
 
+/* ── Acesso de quem comprou o workshop (30/11/2026) ──
+   Terceiro caminho de entrada, além do SSO da área de membros: o link
+   ?ws=<inscricao> que a tela de obrigado do checkout mostra. A função do
+   CRM só devolve nome e data se a inscrição estiver PAGA numa edição que
+   entrega mapa. Não consome cota da mentoria nem grava em
+   mapa_7_esferas_maps (essa tabela é de aluno da área de membros). */
+var WORKSHOP_FN = 'https://usqiyekfmwwnvkmkdlej.supabase.co/functions/v1/workshop-checkout';
+
+function abrirPorWorkshop(inscricaoId){
+  gateShow('Preparando o seu mapa', 'Um instante...', false, true);
+  fetch(WORKSHOP_FN, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ acao: 'mapa', inscricao_id: inscricaoId })
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) {
+      gateShow('Mapa indisponível', (j && j.erro) || 'Não encontramos uma inscrição confirmada com este link.', false, false);
+      return;
+    }
+    showScreen('mScreenLoad');
+    setTimeout(function(){
+      _nums = buildNums(j.nome_nascimento, j.data_nascimento);
+      if (j.ano_referencia) {
+        // O ciclo que o workshop estuda (ex.: 2027), não o ano de hoje.
+        // Mesma conta de calcAnoPessoal: soma os dígitos e reduz a 1-9.
+        var d = _nums.date;
+        _nums.anoPessoal = reduzirSimples(somarDigitos(String(d.dia)) + somarDigitos(String(d.mes)) + somarDigitos(String(j.ano_referencia)));
+        _nums.anoLabel = 'ANO PESSOAL ' + j.ano_referencia;
+      }
+      renderMap(_nums);
+      if (j.datas_de_ouro && j.ano_referencia) mostrarDatasDeOuro(_nums.date, j.ano_referencia);
+      showScreen('mScreenMap');
+    }, 1200);
+  }).catch(function(){
+    gateShow('Não foi possível abrir o seu mapa', 'Verifique sua conexão e abra o link de novo.', false, false);
+  });
+}
+
+/* ── As 11 Datas de Ouro (order bump do workshop, 30/11/2026) ──
+   Numerologia pitagórica clássica, a mesma ensinada no workshop:
+     mês pessoal = Ano Pessoal + mês do calendário, reduzido a 1-9;
+     dia pessoal = mês pessoal + dia do calendário, reduzido a 1-9;
+     o Ano Pessoal vira no ANIVERSÁRIO, não em 1º de janeiro.
+   REGRA DE SELEÇÃO (a validar com o Rodrygo -- troque aqui se ele quiser
+   outra): data de ouro = dia pessoal 1 (começar) ou 8 (assinar, cobrar)
+   dentro de um mês pessoal de avanço (1, 3 ou 8). Das que existem no ano,
+   ficam 11 espalhadas do começo ao fim. */
+var MESES_OURO = [1, 3, 8];
+var DIAS_OURO = { 1: 'Começar, lançar, dar o primeiro passo', 8: 'Assinar, negociar, cobrar o justo' };
+var NOMES_MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+function anoPessoalNaData(nasc, dia, mes, ano){
+  var antesDoAniversario = mes < nasc.mes || (mes === nasc.mes && dia < nasc.dia);
+  var ref = antesDoAniversario ? ano - 1 : ano;
+  return reduzirSimples(somarDigitos(String(nasc.dia)) + somarDigitos(String(nasc.mes)) + somarDigitos(String(ref)));
+}
+
+function calcularDatasDeOuro(nasc, ano){
+  var candidatas = [];
+  for (var m = 1; m <= 12; m++) {
+    var ultimo = new Date(ano, m, 0).getDate();
+    for (var d = 1; d <= ultimo; d++) {
+      var mesPessoal = reduzirSimples(anoPessoalNaData(nasc, d, m, ano) + m);
+      var diaPessoal = reduzirSimples(mesPessoal + somarDigitos(String(d)));
+      if (MESES_OURO.indexOf(mesPessoal) >= 0 && DIAS_OURO[diaPessoal]) {
+        candidatas.push({ dia: d, mes: m, mesPessoal: mesPessoal, diaPessoal: diaPessoal });
+      }
+    }
+  }
+  if (candidatas.length <= 11) return candidatas;
+  // Rodízio entre os meses: uma data de cada mês favorável por vez, para a
+  // lista cobrir o ano em vez de amontoar 4 datas no mesmo mês.
+  var porMes = {};
+  candidatas.forEach(function(c){ (porMes[c.mes] = porMes[c.mes] || []).push(c); });
+  var meses = Object.keys(porMes).map(Number).sort(function(a, b){ return a - b; });
+  var escolhidas = [];
+  for (var volta = 0; escolhidas.length < 11; volta++) {
+    var achou = false;
+    for (var i = 0; i < meses.length && escolhidas.length < 11; i++) {
+      var lista = porMes[meses[i]];
+      // Pega datas do começo, do fim e do meio do mês, alternando.
+      var idx = volta % 2 === 0 ? Math.floor(volta / 2) : lista.length - 1 - Math.floor(volta / 2);
+      if (idx >= 0 && idx < lista.length && escolhidas.indexOf(lista[idx]) < 0) { escolhidas.push(lista[idx]); achou = true; }
+    }
+    if (!achou) break;
+  }
+  return escolhidas.sort(function(a, b){ return a.mes - b.mes || a.dia - b.dia; });
+}
+
+function mostrarDatasDeOuro(nasc, ano){
+  var datas = calcularDatasDeOuro(nasc, ano);
+  var box = document.getElementById('mDatasOuro');
+  if (!box || !datas.length) return;
+  var linhas = datas.map(function(x){
+    return '<tr><td style="padding:10px 8px;border-bottom:1px solid rgba(200,169,110,.12);color:#e2c98a;white-space:nowrap">' +
+      x.dia + ' de ' + NOMES_MES[x.mes - 1] + '</td><td style="padding:10px 8px;border-bottom:1px solid rgba(200,169,110,.12);color:#8a8070;text-align:center">' +
+      x.mesPessoal + ' / ' + x.diaPessoal + '</td><td style="padding:10px 8px;border-bottom:1px solid rgba(200,169,110,.12);color:#e0d8c8">' +
+      DIAS_OURO[x.diaPessoal] + '</td></tr>';
+  }).join('');
+  box.innerHTML =
+    '<div style="margin:28px 0 8px;padding:24px;border:1px solid rgba(200,169,110,.3);border-radius:14px;background:#0d0d18">' +
+    '<div style="font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:#c8a96e">Bônus da sua inscrição</div>' +
+    '<div style="font-family:Cinzel,Georgia,serif;font-size:1.5rem;color:#e2c98a;margin:6px 0 4px">As ' + datas.length + ' Datas de Ouro de ' + ano + '</div>' +
+    '<p style="color:#8a8070;font-size:.9rem;line-height:1.6;margin:0 0 14px">Os dias do seu ano em que o calendário favorece começar e assinar. ' +
+    'A coluna do meio mostra o mês pessoal e o dia pessoal de cada data.</p>' +
+    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.92rem">' +
+    '<tr><th style="text-align:left;padding:8px;color:#c8a96e;font-weight:600">Data</th><th style="padding:8px;color:#c8a96e;font-weight:600">Mês / dia pessoal</th><th style="text-align:left;padding:8px;color:#c8a96e;font-weight:600">Para quê</th></tr>' +
+    linhas + '</table></div>' +
+    '<button type="button" id="mDatasOuroBaixar" class="v2-submit-btn" style="margin-top:18px">Baixar a planilha</button></div>';
+  box.style.display = 'block';
+  document.getElementById('mDatasOuroBaixar').addEventListener('click', function(){
+    // CSV com ; e BOM: abre direto no Excel em português com acento certo.
+    var csv = '﻿Data;Mês pessoal;Dia pessoal;Para quê\n' + datas.map(function(x){
+      return String(x.dia).padStart(2, '0') + '/' + String(x.mes).padStart(2, '0') + '/' + ano + ';' + x.mesPessoal + ';' + x.diaPessoal + ';' + DIAS_OURO[x.diaPessoal];
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'datas-de-ouro-' + ano + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+}
+
 function initAccessGate(){
+  var wsId = new URLSearchParams(window.location.search).get('ws');
+  if (wsId && /^[0-9a-f-]{36}$/i.test(wsId)) { abrirPorWorkshop(wsId); return; }
   if (!idmClient) { gateShow('Erro ao carregar', 'Recarregue a página.', false, false); return; }
   var tokens = consumeSsoHash();
   if (!tokens) {
@@ -3115,7 +3241,7 @@ var _accessInfo = null;
       {n:'6ª',esfera:'ESFERA DO DESTINO',icon:'◉',num:nums.caminho,ctx:'caminho',
        intro:'<p>A vibração do Destino é considerada a mais importante — o caminho, a jornada, a travessia existencial desta vida. O código por trás da sua data de nascimento é extremamente essencial.</p><p>Trata-se do caminho de lição — questões que precisam ser desenvolvidas para que efetivamente sua missão de vida seja cumprida. Esse número não pode ser mudado, e depois que é aceito e compreendido, se torna sua maior força.</p>',
        mantra:null},
-      {n:'7ª',esfera:'ANO PESSOAL',icon:'◷',num:nums.anoPessoal,ctx:'ano',
+      {n:'7ª',esfera:nums.anoLabel||'ANO PESSOAL',icon:'◷',num:nums.anoPessoal,ctx:'ano',
        intro:'<p>A jornada secreta do Ano Pessoal é revelada pelos ciclos da vida — que começam no dia em que você nasceu. Essa energia te acompanha durante um ano completo.</p><p>Compreender o ciclo atual é como ter um mapa do território: você não escolhe o terreno, mas escolhe como caminhar nele. Cada ano pessoal convida para uma lição e uma expansão específica.</p>',
        mantra:null}
     ];
@@ -3336,7 +3462,7 @@ var _accessInfo = null;
         {n:'4a',esfera:'TALENTO OCULTO',v:(_nums?reduzir(_nums.alma+_nums.expressao):'')||''},
         {n:'5a',esfera:'PSIQUICO',v:(_nums&&_nums.dia)||''},
         {n:'6a',esfera:'DESTINO',v:(_nums&&_nums.caminho)||''},
-        {n:'7a',esfera:'ANO PESSOAL',v:(_nums&&_nums.anoPessoal)||''}
+        {n:'7a',esfera:(_nums&&_nums.anoLabel)||'ANO PESSOAL',v:(_nums&&_nums.anoPessoal)||''}
       ];
       esfCoverData.forEach(function(e){
         var rgb=hexToRgb(CORES[e.v]||'#888888');

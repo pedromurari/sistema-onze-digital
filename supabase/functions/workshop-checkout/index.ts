@@ -205,6 +205,40 @@ serve(async (req) => {
       return json({ ok: true, status: agora?.status, upsell_status: agora?.upsell_status ?? null });
     }
 
+    // ─────────────────────────────────────────────────────────────── MAPA
+    // Chamada pela página do Mapa 7 Esferas (apps/seu-numerologo) quando a
+    // pessoa abre o link `?ws=<inscricao>`. Devolve SÓ o nome e a data que
+    // ela mesma informou, e só se a inscrição estiver paga numa edição que
+    // entrega mapa. O id é um uuid aleatório (não dá pra adivinhar), e quem
+    // tem o link é quem comprou: é o mesmo nível de um link de ingresso.
+    if (acao === 'mapa') {
+      if (!uuidOk(body?.inscricao_id)) return json({ ok: false, erro: 'Link inválido.' }, 400);
+      const { data: i } = await db.from('workshop_inscricoes')
+        .select('status, nome_nascimento, data_nascimento, upsell_status, bump_incluido, workshop_id')
+        .eq('id', body.inscricao_id).maybeSingle();
+      if (!i || i.status !== 'pago') {
+        return json({ ok: false, erro: 'Não encontramos uma inscrição confirmada com este link.' }, 404);
+      }
+      const { data: ed } = await db.from('workshop_edicoes')
+        .select('titulo, pede_dados_nascimento, ano_ciclo').eq('id', i.workshop_id).maybeSingle();
+      if (!ed?.pede_dados_nascimento || !i.nome_nascimento || !i.data_nascimento) {
+        return json({ ok: false, erro: 'Esta inscrição não inclui o Mapa 7 Esferas.' }, 404);
+      }
+      const [a, m, d] = String(i.data_nascimento).split('-');
+      return json({
+        ok: true,
+        titulo: ed.titulo,
+        nome_nascimento: i.nome_nascimento,
+        data_nascimento: `${d}/${m}/${a}`,
+        // Ano do ciclo que o mapa mostra ("Seu Ano 2027"), não o ano de hoje.
+        ano_referencia: ed.ano_ciclo ?? null,
+        sala_vip: i.upsell_status === 'pago',
+        // Order bump "As 11 Datas de Ouro": a página do mapa monta a lista
+        // a partir da data de nascimento, só para quem comprou.
+        datas_de_ouro: Boolean(i.bump_incluido),
+      });
+    }
+
     // ───────────────────────────────────────────────────────────── UPSELL
     if (acao === 'upsell') {
       if (!uuidOk(body?.inscricao_id)) return json({ erro: 'inscrição inválida' }, 400);
