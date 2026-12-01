@@ -90,13 +90,36 @@ const RESPOSTAS = [
   { numero: '04', titulo: 'O plano', texto: 'O seu 2027 inteiro em uma página, escrito ali, ao vivo.' },
 ]
 
-const ROTEIRO = [
-  { rotulo: 'Bloco 1', icone: Compass, titulo: 'O relógio', texto: 'O ciclo de nove anos e por que o seu ano vira no aniversário, e não em 1º de janeiro.' },
-  { rotulo: 'Bloco 2', icone: Sparkles, titulo: 'As 7 esferas', texto: 'Alma, Imagem, Expressão, Talento, Psíquico, Destino e Ano Pessoal, lidas no seu próprio mapa.' },
-  { rotulo: 'Pausa', icone: Coffee, titulo: '10 minutos', texto: 'Um café, uma água, e a gente volta.' },
-  { rotulo: 'Bloco 3', icone: Hash, titulo: 'O seu número', texto: 'Os nove anos pessoais, um por um: o que avança e o que trava em cada um.' },
-  { rotulo: 'Bloco 4', icone: CalendarDays, titulo: 'O calendário', texto: 'O mês pessoal e o plano de 2027 em uma página, montado durante o encontro.' },
+// Roteiro definido pelo Pedro em 30/11/2026: Essência → Planejamento →
+// Jornada pessoal → Calendário.
+const ROTEIRO: { rotulo: string; icone: typeof Compass; titulo: string; subtitulo?: string; texto: string }[] = [
+  {
+    rotulo: 'Bloco 1', icone: Sparkles, titulo: 'O impulso da alma em 2027',
+    subtitulo: 'Antes de planejar o caminho, reconheça a essência que vai caminhar com você.',
+    texto: 'Começamos pelo número da alma, formado pelas vogais do nome, e pelo impulso essencial que ele representa. A proposta é aproximar essa essência da jornada de 2027: o planejamento ganha mais sentido quando está alinhado com aquilo que você reconhece como verdadeiro em si.',
+  },
+  {
+    rotulo: 'Bloco 2', icone: Compass, titulo: 'BFO 2027',
+    subtitulo: 'Transforme intenção em direção: planeje o ano com propósito.',
+    texto: 'Um bloco dedicado ao planejamento estratégico de 2027. Você organiza prioridades e objetivos para o ano, conectando as suas escolhas à essência explorada no primeiro bloco.',
+  },
+  {
+    rotulo: 'Pausa', icone: Coffee, titulo: '10 minutos',
+    texto: 'Um café, uma água e um breve intervalo. Depois, voltamos para olhar de perto a jornada pessoal.',
+  },
+  {
+    rotulo: 'Bloco 3', icone: Hash, titulo: 'Sua jornada pessoal',
+    subtitulo: 'Entenda o ritmo do seu ciclo e o que este ano pede de você.',
+    texto: 'Uma leitura dos nove anos pessoais para identificar em que etapa do ciclo você está e quais temas podem ganhar destaque. Aqui também entra quando o seu ano pessoal começa: no seu aniversário, e não na virada do calendário em 1º de janeiro.',
+  },
+  {
+    rotulo: 'Bloco 4', icone: CalendarDays, titulo: 'O calendário da prosperidade',
+    subtitulo: 'Leve o planejamento para o calendário e dê forma às suas escolhas.',
+    texto: 'Você organiza o ano mês a mês, relacionando o seu calendário pessoal às prioridades definidas no BFO 2027. No final, monta uma página prática para consultar e acompanhar os seus planos ao longo de 2027.',
+  },
 ]
+
+const JORNADA = ['Essência', 'Planejamento', 'Jornada pessoal', 'Calendário']
 
 const INCLUSO = [
   { icone: Video, titulo: 'Workshop ao vivo', texto: `2h30 com o Rodrygo Murari. ${DATA_CURTA}, ${HORARIO}.` },
@@ -397,15 +420,24 @@ export function SeuAno2027Content() {
               Duas horas e meia, <span className="fds-accent">quatro blocos</span>
             </h2>
             <p className="fds-lead mt-6">{DATA_CURTA}, das 14h às 16h30, horário de Brasília.</p>
+            <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-3">
+              {JORNADA.map((etapa, i) => (
+                <span key={etapa} className="inline-flex items-center gap-3">
+                  <span className="fds-badge" style={{ color: 'var(--fds-ink)', borderColor: 'rgba(255,184,0,0.45)' }}>{etapa}</span>
+                  {i < JORNADA.length - 1 && <ArrowRight className="h-4 w-4" style={{ color: 'var(--fds-accent)' }} />}
+                </span>
+              ))}
+            </div>
           </Reveal>
           <div className="fds-list mt-16" style={{ maxWidth: 900 }}>
-            {ROTEIRO.map(({ rotulo, icone: Icone, titulo, texto }) => (
+            {ROTEIRO.map(({ rotulo, icone: Icone, titulo, subtitulo, texto }) => (
               <div key={rotulo} className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8" style={rotulo === 'Pausa' ? { opacity: 0.6 } : undefined}>
                 <p className="fds-meta shrink-0 sm:mt-1" style={{ minWidth: 80, color: rotulo === 'Pausa' ? undefined : 'var(--fds-accent)' }}>{rotulo}</p>
                 <Icone className="h-5 w-5 shrink-0 sm:mt-1" style={{ color: 'var(--fds-ink-3)' }} />
                 <div className="flex-1">
-                  <h3 className="fds-h3" style={{ fontSize: '1.125rem' }}>{titulo}</h3>
-                  <p className="fds-small mt-2">{texto}</p>
+                  <h3 className="fds-h3" style={{ fontSize: '1.25rem' }}>{titulo}</h3>
+                  {subtitulo && <p className="fds-body" style={{ margin: '8px 0 0', color: 'var(--fds-accent)' }}>{subtitulo}</p>}
+                  <p className="fds-small mt-3" style={{ color: 'var(--fds-ink-2)' }}>{texto}</p>
                 </div>
               </div>
             ))}
