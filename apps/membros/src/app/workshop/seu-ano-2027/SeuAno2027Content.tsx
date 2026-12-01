@@ -99,9 +99,9 @@ const ROTEIRO: { rotulo: string; icone: typeof Compass; titulo: string; subtitul
     texto: 'Começamos pelo número da alma, formado pelas vogais do nome, e pelo impulso essencial que ele representa. A proposta é aproximar essa essência da jornada de 2027: o planejamento ganha mais sentido quando está alinhado com aquilo que você reconhece como verdadeiro em si.',
   },
   {
-    rotulo: 'Bloco 2', icone: Compass, titulo: 'BFO 2027',
+    rotulo: 'Bloco 2', icone: Compass, titulo: 'BFO 2027: Boa Formulação de Objetivo',
     subtitulo: 'Transforme intenção em direção: planeje o ano com propósito.',
-    texto: 'Um bloco dedicado ao planejamento estratégico de 2027. Você organiza prioridades e objetivos para o ano, conectando as suas escolhas à essência explorada no primeiro bloco.',
+    texto: 'Um bloco dedicado ao planejamento estratégico de 2027. Com a Boa Formulação de Objetivo, ferramenta da PNL, você escreve os seus objetivos do ano de um jeito que a mente consegue perseguir, conectando as suas escolhas à essência explorada no primeiro bloco.',
   },
   {
     rotulo: 'Pausa', icone: Coffee, titulo: '10 minutos',
