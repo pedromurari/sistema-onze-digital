@@ -21,7 +21,7 @@
  * de atributos pessoais da Meta).
  */
 
-import { useMemo, useRef, useState } from 'react'
+import { useRef } from 'react'
 import Image from 'next/image'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import {
@@ -69,14 +69,7 @@ const ANOS: Record<number, { titulo: string; jornada: string }> = {
   9: { titulo: 'O Mestre da Entrega', jornada: 'O fim de uma era: encerrar para recomeçar.' },
 }
 
-const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
-const somarDigitos = (n: number) => String(n).split('').reduce((a, b) => a + Number(b), 0)
-function reduzir(n: number) {
-  while (n > 9) n = somarDigitos(n)
-  return n
-}
-const anoPessoal = (dia: number, mes: number, ano: number) => reduzir(somarDigitos(dia) + somarDigitos(mes) + somarDigitos(ano))
 
 /* ── Dados ─────────────────────────────────────────────────────────────── */
 
@@ -167,48 +160,6 @@ function Cta({ texto = `Quero meu lugar · ${PRECO}`, largo = false }: { texto?:
   )
 }
 
-function Calculadora() {
-  const [dia, setDia] = useState('')
-  const [mes, setMes] = useState('')
-  const numero = useMemo(() => (dia && mes ? anoPessoal(Number(dia), Number(mes), 2027) : null), [dia, mes])
-
-  return (
-    <div className="fds-card" style={{ padding: 'var(--fds-8)', background: 'rgba(8,9,13,0.88)', backdropFilter: 'blur(6px)' }}>
-      <p className="fds-eyebrow block">Descubra agora</p>
-      <h2 className="fds-h3 mt-3">O número do seu 2027</h2>
-      <p className="fds-small mt-3">Só o dia e o mês do seu aniversário. Não pedimos e-mail.</p>
-      <div className="mt-6 grid grid-cols-[1fr_1.6fr] gap-3">
-        <select aria-label="Dia do aniversário" className="fds-field" style={{ background: 'var(--fds-bg)' }} value={dia} onChange={e => setDia(e.target.value)}>
-          <option value="">Dia</option>
-          {Array.from({ length: 31 }, (_, i) => i + 1).map(d => <option key={d} value={d}>{d}</option>)}
-        </select>
-        <select aria-label="Mês do aniversário" className="fds-field" style={{ background: 'var(--fds-bg)' }} value={mes} onChange={e => setMes(e.target.value)}>
-          <option value="">Mês</option>
-          {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-        </select>
-      </div>
-
-      {numero ? (
-        <div className="mt-8 text-center" style={{ borderTop: '1px solid var(--fds-line)', paddingTop: 'var(--fds-8)' }}>
-          <p className="fds-meta">O seu Ano Pessoal em 2027 é</p>
-          <p className="fds-display mt-2" style={{ fontSize: '5.5rem', lineHeight: 1 }}>
-            <span className="fds-accent">{numero}</span>
-          </p>
-          <p className="fds-h3 mt-4" style={{ fontSize: '1.375rem' }}>{ANOS[numero].titulo}</p>
-          <p className="fds-small mt-2">{ANOS[numero].jornada}</p>
-          <p className="fds-small mt-5">
-            Ele começa no seu aniversário: <strong style={{ color: 'var(--fds-ink)' }}>{dia} de {MESES[Number(mes) - 1]} de 2027</strong>.
-            No workshop você descobre o que fazer com ele, mês a mês.
-          </p>
-          <div className="mt-6"><Cta texto={`Quero entender o meu ${numero}`} largo /></div>
-        </div>
-      ) : (
-        <p className="fds-meta mt-8 text-center">Escolha o dia e o mês para ver o seu número.</p>
-      )}
-    </div>
-  )
-}
-
 /* ── Página ────────────────────────────────────────────────────────────── */
 
 export function SeuAno2027Content() {
@@ -216,54 +167,86 @@ export function SeuAno2027Content() {
     <div className="fds">
       <FaixaLetreiro itens={FAIXA_TOPO} selo="SEU ANO 2027" abaixoDoMenu />
 
-      {/* ══ ABERTURA ═══════════════════════════════════════════════════ */}
-      <section className="relative isolate overflow-hidden fds-band--deep" style={{ paddingTop: 'var(--fds-16)', paddingBottom: 'var(--fds-24)' }}>
-        <Image src="/images/turmas/aula-sala-cheia.jpg" alt="" fill priority className="-z-20 object-cover object-center" />
-        <div className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(180deg, rgba(9,18,44,0.86) 0%, rgba(8,9,13,0.93) 60%, var(--fds-bg) 100%)' }} />
-        <div className="fds-wrap grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <Reveal>
-            <p className="fds-eyebrow block">Workshop online ao vivo · Numerologia</p>
-            <p className="fds-meta mt-4">{DATA_CURTA} · {HORARIO}</p>
-            <h1 className="fds-display mt-8">
-              O seu 2027 não começa em <span className="fds-accent">1º de janeiro</span>.
+      {/* ══ ABERTURA + VISUAL + OFERTA ════════════════════════════════
+          Mesmo esqueleto da página da Constelação (a referência das páginas
+          de produto): título centralizado, vídeo grande, e logo abaixo o
+          texto de venda ao lado do bloco de preço. Sem formulário no meio. */}
+      <section className="fds-band--deep" style={{ paddingTop: 'var(--fds-16)', paddingBottom: 'var(--fds-24)' }}>
+        <div className="fds-wrap">
+          <Reveal className="text-center">
+            <Image src="/despertamente-simbolo-branco.png" alt="Instituto Despertamente" width={48} height={48} className="mx-auto object-contain" />
+            <p className="fds-eyebrow mt-5 block">Workshop online ao vivo · Numerologia</p>
+            <h1 className="fds-display mx-auto mt-4 max-w-5xl">
+              Seu Ano <span className="fds-accent">2027</span>
             </h1>
-            <p className="fds-lead mt-8">
-              <strong style={{ color: 'var(--fds-ink)' }}>Começa no dia do seu aniversário.</strong> Em duas horas e meia ao vivo,
-              o Rodrygo Murari mostra que ciclo você atravessa em 2027, o que ele pede de você e quais meses são para avançar,
-              e quais são para esperar.
+            <p className="fds-lead mx-auto mt-5 text-center" style={{ maxWidth: 720 }}>
+              O seu 2027 não começa em 1º de janeiro. Começa no dia do seu aniversário. Descubra que ciclo você
+              atravessa, o que ele pede e quais meses são para avançar.
             </p>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2">
-              {['Mapa 7 Esferas incluso', 'Gravação por 7 dias', 'Folha de exercícios', 'Garantia de 7 dias'].map(item => (
-                <div key={item} className="flex items-start gap-3">
-                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
-                  <span className="fds-small">{item}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-12 flex flex-wrap items-center gap-6">
-              <Cta />
-              <p className="fds-meta">Inscrições até sábado, 19/12, às 12h</p>
-            </div>
+            <p className="fds-meta mt-5">{DATA_CURTA} · {HORARIO} · com Rodrygo Murari</p>
           </Reveal>
-          <Reveal>
-            <Calculadora />
-          </Reveal>
-        </div>
-      </section>
 
-      {/* ══ VÍDEO ══════════════════════════════════════════════════════ */}
-      {VIDEO_URL && (
-        <section className="fds-section">
-          <div className="fds-wrap" style={{ maxWidth: 960 }}>
-            <Reveal>
-              <p className="fds-eyebrow block">Um recado do Rodrygo</p>
-              <div className="fds-card mt-8 overflow-hidden" style={{ padding: 0 }}>
+          <Reveal className="mx-auto mt-12" style={{ maxWidth: 920 }}>
+            {VIDEO_URL ? (
+              <div className="fds-card overflow-hidden" style={{ padding: 0 }}>
                 <video src={VIDEO_URL} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
+              </div>
+            ) : (
+              <div className="fds-card relative aspect-video w-full overflow-hidden" style={{ padding: 0 }}>
+                <Image src="/images/turmas/aula-sala-cheia.jpg" alt="Rodrygo Murari dando aula em um encontro do IDM Pelo Brasil" fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 920px" />
+                <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(8,9,13,0) 45%, rgba(8,9,13,0.92) 100%)' }} />
+                <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4" style={{ padding: 'var(--fds-8)' }}>
+                  <div>
+                    <p className="fds-meta" style={{ color: 'var(--fds-accent)' }}>Ao vivo · online</p>
+                    <p className="fds-h3 mt-2" style={{ fontSize: 'clamp(1.25rem, 3vw, 1.875rem)' }}>2h30 com o Rodrygo, mapa na mão</p>
+                  </div>
+                  <span className="fds-badge" style={{ color: 'var(--fds-ink)', background: 'rgba(8,9,13,0.6)' }}>19 · 12 · 14h</span>
+                </div>
+              </div>
+            )}
+          </Reveal>
+
+          <div className="mt-16 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-16">
+            <Reveal>
+              <hr className="fds-rule" style={{ width: 64 }} />
+              <p className="fds-h3 mt-6" style={{ fontWeight: 400, color: 'var(--fds-ink-2)' }}>
+                Cada ano pessoal pede uma coisa diferente.{' '}
+                <span style={{ color: 'var(--fds-ink)' }}>Chegue ao seu aniversário de 2027 sabendo o que o seu pede, e quando agir.</span>
+              </p>
+              <ul className="mt-8 space-y-3">
+                {[
+                  'Encontro ao vivo, com perguntas no chat',
+                  'O seu Mapa 7 Esferas, liberado na hora da inscrição',
+                  'Folha de exercícios para montar o plano de 2027',
+                  'Gravação disponível por 7 dias',
+                ].map(i => (
+                  <li key={i} className="fds-small flex items-start gap-3">
+                    <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
+                    {i}
+                  </li>
+                ))}
+              </ul>
+              <p className="fds-meta mt-8">Inscrições até sábado, 19/12, às 12h</p>
+            </Reveal>
+
+            <Reveal>
+              <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+                <p className="fds-eyebrow">Inscrição</p>
+                <div className="mt-3 flex items-end gap-3">
+                  <span className="fds-h1" style={{ lineHeight: 1 }}>{PRECO}</span>
+                  <span className="fds-small" style={{ paddingBottom: 4, color: 'var(--fds-ink-4)' }}>no Pix ou no cartão</span>
+                </div>
+                <p className="fds-small mt-2">Pagamento único. O mapa chega na hora.</p>
+                <div className="mt-7"><Cta largo /></div>
+                <div className="mt-6 flex items-start gap-3">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
+                  <p className="fds-small">Garantia de 7 dias: participou e não era para você, devolvemos.</p>
+                </div>
               </div>
             </Reveal>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* ══ O WORKSHOP ═════════════════════════════════════════════════ */}
       <section className="fds-section">
