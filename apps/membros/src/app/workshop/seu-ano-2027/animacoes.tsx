@@ -440,7 +440,7 @@ export function TelaAoVivo() {
                 </motion.span>
               ))}
             </div>
-            <p className="fds-small mt-4 hidden sm:block">2h30 ao vivo, mapa na mão, perguntas no chat.</p>
+            <p className="fds-small mt-4 hidden sm:block">3h ao vivo, mapa na mão, perguntas no chat.</p>
           </div>
         </div>
       </div>

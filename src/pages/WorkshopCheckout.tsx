@@ -232,7 +232,7 @@ export default function WorkshopCheckout() {
       if (q.has('preview')) {
         setEd({
           id: 'preview', slug, titulo: 'Seu Ano 2027', subheadline: '',
-          valor_centavos: 3700, inicio_em: '2026-12-12T17:00:00Z', duracao_minutos: 150,
+          valor_centavos: 3700, inicio_em: '2026-12-12T17:00:00Z', duracao_minutos: 180,
           pede_dados_nascimento: true, garantia_dias: 7,
           bump_ativo: true, bump_nome: 'As 11 Datas de Ouro de 2027',
           bump_descricao: 'Os 11 dias do seu 2027 com a energia mais favorável para decidir, assinar, lançar ou começar algo, calculados pela sua data de nascimento. Você recebe a lista junto com os seus números, para marcar na agenda.',

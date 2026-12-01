@@ -62,6 +62,6 @@ Para quem já te acompanha e ainda tem uma dúvida. Responda como responderia a 
 Q1 "Preciso entender de numerologia?" → Não. O cálculo é feito na tela, passo a passo, e cada pessoa faz o seu junto comigo.
 Q2 "E se eu não puder estar ao vivo?" → A gravação fica disponível por sete dias. Mas recomendo o ao vivo: o exercício é corrigido na hora.
 Q3 "É uma previsão do meu ano?" → Não. A numerologia não diz o que vai acontecer; ela mostra o terreno em que você vai caminhar.
-Q4 "O que está incluído?" → O seu Mapa das 7 Esferas, liberado na inscrição, a folha de planejamento e duas horas e meia ao vivo comigo.
+Q4 "O que está incluído?" → O seu Mapa das 7 Esferas, liberado na inscrição, a folha de planejamento e três horas ao vivo comigo.
 Q5 "E se não for para mim?" → Você tem sete dias de garantia. Se não fizer sentido, devolvemos o valor.
 Q6 "Por que um valor tão acessível?" → Porque é uma porta de entrada: um sábado para você olhar o seu ano com método.

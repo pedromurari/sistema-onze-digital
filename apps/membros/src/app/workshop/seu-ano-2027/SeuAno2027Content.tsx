@@ -52,7 +52,7 @@ const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/seu-ano-2027/inscri
 const VIDEO_URL = ''
 
 const DATA_CURTA = 'Sábado, 12 de dezembro'
-const HORARIO = '14h às 16h30 (Brasília)'
+const HORARIO = '14h às 17h (Brasília)'
 const PRECO = 'R$ 37'
 
 // Mesmos textos da plataforma Mapa 7 Esferas (TITULOS + a jornada de cada ano).
@@ -78,7 +78,7 @@ const FAIXA_FIM = ['O seu 2027 começa no seu aniversário', `${DATA_CURTA}, 14h
 
 const DESTAQUES = [
   { icone: Video, titulo: 'Ao vivo e online', texto: 'De onde você estiver, com o chat aberto para perguntas.' },
-  { icone: Clock, titulo: 'Duas horas e meia', texto: 'Com uma pausa no meio. Começa às 14h, termina às 16h30.' },
+  { icone: Clock, titulo: 'Três horas', texto: 'Com uma pausa no meio. Começa às 14h, termina às 17h.' },
   { icone: Gift, titulo: 'Mapa 7 Esferas', texto: 'O seu mapa completo, liberado assim que você se inscreve.' },
   { icone: PlayCircle, titulo: 'Gravação por 7 dias', texto: 'Para rever no seu tempo o que passou rápido.' },
 ]
@@ -122,7 +122,7 @@ const ROTEIRO: { rotulo: string; icone: typeof Compass; titulo: string; subtitul
 const JORNADA = ['Essência', 'Planejamento', 'Jornada pessoal', 'Calendário']
 
 const INCLUSO = [
-  { icone: Video, titulo: 'Workshop ao vivo', texto: `2h30 com o Rodrygo Murari. ${DATA_CURTA}, ${HORARIO}.` },
+  { icone: Video, titulo: 'Workshop ao vivo', texto: `3h com o Rodrygo Murari. ${DATA_CURTA}, ${HORARIO}.` },
   { icone: Gift, titulo: 'O seu Mapa 7 Esferas', texto: 'Gerado com o seu nome e data de nascimento e liberado na hora da inscrição. Você chega ao encontro com ele aberto.' },
   { icone: PlayCircle, titulo: 'Gravação por 7 dias', texto: 'O encontro inteiro gravado, para rever no seu tempo.' },
   { icone: FileText, titulo: 'Folha de exercícios', texto: 'Para montar o seu plano de 2027 junto com o Rodrygo.' },
@@ -309,9 +309,9 @@ export function SeuAno2027Content() {
           <Reveal>
             <p className="fds-eyebrow block">Roteiro do encontro</p>
             <h2 className="fds-h2 mt-4 max-w-3xl">
-              Duas horas e meia, <span className="fds-accent">quatro blocos</span>
+              Três horas, <span className="fds-accent">quatro blocos</span>
             </h2>
-            <p className="fds-lead mt-6">{DATA_CURTA}, das 14h às 16h30, horário de Brasília.</p>
+            <p className="fds-lead mt-6">{DATA_CURTA}, das 14h às 17h, horário de Brasília.</p>
             <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-3">
               {JORNADA.map((etapa, i) => (
                 <span key={etapa} className="inline-flex items-center gap-3">
