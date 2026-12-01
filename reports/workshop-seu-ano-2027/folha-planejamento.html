@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Seu Ano 2027 · Folha de planejamento</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', Arial, sans-serif; color: #1b1c22; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pg { width: 210mm; height: 297mm; padding: 16mm 16mm 14mm; position: relative; page-break-after: always; overflow: hidden; }
+  .pg:last-child { page-break-after: auto; }
+  .topo { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #ffb800; padding-bottom: 5mm; }
+  .marca { font-size: 8.5pt; letter-spacing: .22em; text-transform: uppercase; color: #8a6a00; font-weight: 600; }
+  h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 28pt; margin: 2mm 0 0; line-height: 1; }
+  h1 span { color: #d49a00; }
+  .sub { font-size: 9.5pt; color: #5b5d66; text-align: right; line-height: 1.45; }
+  .nome { margin-top: 6mm; display: flex; gap: 6mm; }
+  .linha { flex: 1; border-bottom: 1px solid #b9bac2; height: 9mm; display: flex; align-items: flex-end; padding-bottom: 1mm; font-size: 8.5pt; color: #8a8c95; }
+  .bloco { margin-top: 7mm; }
+  .bl-tit { display: flex; align-items: center; gap: 3mm; }
+  .n { width: 8mm; height: 8mm; border-radius: 50%; background: #ffb800; color: #1b1c22; display: grid; place-items: center; font-weight: 700; font-size: 10pt; flex-shrink: 0; }
+  h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 14pt; margin: 0; }
+  .dica { font-size: 8.8pt; color: #6b6d76; margin: 1.5mm 0 0 11mm; line-height: 1.45; }
+  .conta { margin: 4mm 0 0 11mm; display: flex; align-items: center; gap: 2.5mm; font-size: 10pt; color: #3a3c44; flex-wrap: wrap; }
+  .caixa { width: 15mm; height: 12mm; border: 1.5px solid #c9cad2; border-radius: 2.5mm; display: inline-block; }
+  .caixa.ouro { border-color: #ffb800; background: #fff8e1; width: 20mm; }
+  .lbl { font-size: 7.5pt; color: #8a8c95; text-align: center; display: block; margin-top: 1mm; }
+  .col { display: inline-flex; flex-direction: column; align-items: center; }
+  .frase { margin: 3mm 0 0 11mm; }
+  .frase .linha { height: 10mm; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin: 3mm 0 0 11mm; }
+  .duas h3 { font-size: 9.5pt; margin: 0 0 1mm; font-weight: 700; }
+  .duas h3.verde { color: #1c7a45; } .duas h3.verm { color: #a33a2b; }
+  .duas .linha { height: 9mm; }
+  .datas { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin: 3mm 0 0 11mm; }
+  .datas .item { font-size: 9.5pt; color: #3a3c44; }
+  .rod { position: absolute; left: 16mm; right: 16mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 7.8pt; color: #9a9ca5; border-top: 1px solid #e3e4e8; padding-top: 2.5mm; }
+  table { width: 100%; border-collapse: collapse; margin-top: 5mm; font-size: 9pt; }
+  th { text-align: left; font-size: 7.8pt; letter-spacing: .12em; text-transform: uppercase; color: #8a6a00; font-weight: 600; padding: 2mm 2mm; border-bottom: 2px solid #ffb800; }
+  td { border-bottom: 1px solid #d9dae0; height: 14.5mm; padding: 1mm 2mm; vertical-align: top; color: #3a3c44; }
+  td.mes { font-weight: 600; width: 22mm; padding-top: 2mm; }
+  td.mp { width: 22mm; }
+  td.mp .caixa { width: 11mm; height: 9mm; margin-top: 1mm; }
+  .legenda { margin-top: 5mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm 5mm; font-size: 8.3pt; color: #4a4c55; }
+  .legenda b { color: #1b1c22; }
+  .aviso { margin-top: 4mm; font-size: 8.5pt; color: #6b6d76; background: #fafafa; border-left: 3px solid #ffb800; padding: 2.5mm 3.5mm; line-height: 1.45; }
+</style>
+</head>
+<body>
+
+<!-- ═════════════ PÁGINA 1 ═════════════ -->
+<section class="pg">
+  <div class="topo">
+    <div>
+      <div class="marca">Instituto Despertamente · Workshop ao vivo</div>
+      <h1>O seu <span>2027</span> em uma página</h1>
+    </div>
+    <div class="sub">Folha de planejamento<br>com Rodrygo Murari</div>
+  </div>
+
+  <div class="nome">
+    <div class="linha">Nome</div>
+    <div class="linha" style="flex:.55">Data de nascimento</div>
+  </div>
+
+  <div class="bloco">
+    <div class="bl-tit"><span class="n">1</span><h2>O número</h2></div>
+    <p class="dica">Some os dígitos do dia e do mês do seu aniversário com os de 2027 (2 + 0 + 2 + 7 = 11). Reduza até ficar um número de 1 a 9.</p>
+    <div class="conta">
+      <span class="col"><span class="caixa"></span><span class="lbl">dia</span></span> +
+      <span class="col"><span class="caixa"></span><span class="lbl">mês</span></span> +
+      <span class="col"><span class="caixa" style="display:grid;place-items:center;font-weight:600;color:#3a3c44">11</span><span class="lbl">2027</span></span> =
+      <span class="col"><span class="caixa"></span><span class="lbl">soma</span></span> →
+      <span class="col"><span class="caixa ouro"></span><span class="lbl">meu Ano Pessoal</span></span>
+    </div>
+    <div class="conta" style="margin-top:4mm">Ele começa no meu aniversário, em <span class="linha" style="flex:0 0 45mm;height:7mm"></span> de 2027.</div>
+  </div>
+
+  <div class="bloco">
+    <div class="bl-tit"><span class="n">2</span><h2>O tema</h2></div>
+    <p class="dica">Em uma frase, o que este ciclo me pede.</p>
+    <div class="frase"><div class="linha"></div><div class="linha"></div></div>
+  </div>
+
+  <div class="bloco">
+    <div class="bl-tit"><span class="n">3</span><h2>As duas listas</h2></div>
+    <div class="duas">
+      <div>
+        <h3 class="verde">Três coisas que avançam em 2027</h3>
+        <div class="linha">1.</div><div class="linha">2.</div><div class="linha">3.</div>
+      </div>
+      <div>
+        <h3 class="verm">Três coisas que eu paro de empurrar</h3>
+        <div class="linha">1.</div><div class="linha">2.</div><div class="linha">3.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloco">
+    <div class="bl-tit"><span class="n">4</span><h2>As datas que eu não deixo passar</h2></div>
+    <p class="dica">O mês pessoal 1 é o de começar. O mês pessoal 8 é o de colher e assinar. Anote quando caem no seu 2027.</p>
+    <div class="datas">
+      <div class="item">Meu próximo <b>mês pessoal 1</b>: <span class="linha" style="display:inline-flex;width:40mm;height:6mm"></span></div>
+      <div class="item">Meu próximo <b>mês pessoal 8</b>: <span class="linha" style="display:inline-flex;width:40mm;height:6mm"></span></div>
+    </div>
+  </div>
+
+  <div class="bloco">
+    <div class="bl-tit"><span class="n">5</span><h2>A decisão</h2></div>
+    <p class="dica">A primeira coisa que eu faço, e quando.</p>
+    <div class="frase"><div class="linha"></div></div>
+  </div>
+
+  <div class="rod"><span>Seu Ano 2027 · Instituto Despertamente</span><span>Continue no verso: o seu calendário mês a mês →</span></div>
+</section>
+
+<!-- ═════════════ PÁGINA 2 ═════════════ -->
+<section class="pg">
+  <div class="topo">
+    <div>
+      <div class="marca">Folha de planejamento · página 2</div>
+      <h1>O meu calendário <span>2027</span></h1>
+    </div>
+    <div class="sub" style="white-space:nowrap">Mês pessoal = Ano Pessoal + número do mês,<br>reduzido de 1 a 9</div>
+  </div>
+
+  <div class="aviso">Antes do seu aniversário, use o Ano Pessoal de 2026 na conta; a partir dele, o de 2027. É assim que o seu ano vira no dia certo.</div>
+
+  <table>
+    <thead><tr><th>Mês</th><th>Mês pessoal</th><th>O que eu faço neste mês</th></tr></thead>
+    <tbody>
+      <tr><td class="mes">Janeiro</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Fevereiro</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Março</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Abril</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Maio</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Junho</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Julho</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Agosto</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Setembro</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Outubro</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Novembro</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+      <tr><td class="mes">Dezembro</td><td class="mp"><span class="caixa"></span></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <div class="legenda">
+    <span><b>1</b> começar</span><span><b>2</b> cooperar, esperar</span><span><b>3</b> comunicar, criar</span>
+    <span><b>4</b> construir, organizar</span><span><b>5</b> mudar, se mover</span><span><b>6</b> cuidar, assumir</span>
+    <span><b>7</b> estudar, recolher</span><span><b>8</b> colher, assinar</span><span><b>9</b> encerrar, soltar</span>
+  </div>
+
+  <div class="rod"><span>Seu Ano 2027 · Instituto Despertamente</span><span>idmpsi.com.br</span></div>
+</section>
+
+</body>
+</html>

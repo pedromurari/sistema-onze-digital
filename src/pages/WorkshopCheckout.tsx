@@ -24,7 +24,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, AlertCircle, CheckCircle2, CreditCard, QrCode, Copy, Check, CalendarDays, Sparkles, Lock, ShieldCheck, ArrowRight, Zap, ChevronDown } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle2, CreditCard, QrCode, Copy, Check, CalendarDays, Sparkles, Lock, ShieldCheck, ArrowRight, Zap, ChevronDown, FileDown } from 'lucide-react';
 import './workshop-checkout.css';
 
 const FN = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
@@ -32,6 +32,9 @@ const IDM_LOGO = 'https://turma47.semanadodespertar.online/lovable-uploads/1b0d4
 // Foto do Rodrygo, servida pelo site institucional. Workshop é online: sem
 // foto de sala presencial (Pedro, 30/11/2026).
 const CAPA = 'https://www.idmpsi.com.br/images/rodrygo-murari.jpg';
+// Folha de planejamento do workshop (PDF de 2 páginas, fonte em
+// reports/workshop-seu-ano-2027/folha-planejamento.html).
+const FOLHA = 'https://www.idmpsi.com.br/workshop/folha-seu-ano-2027.pdf';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -391,6 +394,13 @@ export default function WorkshopCheckout() {
               <p className="wck-small" style={{ marginTop: 10 }}>Guarde este link: ele também chega por e-mail e WhatsApp.</p>
             </div>
           )}
+          {ed.slug === 'seu-ano-2027' && <div style={{ marginTop: 20 }}>
+            <p>A sua <b>folha de planejamento</b> do 2027: imprima ou deixe aberta no encontro, é nela que você monta o seu ano.</p>
+            <a className="wck-btn" style={{ marginTop: 12, background: 'transparent', color: 'var(--gold)', border: '1px solid var(--gold)', boxShadow: 'none' }}
+              href={FOLHA} target="_blank" rel="noopener noreferrer" download>
+              <FileDown className="h-4 w-4" /> Baixar a folha de planejamento
+            </a>
+          </div>}
           {upsellPago && <p style={{ marginTop: 16 }}>A sua <b>{ed.upsell_nome}</b> está confirmada. Os detalhes chegam junto com o link do workshop.</p>}
           <p style={{ marginTop: 16 }} className="wck-muted">O link da transmissão chega por e-mail e WhatsApp antes do encontro.</p>
           <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> Garantia de {ed.garantia_dias} dias: se não for para você, devolvemos o valor.</div>

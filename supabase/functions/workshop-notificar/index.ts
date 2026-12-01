@@ -44,6 +44,11 @@ function quando(iso: string | null, duracao: number | null) {
 
 const linkMapa = (id: string) => `https://mapa.seunumerologo.com.br/mapa-7-esferas?ws=${id}`;
 
+// Material de apoio por edição (PDF servido pelo site institucional).
+const FOLHAS: Record<string, string> = {
+  'seu-ano-2027': 'https://www.idmpsi.com.br/workshop/folha-seu-ano-2027.pdf',
+};
+
 async function enviarWpp(instancia: string, numero: string, mensagem: string) {
   const r = await fetch(`${FN}/wpp-enviar`, {
     method: 'POST',
@@ -88,7 +93,7 @@ serve(async (req) => {
   if (!segredo || req.headers.get('x-cron-key') !== segredo.valor) return new Response('forbidden', { status: 403 });
 
   const { data: edicoes } = await db.from('workshop_edicoes')
-    .select('id, titulo, inicio_em, duracao_minutos, pede_dados_nascimento, upsell_nome, wpp_instancia, link_transmissao')
+    .select('id, slug, titulo, inicio_em, duracao_minutos, pede_dados_nascimento, upsell_nome, wpp_instancia, link_transmissao')
     .gte('inicio_em', new Date(Date.now() - 24 * HORA).toISOString());
   if (!edicoes?.length) return new Response(JSON.stringify({ ok: true, edicoes: 0 }));
   const porId = new Map<string, Linha>(edicoes.map((e: Linha) => [e.id, e]));
@@ -109,6 +114,7 @@ serve(async (req) => {
     const nome = primeiroNome(i.nome);
     const data = quando(ed.inicio_em, ed.duracao_minutos);
     const mapa = ed.pede_dados_nascimento ? linkMapa(i.id) : null;
+    const folha = FOLHAS[ed.slug] ?? null;
     const falta = ed.inicio_em ? new Date(ed.inicio_em).getTime() - agora : Infinity;
     const carimbo: Record<string, string> = {};
     const agoraIso = new Date().toISOString();
@@ -121,6 +127,7 @@ serve(async (req) => {
             `Workshop <b>${ed.titulo}</b>.`,
             data,
             mapa ? 'Os seus números de 2027 já estão calculados no seu <b>Mapa 7 Esferas</b>. Abra e salve: é com eles que você vai planejar o seu ano no encontro.' : '',
+            folha ? `A sua folha de planejamento do 2027 está aqui: <a href="${folha}" style="color:#E8D29A">baixar a folha</a>. Imprima ou deixe aberta no encontro.` : '',
             'O link da transmissão chega no dia, por e-mail e WhatsApp.',
           ].filter(Boolean), mapa ? { texto: 'Ver os meus números de 2027', url: mapa } : undefined), i.id);
         carimbo.confirmacao_email_em = agoraIso;
@@ -130,6 +137,7 @@ serve(async (req) => {
           `${nome ? `${nome}, a` : 'A'} sua inscrição no workshop *${ed.titulo}* está confirmada.\n\n` +
           `${data}.\n\n` +
           (mapa ? `Os seus números de 2027 já estão calculados. É com eles que você vai planejar o ano no encontro:\n${mapa}\n\n` : '') +
+          (folha ? `A sua folha de planejamento (imprima ou deixe aberta no encontro):\n${folha}\n\n` : '') +
           'O link da transmissão eu mando no dia. Até lá!');
         carimbo.confirmacao_wpp_em = agoraIso;
       }
@@ -151,14 +159,15 @@ serve(async (req) => {
       // não manda lembrete em cima dela.
       const confirmadoHaPouco = i.pago_em && agora - new Date(i.pago_em).getTime() < 30 * 60 * 1000;
       if (!i.lembrete_24h_em && falta > 0 && falta <= 24 * HORA && !confirmadoHaPouco) {
-        const corpo = `${data}. Deixe os seus números de 2027 abertos e separe papel e caneta: você sai do encontro com o ano planejado.`;
+        const corpo = `${data}. Deixe os seus números de 2027 abertos e separe ${folha ? 'a folha de planejamento impressa (ou aberta na tela)' : 'papel'} e caneta: você sai do encontro com o ano planejado.`;
         if (ed.wpp_instancia && i.whatsapp_normalizado) {
           await enviarWpp(ed.wpp_instancia, i.whatsapp_normalizado,
-            `${nome ? `${nome}, amanhã` : 'Amanhã'} é o nosso workshop *${ed.titulo}*.\n\n${corpo}` + (mapa ? `\n\nOs seus números: ${mapa}` : ''));
+            `${nome ? `${nome}, amanhã` : 'Amanhã'} é o nosso workshop *${ed.titulo}*.\n\n${corpo}` + (mapa ? `\n\nOs seus números: ${mapa}` : '') + (folha ? `\n\nA folha: ${folha}` : ''));
         }
         if (i.email) {
           await enviarEmail(i.email, i.nome ?? '', `Amanhã: ${ed.titulo}`,
-            emailHtml('É amanhã', [`Amanhã é o nosso workshop <b>${ed.titulo}</b>.`, corpo],
+            emailHtml('É amanhã', [`Amanhã é o nosso workshop <b>${ed.titulo}</b>.`, corpo,
+              ...(folha ? [`<a href="${folha}" style="color:#E8D29A">Baixar a folha de planejamento</a>`] : [])],
               mapa ? { texto: 'Ver os meus números de 2027', url: mapa } : undefined), i.id);
         }
         carimbo.lembrete_24h_em = agoraIso;
