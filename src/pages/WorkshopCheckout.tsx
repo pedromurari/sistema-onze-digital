@@ -380,10 +380,10 @@ export default function WorkshopCheckout() {
           {quando && <p className="wck-quando"><CalendarDays className="h-4 w-4" /> {quando}</p>}
           {ed.pede_dados_nascimento && inscricaoId && (
             <div style={{ marginTop: 20 }}>
-              <p>O seu <b>Mapa 7 Esferas</b> já está pronto. Abra agora e leve para o encontro:</p>
+              <p>Os seus números de 2027 já estão calculados no seu <b>Mapa 7 Esferas</b>. Abra agora: é com ele que você vai planejar o ano no encontro.</p>
               <a className="wck-btn" style={{ marginTop: 14 }}
                 href={`https://mapa.seunumerologo.com.br/mapa-7-esferas?ws=${inscricaoId}`} target="_blank" rel="noopener noreferrer">
-                Abrir o meu Mapa 7 Esferas <ArrowRight className="h-4 w-4" />
+                Ver os meus números de 2027 <ArrowRight className="h-4 w-4" />
               </a>
               <p className="wck-small" style={{ marginTop: 10 }}>Guarde este link: ele também chega por e-mail e WhatsApp.</p>
             </div>
@@ -452,9 +452,9 @@ export default function WorkshopCheckout() {
         </div>
         {quando && <p className="wck-quando"><CalendarDays className="h-4 w-4" /> {quando}</p>}
         <ul className="wck-inclui">
-          <li><Check className="h-4 w-4" /> Workshop ao vivo com Rodrygo Murari</li>
-          {ed.pede_dados_nascimento && <li><Check className="h-4 w-4" /> O seu Mapa 7 Esferas, liberado na hora</li>}
-          <li><Check className="h-4 w-4" /> Gravação por 7 dias e folha de exercícios</li>
+          <li><Check className="h-4 w-4" /> Workshop ao vivo com Rodrygo Murari para planejar o seu 2027</li>
+          {ed.pede_dados_nascimento && <li><Check className="h-4 w-4" /> Os seus números de 2027 calculados na hora (Mapa 7 Esferas)</li>}
+          <li><Check className="h-4 w-4" /> Folha de planejamento do ano e gravação por 7 dias</li>
         </ul>
         <div className="wck-linhas">
           <div className="wck-linha"><span>Inscrição</span><span>{brl(ed.valor_centavos)}</span></div>
@@ -507,12 +507,12 @@ export default function WorkshopCheckout() {
 
               {ed.pede_dados_nascimento && (
                 <section className="wck-bloco">
-                  <div className="wck-passo"><span className="wck-passo-n">2</span><h2>Para o seu Mapa 7 Esferas</h2></div>
+                  <div className="wck-passo"><span className="wck-passo-n">2</span><h2>Para calcular o seu 2027</h2></div>
                   <div className="wck-campos">
                     <div className="wck-campo">
                       <label htmlFor="wck-nasc">Nome completo de nascimento</label>
                       <input id="wck-nasc" type="text" placeholder="Exatamente como na certidão" value={nomeNasc} onChange={e => setNomeNasc(e.target.value)} />
-                      <p className="wck-dica">Três esferas do mapa são calculadas pelas letras do nome com que você foi registrada, não pelo nome que usa hoje.</p>
+                      <p className="wck-dica">Com o seu nome de registro e a data de nascimento, calculamos o seu Ano Pessoal e os meses de 2027. Você chega ao workshop com os seus números prontos para planejar o ano.</p>
                     </div>
                     <div className="wck-campo">
                       <label>Data de nascimento</label>
@@ -584,7 +584,7 @@ export default function WorkshopCheckout() {
                 <div className="wck-selos">
                   <span><Lock className="h-3.5 w-3.5" /> Dados protegidos</span>
                   <span><ShieldCheck className="h-3.5 w-3.5" /> Garantia de {ed.garantia_dias} dias</span>
-                  <span><Zap className="h-3.5 w-3.5" /> Mapa liberado na hora</span>
+                  <span><Zap className="h-3.5 w-3.5" /> Seu 2027 calculado na hora</span>
                 </div>
               </section>
             </>

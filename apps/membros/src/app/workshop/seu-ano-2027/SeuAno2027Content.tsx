@@ -286,8 +286,8 @@ export function SeuAno2027Content() {
               <ul className="mt-8 space-y-3">
                 {[
                   'Encontro ao vivo, com perguntas no chat',
-                  'O seu Mapa 7 Esferas, liberado na hora da inscrição',
-                  'Folha de exercícios para montar o plano de 2027',
+                  'Os seus números de 2027 calculados na inscrição',
+                  'Folha para sair com o plano de 2027 escrito',
                   'Gravação disponível por 7 dias',
                 ].map(i => (
                   <li key={i} className="fds-small flex items-start gap-3">
@@ -306,7 +306,7 @@ export function SeuAno2027Content() {
                   <span className="fds-h1" style={{ lineHeight: 1 }}>{PRECO}</span>
                   <span className="fds-small" style={{ paddingBottom: 4, color: 'var(--fds-ink-4)' }}>no Pix ou no cartão</span>
                 </div>
-                <p className="fds-small mt-2">Pagamento único. O mapa chega na hora.</p>
+                <p className="fds-small mt-2">Pagamento único. Os seus números de 2027 chegam na hora.</p>
                 <div className="mt-7"><Cta largo /></div>
                 <div className="mt-6 flex items-start gap-3">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
