@@ -5,7 +5,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Menu, X, ChevronDown, User } from 'lucide-react'
 
-type DropdownItem = { label: string; href: string }
+// Sem `href` = item anunciado mas ainda sem página (aparece apagado, com a etiqueta).
+type DropdownItem = { label: string; href?: string; detalhe?: string; etiqueta?: string }
 type NavItem = { label: string; href: string; dropdown?: DropdownItem[] }
 
 // Âncoras sempre apontam pra raiz explicitamente -- antes eram "#sobre"
@@ -36,9 +37,48 @@ const NAV_ITEMS: NavItem[] = [
       { label: 'Ver todos os programas', href: '/programas' },
     ],
   },
+  // Workshops (Pedro, 01/12/2026): um por área. Numerologia no ar; Constelação
+  // e Psicanálise anunciados, ainda sem data -- quando tiverem página, é só pôr
+  // o `href` e trocar a etiqueta.
+  {
+    label: 'Workshops',
+    href: '/workshop/seu-ano-2027',
+    dropdown: [
+      { label: 'Seu Ano 2027', detalhe: 'Numerologia', etiqueta: '12/12', href: '/workshop/seu-ano-2027' },
+      { label: 'Constelação Familiar', etiqueta: 'Em breve' },
+      { label: 'Psicanálise', etiqueta: 'Em breve' },
+    ],
+  },
   { label: 'Blog', href: '/blog' },
   { label: 'Contato', href: '/contato' },
 ]
+
+function ItemDropdown({ item, mobile = false, aoClicar }: { item: DropdownItem; mobile?: boolean; aoClicar?: () => void }) {
+  const base = mobile
+    ? 'flex items-center justify-between gap-3 py-2.5 px-4 rounded-lg text-sm transition-colors'
+    : 'flex items-center justify-between gap-3 px-4 py-2.5 text-sm transition-colors'
+  const conteudo = (
+    <>
+      <span className="min-w-0">
+        <span className="block">{item.label}</span>
+        {item.detalhe && <span className="block text-[11px] uppercase tracking-[0.12em] text-white/35">{item.detalhe}</span>}
+      </span>
+      {item.etiqueta && (
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${item.href ? 'bg-[#FFB800] text-[#09122C]' : 'border border-white/15 text-white/45'}`}>
+          {item.etiqueta}
+        </span>
+      )}
+    </>
+  )
+  if (!item.href) {
+    return <span className={`${base} cursor-default text-white/40`} aria-disabled="true">{conteudo}</span>
+  }
+  return (
+    <a href={item.href} onClick={aoClicar} className={`${base} ${mobile ? 'text-white/50' : 'text-white/65'} hover:bg-white/6 hover:text-white`}>
+      {conteudo}
+    </a>
+  )
+}
 
 function DropdownPanel({ items }: { items: DropdownItem[] }) {
   // O respiro entre o botão e o painel é PADDING deste wrapper, não margin do
@@ -50,15 +90,7 @@ function DropdownPanel({ items }: { items: DropdownItem[] }) {
   return (
     <div className="absolute top-full left-1/2 z-50 w-60 -translate-x-1/2 pt-2">
       <div className="rounded-xl border border-white/10 bg-[#09122C] py-1.5">
-        {items.map(item => (
-          <a
-            key={item.label}
-            href={item.href}
-            className="block px-4 py-2.5 text-sm text-white/65 transition-colors hover:bg-white/6 hover:text-white"
-          >
-            {item.label}
-          </a>
-        ))}
+        {items.map(item => <ItemDropdown key={item.label} item={item} />)}
       </div>
     </div>
   )
@@ -213,14 +245,7 @@ export function NavbarComecar() {
                       {expanded === item.label && (
                         <div className="pl-3 pb-1 space-y-0.5">
                           {item.dropdown.map(sub => (
-                            <a
-                              key={sub.label}
-                              href={sub.href}
-                              className="block py-2.5 px-4 rounded-lg text-sm text-white/50 hover:text-white hover:bg-white/5 transition-colors"
-                              onClick={() => setMobileOpen(false)}
-                            >
-                              {sub.label}
-                            </a>
+                            <ItemDropdown key={sub.label} item={sub} mobile aoClicar={() => setMobileOpen(false)} />
                           ))}
                         </div>
                       )}
