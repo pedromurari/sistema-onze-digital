@@ -62,3 +62,15 @@ PERGUNTA: "O que é o número da alma?"
 GANCHO: "Tem um número escondido nas vogais do seu nome."
 FALE: é o número da alma · quando a meta briga com ele, ela não se sustenta.
 FECHO: "No sábado eu começo por ele."
+
+────────────────────────
+
+QUENTE — respostas curtas (8 a 12 segundos cada, pode ser vídeo de selfie ou só áudio)
+Pra quem já te segue e está em dúvida. Responde como se fosse uma pergunta no direct, do seu jeito.
+
+Q1 "Preciso entender de numerologia?" → Não. A conta eu faço na tela, passo a passo, e você faz a sua junto.
+Q2 "E se eu não puder sábado às 14h?" → Fica gravado por 7 dias. Mas vem ao vivo, que o exercício eu corrijo no chat.
+Q3 "É previsão do meu 2027?" → Não. A numerologia mostra o terreno. Quem anda é você.
+Q4 "O que eu recebo?" → O seu Mapa 7 Esferas na hora, a folha de planejamento e duas horas e meia comigo ao vivo.
+Q5 "E se não for pra mim?" → Tem 7 dias de garantia. Não gostou, devolvemos, sem explicação.
+Q6 "Por que tão barato?" → Porque é um sábado pra você planejar o seu ano. O resto é com você.
