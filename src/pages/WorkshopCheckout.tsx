@@ -52,6 +52,7 @@ interface Edicao {
   bump_ativo: boolean; bump_nome: string | null; bump_descricao: string | null; bump_valor_centavos: number | null;
   upsell_ativo: boolean; upsell_nome: string | null; upsell_descricao: string | null;
   upsell_itens: string[] | null; upsell_valor_centavos: number | null;
+  grupo_link?: string | null;
 }
 
 interface Pix { copia_e_cola: string; qr_code_base64: string | null }
@@ -254,7 +255,7 @@ export default function WorkshopCheckout() {
     }
     void supabase.from('workshop_edicoes' as never)
       .select('id,slug,titulo,subheadline,valor_centavos,inicio_em,duracao_minutos,pede_dados_nascimento,garantia_dias,' +
-        'bump_ativo,bump_nome,bump_descricao,bump_valor_centavos,upsell_ativo,upsell_nome,upsell_descricao,upsell_itens,upsell_valor_centavos')
+        'bump_ativo,bump_nome,bump_descricao,bump_valor_centavos,upsell_ativo,upsell_nome,upsell_descricao,upsell_itens,upsell_valor_centavos,grupo_link')
       .eq('slug', slug).eq('ativo', true).maybeSingle()
       .then(({ data }) => { if (vivo) { setEd(data as Edicao | null); setCarregando(false); } });
     fetch(`${FN}/mp-public-key`).then(r => r.json()).then(d => setPublicKey(d.publicKey ?? null)).catch(() => {});
@@ -445,6 +446,15 @@ export default function WorkshopCheckout() {
             </a>
           </div>}
           {upsellPago && <p style={{ marginTop: 16 }}>A sua <b>{ed.upsell_nome}</b> está confirmada. Os detalhes chegam junto com o link do workshop.</p>}
+          {ed.grupo_link && (
+            <div style={{ marginTop: 20 }}>
+              <p><b>Entre agora no grupo do workshop no WhatsApp.</b> É por lá que chegam os avisos e o link da transmissão.</p>
+              <a className="wck-btn" style={{ marginTop: 12, background: '#25D366', color: '#0b0b0b', boxShadow: 'none' }}
+                href={ed.grupo_link} target="_blank" rel="noopener noreferrer">
+                Entrar no grupo do WhatsApp
+              </a>
+            </div>
+          )}
           <p style={{ marginTop: 16 }} className="wck-muted">O link da transmissão chega por e-mail e WhatsApp antes do encontro.</p>
           <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> Garantia de {ed.garantia_dias} dias: se não for para você, devolvemos o valor.</div>
         </div>

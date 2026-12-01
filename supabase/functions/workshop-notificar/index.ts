@@ -93,7 +93,7 @@ serve(async (req) => {
   if (!segredo || req.headers.get('x-cron-key') !== segredo.valor) return new Response('forbidden', { status: 403 });
 
   const { data: edicoes } = await db.from('workshop_edicoes')
-    .select('id, slug, titulo, inicio_em, duracao_minutos, pede_dados_nascimento, upsell_nome, wpp_instancia, link_transmissao')
+    .select('id, slug, titulo, inicio_em, duracao_minutos, pede_dados_nascimento, upsell_nome, wpp_instancia, link_transmissao, grupo_link')
     .gte('inicio_em', new Date(Date.now() - 24 * HORA).toISOString());
   if (!edicoes?.length) return new Response(JSON.stringify({ ok: true, edicoes: 0 }));
   const porId = new Map<string, Linha>(edicoes.map((e: Linha) => [e.id, e]));
@@ -115,6 +115,7 @@ serve(async (req) => {
     const data = quando(ed.inicio_em, ed.duracao_minutos);
     const mapa = ed.pede_dados_nascimento ? linkMapa(i.id) : null;
     const folha = FOLHAS[ed.slug] ?? null;
+    const grupo = (ed.grupo_link as string | null) ?? null;
     const falta = ed.inicio_em ? new Date(ed.inicio_em).getTime() - agora : Infinity;
     const carimbo: Record<string, string> = {};
     const agoraIso = new Date().toISOString();
@@ -128,6 +129,7 @@ serve(async (req) => {
             data,
             mapa ? 'Os seus números de 2027 já estão calculados no seu <b>Mapa 7 Esferas</b>. Abra e salve: é com eles que você vai planejar o seu ano no encontro.' : '',
             folha ? `A sua folha de planejamento do 2027 está aqui: <a href="${folha}" style="color:#E8D29A">baixar a folha</a>. Imprima ou deixe aberta no encontro.` : '',
+            grupo ? `Entre agora no grupo do workshop no WhatsApp: é por lá que chegam os avisos e o link da transmissão. <a href="${grupo}" style="color:#E8D29A">Entrar no grupo</a>` : '',
             'O link da transmissão chega no dia, por e-mail e WhatsApp.',
           ].filter(Boolean), mapa ? { texto: 'Ver os meus números de 2027', url: mapa } : undefined), i.id);
         carimbo.confirmacao_email_em = agoraIso;
@@ -138,6 +140,7 @@ serve(async (req) => {
           `${data}.\n\n` +
           (mapa ? `Os seus números de 2027 já estão calculados. É com eles que você vai planejar o ano no encontro:\n${mapa}\n\n` : '') +
           (folha ? `A sua folha de planejamento (imprima ou deixe aberta no encontro):\n${folha}\n\n` : '') +
+          (grupo ? `Entre agora no grupo do workshop, é por lá que chegam os avisos e o link da transmissão:\n${grupo}\n\n` : '') +
           'O link da transmissão eu mando no dia. Até lá!');
         carimbo.confirmacao_wpp_em = agoraIso;
       }
