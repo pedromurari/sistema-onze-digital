@@ -23,6 +23,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
+// Pixel da Meta (mesmo 1472969447740954 da página do site) + API de Conversões,
+// com o mesmo event_id nos dois canais. Sem isso a campanha de vendas não
+// enxerga a compra, que acontece aqui e não na página (01/12/2026).
+import { carregarPixel, trackPixel } from './webinario/meta-pixel';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, AlertCircle, CheckCircle2, CreditCard, QrCode, Copy, Check, CalendarDays, Sparkles, Lock, ShieldCheck, ArrowRight, Zap, ChevronDown, FileDown } from 'lucide-react';
 import './workshop-checkout.css';
@@ -213,6 +217,9 @@ export default function WorkshopCheckout() {
   // No celular o resumo do pedido nasce recolhido (só nome, data e total),
   // senão ele empurra o formulário de pagamento para longe (Pedro, 30/11).
   const [resumoAberto, setResumoAberto] = useState(false);
+  const pixelIniciado = useRef(false);
+  const compraIngressoMedida = useRef(false);
+  const compraUpsellMedida = useRef(false);
 
   useEffect(() => {
     let vivo = true;
@@ -254,6 +261,37 @@ export default function WorkshopCheckout() {
     return () => { vivo = false; };
   }, [slug]);
 
+  // Pixel: carrega e marca o início do checkout uma vez, só com edição real.
+  useEffect(() => {
+    if (!ed || ed.id === 'preview' || pixelIniciado.current) return;
+    pixelIniciado.current = true;
+    carregarPixel();
+    trackPixel('InitiateCheckout', {
+      value: ed.valor_centavos / 100, currency: 'BRL',
+      content_name: ed.titulo, content_ids: [ed.slug], content_type: 'product', num_items: 1,
+    });
+  }, [ed]);
+
+  const pessoa = () => ({ nome, whatsapp, email });
+
+  function medirCompraIngresso(valorCentavos: number) {
+    if (!ed || ed.id === 'preview' || compraIngressoMedida.current) return;
+    compraIngressoMedida.current = true;
+    trackPixel('Purchase', {
+      value: valorCentavos / 100, currency: 'BRL',
+      content_name: ed.titulo, content_ids: [ed.slug], content_type: 'product', num_items: 1,
+    }, pessoa());
+  }
+
+  function medirCompraUpsell() {
+    if (!ed || ed.id === 'preview' || compraUpsellMedida.current) return;
+    compraUpsellMedida.current = true;
+    trackPixel('Purchase', {
+      value: (ed.upsell_valor_centavos ?? 0) / 100, currency: 'BRL',
+      content_name: ed.upsell_nome ?? 'Upsell', content_ids: [`${ed.slug}-upsell`], content_type: 'product', num_items: 1,
+    }, pessoa());
+  }
+
   const total = useMemo(() => {
     if (!ed) return 0;
     return ed.valor_centavos + (bump && ed.bump_ativo && ed.bump_valor_centavos ? ed.bump_valor_centavos : 0);
@@ -270,7 +308,10 @@ export default function WorkshopCheckout() {
     nome_nascimento: nomeNasc, data_nascimento: dataNasc, incluir_bump: bump,
   });
 
-  function aposPago() {
+  // `valorCentavos` ausente = já estava pago antes (pessoa voltou à página):
+  // não conta como compra nova no pixel.
+  function aposPago(valorCentavos?: number) {
+    if (valorCentavos) medirCompraIngresso(valorCentavos);
     setPix(null);
     setTela(ed?.upsell_ativo ? 'upsell' : 'obrigado');
   }
@@ -278,10 +319,11 @@ export default function WorkshopCheckout() {
   async function gerarPix() {
     if (!dadosOk || enviando) return;
     setEnviando(true); setErro('');
+    if (ed && ed.id !== 'preview') trackPixel('AddPaymentInfo', { value: total / 100, currency: 'BRL', content_name: ed.titulo, payment_type: 'pix' }, pessoa());
     try {
       const j = await chamar({ acao: 'pagar', metodo: 'pix', ...corpoBase() });
       setInscricaoId(j.inscricao_id);
-      if (j.status === 'pago') { aposPago(); return; }
+      if (j.status === 'pago') { aposPago(j.ja_inscrito ? undefined : j.valor_centavos); return; }
       setPix(j.pix); setValorPix(j.valor_centavos); setTela('aguardando');
     } catch (e) { setErro((e as Error).message); } finally { setEnviando(false); }
   }
@@ -291,10 +333,11 @@ export default function WorkshopCheckout() {
     ativo: tela === 'dados' && metodo === 'cartao' && dadosOk && !!ed,
     aoEnviar: async (cartao) => {
       setErro('');
+      if (ed && ed.id !== 'preview') trackPixel('AddPaymentInfo', { value: total / 100, currency: 'BRL', content_name: ed.titulo, payment_type: 'cartao' }, pessoa());
       const j = await chamar({ acao: 'pagar', metodo: 'cartao', cartao, ...corpoBase() });
       if (j.inscricao_id) setInscricaoId(j.inscricao_id);
       if (j.status === 'recusado') { const m = mensagemRecusa(j.status_detail); setErro(m); throw new Error(m); }
-      if (j.status === 'pago') aposPago();
+      if (j.status === 'pago') aposPago(j.ja_inscrito ? undefined : (j.valor_centavos ?? total));
       else { setErro('Pagamento em análise pelo banco. Você recebe a confirmação por e-mail assim que aprovar.'); }
     },
   });
@@ -306,7 +349,7 @@ export default function WorkshopCheckout() {
       setUpsellErro('');
       const j = await chamar({ acao: 'upsell', inscricao_id: inscricaoId, metodo: 'cartao', cartao });
       if (j.upsell_status === 'recusado') { const m = mensagemRecusa(j.status_detail); setUpsellErro(m); throw new Error(m); }
-      if (j.upsell_status === 'pago') { setUpsellPago(true); setTela('obrigado'); }
+      if (j.upsell_status === 'pago') { medirCompraUpsell(); setUpsellPago(true); setTela('obrigado'); }
     },
   });
 
@@ -318,8 +361,8 @@ export default function WorkshopCheckout() {
     const t = setInterval(async () => {
       try {
         const j = await chamar({ acao: 'status', inscricao_id: inscricaoId });
-        if (esperandoIngresso && j.status === 'pago') aposPago();
-        if (esperandoUpsell && j.upsell_status === 'pago') { setUpsellPago(true); setTela('obrigado'); }
+        if (esperandoIngresso && j.status === 'pago') aposPago(valorPix || total);
+        if (esperandoUpsell && j.upsell_status === 'pago') { medirCompraUpsell(); setUpsellPago(true); setTela('obrigado'); }
       } catch { /* tenta de novo no próximo ciclo */ }
     }, 4000);
     return () => clearInterval(t);
@@ -330,7 +373,7 @@ export default function WorkshopCheckout() {
     setUpsellEnviando(true); setUpsellErro(''); setUpsellMetodo('pix');
     try {
       const j = await chamar({ acao: 'upsell', inscricao_id: inscricaoId, metodo: 'pix' });
-      if (j.upsell_status === 'pago') { setUpsellPago(true); setTela('obrigado'); return; }
+      if (j.upsell_status === 'pago') { medirCompraUpsell(); setUpsellPago(true); setTela('obrigado'); return; }
       setUpsellPix(j.pix);
     } catch (e) { setUpsellErro((e as Error).message); } finally { setUpsellEnviando(false); }
   }
