@@ -44,7 +44,6 @@ import {
 } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { FaixaLetreiro } from '@/components/marketing/FaixaLetreiro'
-import { GaleriaCarrossel } from '@/components/marketing/GaleriaCarrossel'
 
 const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/seu-ano-2027/inscricao'
 
@@ -52,7 +51,7 @@ const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/seu-ano-2027/inscri
 // YouTube (regra da casa). Enquanto estiver vazio, a seção não aparece.
 const VIDEO_URL = ''
 
-const DATA_CURTA = 'Sábado, 19 de dezembro'
+const DATA_CURTA = 'Sábado, 12 de dezembro'
 const HORARIO = '14h às 16h30 (Brasília)'
 const PRECO = 'R$ 37'
 
@@ -160,6 +159,87 @@ function Cta({ texto = `Quero meu lugar · ${PRECO}`, largo = false }: { texto?:
   )
 }
 
+/**
+ * Visual da abertura enquanto a VSL não existe. É um workshop ONLINE: nada
+ * de foto de sala presencial (Pedro, 30/11/2026). Desenha uma tela de
+ * transmissão: selo de ao vivo, o Rodrygo, o 2027 e o ciclo de nove anos.
+ */
+function TelaAoVivo() {
+  return (
+    <div
+      className="fds-card relative aspect-video w-full overflow-hidden"
+      style={{
+        padding: 0,
+        background:
+          'radial-gradient(70% 90% at 85% 10%, rgba(255,184,0,0.16), transparent 60%), radial-gradient(60% 80% at 0% 100%, rgba(9,18,44,0.95), transparent 70%), #0b0d13',
+      }}
+    >
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between" style={{ padding: 'clamp(12px, 2.5vw, 24px)' }}>
+        <span className="inline-flex items-center gap-2" style={{ background: 'rgba(229,57,53,0.14)', border: '1px solid rgba(229,57,53,0.45)', borderRadius: 999, padding: '4px 12px', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', color: '#ff8a80' }}>
+          <span style={{ width: 8, height: 8, borderRadius: 999, background: '#e53935' }} /> AO VIVO
+        </span>
+        <span className="fds-meta">online · 12/12 · 14h</span>
+      </div>
+
+      <div className="absolute inset-0 grid items-center" style={{ gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.2fr)', gap: 'clamp(12px, 3vw, 40px)', padding: 'clamp(48px, 8vw, 72px) clamp(16px, 5vw, 56px) clamp(40px, 6vw, 56px)' }}>
+        <div className="relative mx-auto w-full overflow-hidden" style={{ aspectRatio: '4 / 5', maxHeight: '100%', borderRadius: 12, border: '1px solid rgba(255,184,0,0.35)' }}>
+          <Image src="/images/rodrygo-murari.jpg" alt="Rodrygo Murari" fill priority className="object-cover" sizes="(max-width: 1024px) 40vw, 360px" />
+          <span className="absolute bottom-2 left-2" style={{ background: 'rgba(8,9,13,0.75)', borderRadius: 6, padding: '2px 8px', fontSize: 11, color: 'var(--fds-ink)' }}>Rodrygo Murari</span>
+        </div>
+        <div>
+          <p className="fds-meta" style={{ color: 'var(--fds-accent)' }}>O seu ano pessoal</p>
+          <p className="fds-display" style={{ fontSize: 'clamp(3rem, 11vw, 7.5rem)', lineHeight: 0.95, marginTop: 6 }}>
+            <span className="fds-accent">2027</span>
+          </p>
+          <div className="mt-4 flex flex-wrap" style={{ gap: 'clamp(4px, 1vw, 8px)' }}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => (
+              <span key={n} className="grid place-items-center" style={{ width: 'clamp(22px, 3.6vw, 34px)', height: 'clamp(22px, 3.6vw, 34px)', borderRadius: 999, fontSize: 'clamp(11px, 1.6vw, 14px)', fontWeight: 700, border: '1px solid var(--fds-line)', color: 'var(--fds-ink-2)' }}>{n}</span>
+            ))}
+          </div>
+          <p className="fds-small mt-4 hidden sm:block">2h30 ao vivo, mapa na mão, perguntas no chat.</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** O argumento central em uma imagem: o ano vira no aniversário, não em janeiro. */
+function ViradaNoAniversario() {
+  const meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+  const aniversario = 9 // outubro (índice 0)
+  return (
+    <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+      <p className="fds-eyebrow block">Exemplo</p>
+      <p className="fds-h3 mt-3" style={{ fontSize: '1.375rem' }}>Aniversário em outubro</p>
+      <p className="fds-small mt-2">O calendário diz 2027 desde janeiro. O seu ano pessoal, não.</p>
+      <div className="mt-8 grid grid-cols-6 gap-2">
+        {meses.map((m, i) => {
+          const novo = i >= aniversario
+          return (
+            <div key={m} className="text-center" style={{
+              borderRadius: 6, padding: '14px 0',
+              background: novo ? 'rgba(255,184,0,0.14)' : 'rgba(255,255,255,0.03)',
+              border: `1px solid ${novo ? 'rgba(255,184,0,0.5)' : 'var(--fds-line)'}`,
+              color: novo ? 'var(--fds-accent)' : 'var(--fds-ink-3)',
+              fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em',
+            }}>{m}</div>
+          )
+        })}
+      </div>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="flex items-start gap-3">
+          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: 'var(--fds-ink-4)' }} />
+          <p className="fds-small"><strong style={{ color: 'var(--fds-ink)' }}>Janeiro a setembro:</strong> ainda no tema do ciclo de 2026.</p>
+        </div>
+        <div className="flex items-start gap-3">
+          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: 'var(--fds-accent)' }} />
+          <p className="fds-small"><strong style={{ color: 'var(--fds-ink)' }}>A partir de outubro:</strong> começa o seu 2027.</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* ── Página ────────────────────────────────────────────────────────────── */
 
 export function SeuAno2027Content() {
@@ -192,17 +272,7 @@ export function SeuAno2027Content() {
                 <video src={VIDEO_URL} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
               </div>
             ) : (
-              <div className="fds-card relative aspect-video w-full overflow-hidden" style={{ padding: 0 }}>
-                <Image src="/images/turmas/aula-sala-cheia.jpg" alt="Rodrygo Murari dando aula em um encontro do IDM Pelo Brasil" fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 920px" />
-                <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(8,9,13,0) 45%, rgba(8,9,13,0.92) 100%)' }} />
-                <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4" style={{ padding: 'var(--fds-8)' }}>
-                  <div>
-                    <p className="fds-meta" style={{ color: 'var(--fds-accent)' }}>Ao vivo · online</p>
-                    <p className="fds-h3 mt-2" style={{ fontSize: 'clamp(1.25rem, 3vw, 1.875rem)' }}>2h30 com o Rodrygo, mapa na mão</p>
-                  </div>
-                  <span className="fds-badge" style={{ color: 'var(--fds-ink)', background: 'rgba(8,9,13,0.6)' }}>19 · 12 · 14h</span>
-                </div>
-              </div>
+              <TelaAoVivo />
             )}
           </Reveal>
 
@@ -226,7 +296,7 @@ export function SeuAno2027Content() {
                   </li>
                 ))}
               </ul>
-              <p className="fds-meta mt-8">Inscrições até sábado, 19/12, às 12h</p>
+              <p className="fds-meta mt-8">Inscrições até sábado, 12/12, às 12h</p>
             </Reveal>
 
             <Reveal>
@@ -290,10 +360,7 @@ export function SeuAno2027Content() {
               </p>
             </Reveal>
             <Reveal>
-              <div className="relative overflow-hidden" style={{ borderRadius: 8, aspectRatio: '4 / 5' }}>
-                <Image src="/images/turmas/rodrygo-alunas.jpg" alt="Rodrygo Murari com alunas em um encontro do IDM Pelo Brasil" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 560px" />
-              </div>
-              <p className="fds-meta mt-4">Rodrygo Murari com alunas no IDM Pelo Brasil</p>
+              <ViradaNoAniversario />
             </Reveal>
           </div>
         </div>
@@ -431,22 +498,6 @@ export function SeuAno2027Content() {
         </div>
       </section>
 
-      {/* ══ TURMAS ═════════════════════════════════════════════════════ */}
-      <section className="fds-section">
-        <div className="fds-wrap">
-          <Reveal>
-            <p className="fds-eyebrow block">Turmas reais</p>
-            <h2 className="fds-h2 mt-4 max-w-3xl">
-              Quem já esteve com o <span className="fds-accent">Rodrygo</span>
-            </h2>
-            <p className="fds-lead mt-6">Encontros do IDM Pelo Brasil em São Paulo, Rio de Janeiro, Curitiba, Campinas, Santos e São José dos Campos.</p>
-          </Reveal>
-        </div>
-        <div className="mt-12">
-          <GaleriaCarrossel />
-        </div>
-      </section>
-
       {/* ══ PARA QUEM ══════════════════════════════════════════════════ */}
       <section className="fds-band fds-section">
         <div className="fds-wrap">
@@ -504,7 +555,7 @@ export function SeuAno2027Content() {
                   o valor, sem precisar explicar.
                 </p>
               </div>
-              <p className="fds-meta mt-6">As inscrições fecham no sábado, 19/12, às 12h.</p>
+              <p className="fds-meta mt-6">As inscrições fecham no sábado, 12/12, às 12h.</p>
             </Reveal>
 
             <Reveal>

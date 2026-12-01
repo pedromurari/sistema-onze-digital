@@ -14,7 +14,7 @@ export const metadata = {
     type: 'website',
     title: 'Seu Ano 2027 — com Rodrygo Murari',
     description: 'O seu 2027 não começa em 1º de janeiro. Começa no dia do seu aniversário.',
-    images: ['/images/turmas/aula-sala-cheia.jpg'],
+    images: ['/images/rodrygo-murari.jpg'],
   },
 }
 

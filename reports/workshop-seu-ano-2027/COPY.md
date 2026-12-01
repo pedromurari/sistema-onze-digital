@@ -24,9 +24,9 @@ Meta (ver `reports/mercado/low-ticket/PLANO-360-dezembro-2026.md`, seção 8).
 | Upsell | **Sala VIP do Workshop** (recomendado, ver seção 3) | **+ R$ 97** |
 | No palco | NPS — Numerologia Pitagórica Sistêmica | [CONFIRMAR valor e condição] |
 
-**Data sugerida:** sábado, **19 de dezembro de 2026, das 14h às 16h30**
-(horário de Brasília). [CONFIRMAR] — 12/12 também é sábado, mas deixa só
-12 dias de anúncio; 19/12 dá 19 dias e ainda cai antes do Natal.
+**Data sugerida:** sábado, **12 de dezembro de 2026, das 14h às 16h30**
+(horário de Brasília). Data definida pelo Pedro em 30/11/2026 (antes era
+19/12). Deixa 12 dias de anúncio.
 
 **Garantia:** 7 dias, declarada no checkout. É o art. 49 do CDC e ninguém
 no nicho declara (pesquisa de 30/11) — dizer é vantagem.
@@ -37,7 +37,7 @@ no nicho declara (pesquisa de 30/11) — dizer é vantagem.
 
 ### 1.1 Primeira dobra
 
-**Selo:** Workshop online ao vivo · Sábado, 19 de dezembro
+**Selo:** Workshop online ao vivo · Sábado, 12 de dezembro
 
 **Headline:**
 > O seu 2027 não começa em 1º de janeiro.
@@ -103,7 +103,7 @@ Vídeo do Rodrygo (roteiro na seção 2), no R2.
 
 ### 1.6 O que está incluso
 
-- **Workshop ao vivo**, 2h30, sábado 19/12, 14h (Brasília)
+- **Workshop ao vivo**, 2h30, sábado 12/12, 14h (Brasília)
 - **O seu Mapa 7 Esferas**, gerado com o seu nome e data de nascimento e
   entregue **antes** do encontro — você chega com ele aberto
 - **Gravação por 7 dias**, para rever no seu tempo
@@ -150,7 +150,7 @@ protege a conta de anúncio.
 >
 > Garantia de 7 dias: participou, não era para você, devolvemos.
 
-**Escassez (só a real):** "As inscrições fecham no sábado, 19/12, às 12h."
+**Escassez (só a real):** "As inscrições fecham no sábado, 12/12, às 12h."
 Nada de contador falso, nada de "últimas vagas" sem limite real.
 
 ### 1.11 Perguntas frequentes
@@ -214,7 +214,7 @@ trilha livre de direitos só na abertura e no fim, com ducking.
 > a coisa certa na hora errada cansa igual a fazer a errada.
 
 **[1:15 – 1:50] A oferta**
-> Por isso eu vou fazer um workshop ao vivo, no sábado, 19 de dezembro, às
+> Por isso eu vou fazer um workshop ao vivo, no sábado, 12 de dezembro, às
 > duas da tarde. São duas horas e meia. Você vai sair de lá sabendo qual é
 > o seu ano pessoal em 2027, o que ele pede no dinheiro, na relação e no
 > trabalho, e quais meses são para avançar e quais são para esperar.
@@ -304,7 +304,7 @@ do método — nunca do estado emocional de quem assiste.
 **Tela:** "O SEU 2027 NÃO COMEÇA EM JANEIRO"
 > O seu 2027 não começa em primeiro de janeiro. Na numerologia, o seu ano
 > pessoal vira no dia do seu aniversário. É por isso que tanta meta de
-> janeiro morre em março: ela foi feita no calendário errado. No dia 19 de
+> janeiro morre em março: ela foi feita no calendário errado. No dia 12 de
 > dezembro eu vou fazer um workshop ao vivo para te mostrar que ciclo você
 > atravessa em 2027 e quais meses são para avançar. Você ainda recebe o
 > seu Mapa das 7 Esferas antes do encontro. Inscrição de trinta e sete
@@ -316,7 +316,7 @@ do método — nunca do estado emocional de quem assiste.
 > para encerrar. Fazer a coisa certa na hora errada cansa igual a fazer a
 > coisa errada. A numerologia pitagórica mostra em que ponto do ciclo de
 > nove anos cada pessoa está. No workshop Seu Ano 2027, ao vivo, no
-> sábado, 19 de dezembro, eu te mostro o seu. Trinta e sete reais, com o
+> sábado, 12 de dezembro, eu te mostro o seu. Trinta e sete reais, com o
 > seu mapa incluso.
 
 ### A3 — A conta (prova de que é método, não adivinhação)
@@ -325,7 +325,7 @@ do método — nunca do estado emocional de quem assiste.
 > soma o dois, que é o número de 2027. Reduz tudo a um dígito. Esse é o
 > seu ano pessoal. Não é adivinhação, é conta. Agora, o que esse número
 > pede de você, mês a mês, é o que eu ensino no workshop Seu Ano 2027,
-> ao vivo, dia 19 de dezembro. O link está aqui embaixo.
+> ao vivo, dia 12 de dezembro. O link está aqui embaixo.
 
 ### A4 — Ano 9 (segmentado por número)
 **Tela:** "ANO 9 EM 2027?"
@@ -333,7 +333,7 @@ do método — nunca do estado emocional de quem assiste.
 > inteiro. O erro mais comum de quem está no nove é tentar começar o
 > projeto da vida. Nove é encerramento. O começo vem no ano seguinte — e
 > vem muito melhor se o nove for bem fechado. No workshop eu mostro o que
-> fazer em cada mês desse ano. Dia 19 de dezembro, ao vivo.
+> fazer em cada mês desse ano. Dia 12 de dezembro, ao vivo.
 
 *Fazer a mesma estrutura para Ano 1 ("o ano de começar sozinho"), Ano 4
 ("o ano em que ninguém aplaude e a casa fica em pé") e Ano 7 ("o ano de
@@ -346,7 +346,7 @@ escala no nicho: mesmo miolo, dor diferente.*
 > numerologia faz é outra coisa: ela mostra o terreno. Mostra se o seu
 > ciclo está pedindo começo, construção ou encerramento. Quem anda é você.
 > Se isso faz sentido para você, vem para o workshop Seu Ano 2027, ao vivo,
-> sábado, 19 de dezembro. Inscrição de trinta e sete reais.
+> sábado, 12 de dezembro. Inscrição de trinta e sete reais.
 
 ### A6 — Prova social (só quando houver depoimento real autorizado)
 **Tela:** foto real de turma com certificado
@@ -367,7 +367,7 @@ escala no nicho: mesmo miolo, dor diferente.*
 ### WhatsApp — logo após o pagamento
 > {Nome}, a sua inscrição no workshop **Seu Ano 2027** está confirmada.
 >
-> Sábado, 19 de dezembro, às 14h (horário de Brasília).
+> Sábado, 12 de dezembro, às 14h (horário de Brasília).
 >
 > O seu Mapa 7 Esferas chega aqui antes do encontro. O link da
 > transmissão eu mando no dia.

@@ -15,18 +15,23 @@
  * Toda a regra de dinheiro mora na função `workshop-checkout`. Esta tela só
  * mostra o que a função devolve: nunca calcula valor que vá ser cobrado.
  *
- * Visual: o mesmo da ficha de matrícula (navy + dourado). O branco
- * genérico de antes "parecia phishing" (Pedro, 13/11/2026).
+ * Visual (30/11/2026): o do site institucional, escuro com dourado, com o
+ * resumo do pedido ao lado (foto, data, o que inclui, total, garantia). O
+ * visual anterior, da ficha de matrícula, o Pedro achou "dos anos 2000".
+ * Estilo em ./workshop-checkout.css, escopado em `.wck`.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, AlertCircle, CheckCircle2, Plus, CreditCard, QrCode, Copy, Check, CalendarDays, Sparkles } from 'lucide-react';
-import './matricula/matricula-reference.css';
+import { Loader2, AlertCircle, CheckCircle2, CreditCard, QrCode, Copy, Check, CalendarDays, Sparkles, Lock, ShieldCheck, ArrowRight, Zap } from 'lucide-react';
+import './workshop-checkout.css';
 
 const FN = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 const IDM_LOGO = 'https://turma47.semanadodespertar.online/lovable-uploads/1b0d4a56-e01f-4ce0-b2f7-0eecf33da536.png';
+// Foto do Rodrygo, servida pelo site institucional. Workshop é online: sem
+// foto de sala presencial (Pedro, 30/11/2026).
+const CAPA = 'https://www.idmpsi.com.br/images/rodrygo-murari.jpg';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -96,28 +101,26 @@ function BlocoPix({ pix, valor, rotulo }: { pix: Pix; valor: number; rotulo: str
   const [copiado, setCopiado] = useState(false);
   useEffect(() => {
     if (pix.qr_code_base64) { setQr(`data:image/png;base64,${pix.qr_code_base64}`); return; }
-    QRCode.toDataURL(pix.copia_e_cola, { width: 240, margin: 1 }).then(setQr).catch(() => setQr(''));
+    QRCode.toDataURL(pix.copia_e_cola, { width: 400, margin: 1 }).then(setQr).catch(() => setQr(''));
   }, [pix]);
   return (
-    <div className="pix-container">
-      <div className="pix-amount-badge">
-        <span className="pix-amount-label">{rotulo}</span>
-        <span className="pix-amount-value">{brl(valor)}</span>
+    <div className="wck-pix">
+      <p className="wck-eyebrow">{rotulo}</p>
+      <p className="serif wck-pix-valor">{brl(valor)}</p>
+      <div className="wck-copia">
+        <code>{pix.copia_e_cola}</code>
+        <button type="button" className="wck-btn"
+          onClick={async () => { if (await copiar(pix.copia_e_cola)) { setCopiado(true); setTimeout(() => setCopiado(false), 2500); } }}>
+          {copiado ? <><Check className="h-4 w-4" /> Copiado</> : <><Copy className="h-4 w-4" /> Copiar</>}
+        </button>
       </div>
-      <div className="pix-code-wrap">
-        <p className="pix-code-label">Código Pix copia e cola</p>
-        <div className="pix-code-box">
-          <div className="pix-code-input">{pix.copia_e_cola}</div>
-          <button type="button" className={`btn-copy ${copiado ? 'copied' : ''}`}
-            onClick={async () => { if (await copiar(pix.copia_e_cola)) { setCopiado(true); setTimeout(() => setCopiado(false), 2500); } }}>
-            {copiado ? <><Check className="h-3.5 w-3.5" /> Copiado</> : <><Copy className="h-3.5 w-3.5" /> Copiar</>}
-          </button>
-        </div>
-      </div>
-      {qr && <div className="qr-wrapper"><img src={qr} alt="QR Code do Pix" /></div>}
-      <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
-        <Loader2 className="h-4 w-4 animate-spin" /> Aguardando o pagamento. Esta tela atualiza sozinha.
-      </p>
+      <ol className="wck-passos-pix">
+        <li><b>1</b>Copie o código acima</li>
+        <li><b>2</b>No app do seu banco, escolha Pix copia e cola</li>
+        <li><b>3</b>Cole, confira o valor e confirme</li>
+      </ol>
+      {qr && <div className="wck-qr"><img src={qr} alt="QR Code do Pix" /></div>}
+      <div><span className="wck-espera"><span className="wck-pulso" /> Aguardando o pagamento. Esta tela atualiza sozinha.</span></div>
     </div>
   );
 }
@@ -146,7 +149,10 @@ function useBrickCartao(opts: {
       const mp = new window.MercadoPago(opts.publicKey, { locale: 'pt-BR' });
       controle.current = await mp.bricks().create('cardPayment', opts.containerId, {
         initialization: { amount: opts.valorCentavos / 100, payer: { email: emailRef.current } },
-        customization: { paymentMethods: { maxInstallments: 1 } },
+        customization: {
+          paymentMethods: { maxInstallments: 1 },
+          visual: { style: { theme: 'dark', customVariables: { baseColor: '#ffb800', formBackgroundColor: '#0f1117' } } },
+        },
         callbacks: {
           onReady: () => {},
           onError: (e: unknown) => console.error(e),
@@ -212,7 +218,7 @@ export default function WorkshopCheckout() {
       if (q.has('preview')) {
         setEd({
           id: 'preview', slug, titulo: 'Seu Ano 2027', subheadline: '',
-          valor_centavos: 3700, inicio_em: '2026-12-19T17:00:00Z', duracao_minutos: 150,
+          valor_centavos: 3700, inicio_em: '2026-12-12T17:00:00Z', duracao_minutos: 150,
           pede_dados_nascimento: true, garantia_dias: 7,
           bump_ativo: true, bump_nome: 'As 11 Datas de Ouro de 2027',
           bump_descricao: 'A planilha com os dias certos do seu ano para decidir, assinar e começar, calculada para o seu número. Chega junto com o seu mapa.',
@@ -324,255 +330,268 @@ export default function WorkshopCheckout() {
   }
 
   // ─────────────────────────────────────────────────────────────── telas
+  const topo = (
+    <header className="wck-top">
+      <div className="wck-top-in">
+        <span className="wck-brand"><img src={IDM_LOGO} alt="" /> Instituto Despertamente</span>
+        <span className="wck-safe"><Lock className="h-3.5 w-3.5" /> Pagamento seguro</span>
+      </div>
+    </header>
+  );
+  const rodape = (
+    <footer className="wck-rodape">
+      <p>Instituto Despertamente · CNPJ 55.184.481/0001-24</p>
+      <p style={{ marginTop: 6 }}>
+        <a href="/politica-de-privacidade#privacidade">Política de Privacidade</a>{' · '}
+        <a href="/termos-de-uso#termos">Termos de Uso</a>
+      </p>
+    </footer>
+  );
+
   if (carregando) {
-    return <div className="idm-matricula" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--navy-deeper)' }}>
-      <Loader2 className="h-10 w-10 animate-spin" style={{ color: 'var(--gold-light)' }} />
+    return <div className="wck" style={{ display: 'grid', placeItems: 'center' }}>
+      <Loader2 className="h-9 w-9 animate-spin" style={{ color: '#ffb800' }} />
     </div>;
   }
 
   if (!ed) {
-    return <div className="idm-matricula">
-      <div className="pay-header"><div className="pay-header-badge">Instituto Despertamente</div><h2 className="pay-header-title">Inscrições fechadas</h2></div>
-      <div className="pay-body" style={{ textAlign: 'center' }}>
-        <AlertCircle className="h-12 w-12 mx-auto" style={{ color: 'var(--error)' }} />
-        <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-muted)' }}>Este workshop não está com inscrições abertas no momento.</p>
+    return <div className="wck">
+      {topo}
+      <div className="wck-centro" style={{ textAlign: 'center' }}>
+        <div className="wck-selo"><AlertCircle className="h-8 w-8" /></div>
+        <h1 className="serif wck-h1">Inscrições fechadas</h1>
+        <p className="wck-muted" style={{ marginTop: 12 }}>Este workshop não está com inscrições abertas no momento.</p>
       </div>
+      {rodape}
     </div>;
   }
 
   const quando = dataDoEncontro(ed.inicio_em, ed.duracao_minutos);
 
   if (tela === 'obrigado') {
-    return <div className="idm-matricula">
-      <div className="obrigado-wrap" style={{ minHeight: '100vh' }}>
-        <div className="obrigado-seal"><CheckCircle2 className="obrigado-check" /></div>
-        <div className="obrigado-eyebrow">Inscrição confirmada</div>
-        <h1 className="obrigado-title">Nos vemos lá!</h1>
-        <div className="obrigado-instituto">{ed.titulo} · Instituto Despertamente</div>
-        <div className="obrigado-rule" />
-        <div className="obrigado-card">
-          {quando && <p style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}><CalendarDays className="h-4 w-4" /> {quando}</p>}
+    return <div className="wck">
+      {topo}
+      <div className="wck-centro" style={{ textAlign: 'center' }}>
+        <div className="wck-selo"><CheckCircle2 className="h-9 w-9" /></div>
+        <p className="wck-eyebrow">Inscrição confirmada</p>
+        <h1 className="serif wck-h1" style={{ marginTop: 10 }}>Nos vemos lá!</h1>
+        <p className="wck-muted" style={{ marginTop: 10 }}>{ed.titulo} · Instituto Despertamente</p>
+        <div className="wck-card" style={{ marginTop: 28, textAlign: 'left' }}>
+          {quando && <p className="wck-quando"><CalendarDays className="h-4 w-4" /> {quando}</p>}
           {ed.pede_dados_nascimento && inscricaoId && (
-            <>
-              <p style={{ marginTop: 12 }}>O seu <b>Mapa 7 Esferas</b> já está pronto. Abra agora e leve para o encontro:</p>
-              <a className="btn-submit" style={{ marginTop: 12, display: 'inline-flex', textDecoration: 'none' }}
+            <div style={{ marginTop: 20 }}>
+              <p>O seu <b>Mapa 7 Esferas</b> já está pronto. Abra agora e leve para o encontro:</p>
+              <a className="wck-btn" style={{ marginTop: 14 }}
                 href={`https://mapa.seunumerologo.com.br/mapa-7-esferas?ws=${inscricaoId}`} target="_blank" rel="noopener noreferrer">
-                <span className="btn-text">Abrir o meu Mapa 7 Esferas</span>
+                Abrir o meu Mapa 7 Esferas <ArrowRight className="h-4 w-4" />
               </a>
-              <p style={{ marginTop: 8, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                Guarde este link: ele também chega por e-mail e WhatsApp.
-              </p>
-            </>
+              <p className="wck-small" style={{ marginTop: 10 }}>Guarde este link: ele também chega por e-mail e WhatsApp.</p>
+            </div>
           )}
-          {upsellPago && <p style={{ marginTop: 12 }}>A sua <b>{ed.upsell_nome}</b> está confirmada. Os detalhes chegam junto com o link do workshop.</p>}
-          <p style={{ marginTop: 12 }}>O link da transmissão é enviado no dia, por e-mail e WhatsApp.</p>
-          <p style={{ marginTop: 12, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-            Garantia de {ed.garantia_dias} dias: se não for para você, devolvemos o valor.
-          </p>
+          {upsellPago && <p style={{ marginTop: 16 }}>A sua <b>{ed.upsell_nome}</b> está confirmada. Os detalhes chegam junto com o link do workshop.</p>}
+          <p style={{ marginTop: 16 }} className="wck-muted">O link da transmissão chega por e-mail e WhatsApp antes do encontro.</p>
+          <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> Garantia de {ed.garantia_dias} dias: se não for para você, devolvemos o valor.</div>
         </div>
       </div>
+      {rodape}
     </div>;
   }
 
-  return (
-    <div className="idm-matricula">
-      <div className="pay-header">
-        <img src={IDM_LOGO} alt="Instituto Despertamente" style={{ height: 36, margin: '0 auto var(--space-4)', display: 'block' }} loading="lazy" />
-        <div className="pay-header-badge">Workshop online ao vivo</div>
-        <h2 className="pay-header-title">{ed.titulo}</h2>
-        {quando && <p className="pay-header-name">{quando}</p>}
+  if (tela === 'upsell') {
+    return <div className="wck">
+      {topo}
+      <div className="wck-centro">
+        <div className="wck-ok"><CheckCircle2 className="h-4 w-4" /> O seu lugar no workshop está garantido.</div>
+        <div className="wck-card" style={{ marginTop: 20 }}>
+          <p className="wck-eyebrow" style={{ textAlign: 'center' }}>Antes de fechar esta página</p>
+          <h1 className="serif wck-h1" style={{ textAlign: 'center', marginTop: 10 }}>
+            <Sparkles className="h-6 w-6" style={{ display: 'inline', color: '#ffb800', marginRight: 8, verticalAlign: '-3px' }} />
+            {ed.upsell_nome}
+          </h1>
+          {ed.upsell_descricao && <p className="wck-muted" style={{ textAlign: 'center', marginTop: 12 }}>{ed.upsell_descricao}</p>}
+          {ed.upsell_itens?.length ? (
+            <ul className="wck-upsell-lista">
+              {ed.upsell_itens.map((it) => <li key={it}><Check className="h-4 w-4" /> {it}</li>)}
+            </ul>
+          ) : null}
+
+          {upsellErro && <div className="wck-erro" style={{ marginBottom: 16 }}>{upsellErro}</div>}
+
+          {upsellPix ? (
+            <BlocoPix pix={upsellPix} valor={ed.upsell_valor_centavos ?? 0} rotulo={ed.upsell_nome ?? 'Total'} />
+          ) : upsellMetodo === 'cartao' ? (
+            <div id="brick-upsell" />
+          ) : (
+            <>
+              <button type="button" className="wck-btn" onClick={() => void upsellNoPix()} disabled={upsellEnviando}>
+                {upsellEnviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Sim, quero · + {brl(ed.upsell_valor_centavos ?? 0)} no Pix</>}
+              </button>
+              <button type="button" className="wck-link" onClick={() => setUpsellMetodo('cartao')}>Prefiro pagar no cartão</button>
+            </>
+          )}
+        </div>
+        <button type="button" className="wck-link" style={{ marginTop: 20, textDecoration: 'none', color: 'var(--ink-3)' }} onClick={() => setTela('obrigado')}>
+          Não, obrigado. Vou só com o workshop.
+        </button>
       </div>
+      {rodape}
+    </div>;
+  }
 
-      <div className="pay-body">
-        {/* ───────────────────────────── UPSELL ───────────────────────────── */}
-        {tela === 'upsell' && (
-          <>
-            <div className="global-error show" style={{ background: '#F0F7F1', borderLeftColor: '#1A5C2A', color: '#1A5C2A', marginBottom: 'var(--space-6)' }}>
-              <CheckCircle2 className="h-4 w-4" style={{ display: 'inline', marginRight: 6, verticalAlign: '-3px' }} />
-              O seu lugar no workshop está garantido.
-            </div>
-            <p className="section-eyebrow" style={{ textAlign: 'center' }}>Antes de fechar esta página</p>
-            <h3 className="pay-header-title" style={{ color: 'var(--navy)', textAlign: 'center', fontSize: '1.5rem', margin: 'var(--space-2) 0 var(--space-4)' }}>
-              <Sparkles className="h-5 w-5" style={{ display: 'inline', marginRight: 6, verticalAlign: '-2px', color: 'var(--gold)' }} />
-              {ed.upsell_nome}
-            </h3>
-            {ed.upsell_descricao && <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: 'var(--space-4)' }}>{ed.upsell_descricao}</p>}
-            {ed.upsell_itens?.length ? (
-              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 var(--space-6)' }}>
-                {ed.upsell_itens.map((it) => (
-                  <li key={it} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,0.06)', fontSize: '0.9375rem' }}>
-                    <Check className="h-4 w-4" style={{ color: 'var(--gold)', flexShrink: 0, marginTop: 3 }} /> {it}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+  const bumpLigado = bump && ed.bump_ativo && ed.bump_valor_centavos != null;
 
-            {upsellErro && <div className="global-error show" style={{ marginBottom: 'var(--space-4)' }}>{upsellErro}</div>}
+  const resumo = (
+    <aside className="wck-resumo">
+      <div className="wck-card">
+        <div className="wck-capa">
+          <img src={CAPA} alt="Rodrygo Murari" style={{ objectPosition: "center top" }} />
+          <div className="wck-capa-txt">
+            <span className="wck-pill">Ao vivo · online</span>
+            <p className="serif" style={{ marginTop: 8 }}>{ed.titulo}</p>
+          </div>
+        </div>
+        {quando && <p className="wck-quando"><CalendarDays className="h-4 w-4" /> {quando}</p>}
+        <ul className="wck-inclui">
+          <li><Check className="h-4 w-4" /> Workshop ao vivo com Rodrygo Murari</li>
+          {ed.pede_dados_nascimento && <li><Check className="h-4 w-4" /> O seu Mapa 7 Esferas, liberado na hora</li>}
+          <li><Check className="h-4 w-4" /> Gravação por 7 dias e folha de exercícios</li>
+        </ul>
+        <div className="wck-linhas">
+          <div className="wck-linha"><span>Inscrição</span><span>{brl(ed.valor_centavos)}</span></div>
+          {bumpLigado && <div className="wck-linha"><span>{ed.bump_nome}</span><span>+ {brl(ed.bump_valor_centavos ?? 0)}</span></div>}
+        </div>
+        <div className="wck-total"><span className="wck-muted">Total</span><span className="serif">{brl(total)}</span></div>
+        <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> <span><b style={{ color: 'var(--ink)' }}>Garantia de {ed.garantia_dias} dias.</b> Participou e não era para você? Devolvemos o valor.</span></div>
+      </div>
+    </aside>
+  );
 
-            {upsellPix ? (
-              <BlocoPix pix={upsellPix} valor={ed.upsell_valor_centavos ?? 0} rotulo={ed.upsell_nome ?? 'Total'} />
-            ) : upsellMetodo === 'cartao' ? (
-              <div id="brick-upsell" />
-            ) : (
-              <>
-                <button type="button" className="btn-submit" onClick={() => void upsellNoPix()} disabled={upsellEnviando}>
-                  {upsellEnviando ? <Loader2 className="h-4 w-4 animate-spin" />
-                    : <span className="btn-text">Sim, quero — + {brl(ed.upsell_valor_centavos ?? 0)} no Pix</span>}
-                </button>
-                <button type="button" onClick={() => setUpsellMetodo('cartao')}
-                  style={{ display: 'block', margin: 'var(--space-3) auto 0', background: 'none', border: 0, color: 'var(--navy)', textDecoration: 'underline', fontSize: '0.875rem', cursor: 'pointer' }}>
-                  Prefiro pagar no cartão
-                </button>
-              </>
-            )}
+  return (
+    <div className="wck">
+      {topo}
+      <div className="wck-grid">
+        {resumo}
 
-            <button type="button" onClick={() => setTela('obrigado')}
-              style={{ display: 'block', margin: 'var(--space-6) auto 0', background: 'none', border: 0, color: 'var(--text-muted)', fontSize: '0.8125rem', cursor: 'pointer' }}>
-              Não, obrigado. Vou só com o workshop.
-            </button>
-          </>
-        )}
+        <main className="wck-card">
+          {tela === 'aguardando' && pix ? (
+            <>
+              <BlocoPix pix={pix} valor={valorPix} rotulo="Total no Pix" />
+              <button type="button" className="wck-link" style={{ marginTop: 22 }} onClick={() => { setPix(null); setTela('dados'); }}>
+                Voltar e pagar no cartão
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="wck-eyebrow">Inscrição</p>
+              <h1 className="serif wck-h1" style={{ marginTop: 8, marginBottom: 28 }}>Garanta o seu lugar</h1>
 
-        {/* ──────────────────────────── AGUARDANDO ─────────────────────────── */}
-        {tela === 'aguardando' && pix && (
-          <>
-            <BlocoPix pix={pix} valor={valorPix} rotulo="Total no Pix" />
-            <button type="button" onClick={() => { setPix(null); setTela('dados'); }}
-              style={{ display: 'block', margin: 'var(--space-6) auto 0', background: 'none', border: 0, color: 'var(--navy)', textDecoration: 'underline', fontSize: '0.875rem', cursor: 'pointer' }}>
-              Voltar e pagar no cartão
-            </button>
-          </>
-        )}
-
-        {/* ─────────────────────────────── DADOS ────────────────────────────── */}
-        {tela === 'dados' && (
-          <>
-            <div className="pix-amount-badge" style={{ margin: '0 auto var(--space-8)', display: 'flex', width: 'fit-content' }}>
-              <span className="pix-amount-label">Ingresso</span>
-              <span className="pix-amount-value">{brl(ed.valor_centavos)}</span>
-            </div>
-
-            <div className="field-grid" style={{ marginBottom: 'var(--space-6)' }}>
-              <div className="field span-full">
-                <label className="field-label">Seu nome<span className="field-required">*</span></label>
-                <input type="text" autoComplete="name" placeholder="Como você gosta de ser chamada" value={nome} onChange={e => setNome(e.target.value)} />
-              </div>
-              <div className="field span-full">
-                <label className="field-label">WhatsApp<span className="field-required">*</span></label>
-                <input type="tel" autoComplete="tel" placeholder="(11) 91234-5678" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} />
-              </div>
-              <div className="field span-full">
-                <label className="field-label">E-mail<span className="field-required">*</span></label>
-                <input type="email" autoComplete="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} />
-              </div>
-
-              {ed.pede_dados_nascimento && (
-                <>
-                  <div className="field span-full">
-                    <label className="field-label">Nome completo de nascimento<span className="field-required">*</span></label>
-                    <input type="text" placeholder="Exatamente como na certidão" value={nomeNasc} onChange={e => setNomeNasc(e.target.value)} />
-                    <p className="field-hint">Três esferas do mapa são calculadas pelas letras do nome com que você foi registrada, não pelo nome que usa hoje.</p>
+              <section className="wck-bloco">
+                <div className="wck-passo"><span className="wck-passo-n">1</span><h2>Seus dados</h2></div>
+                <div className="wck-campos">
+                  <div className="wck-campo">
+                    <label htmlFor="wck-nome">Seu nome</label>
+                    <input id="wck-nome" type="text" autoComplete="name" placeholder="Como você gosta de ser chamada" value={nome} onChange={e => setNome(e.target.value)} />
                   </div>
-                  <div className="field span-full">
-                    <label className="field-label">Data de nascimento<span className="field-required">*</span></label>
-                    <div className="date-selects" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr 1.4fr', gap: 8 }}>
-                      <select value={dia} onChange={e => setDia(e.target.value)} aria-label="Dia">
-                        <option value="">Dia</option>
-                        {Array.from({ length: 31 }, (_, i) => String(i + 1)).map(d => <option key={d} value={d}>{d}</option>)}
-                      </select>
-                      <select value={mes} onChange={e => setMes(e.target.value)} aria-label="Mês">
-                        <option value="">Mês</option>
-                        {MESES.map((m, i) => <option key={m} value={String(i + 1)}>{m}</option>)}
-                      </select>
-                      <select value={ano} onChange={e => setAno(e.target.value)} aria-label="Ano">
-                        <option value="">Ano</option>
-                        {Array.from({ length: 90 }, (_, i) => String(new Date().getFullYear() - 14 - i)).map(a => <option key={a} value={a}>{a}</option>)}
-                      </select>
+                  <div className="wck-campos dois">
+                    <div className="wck-campo">
+                      <label htmlFor="wck-wpp">WhatsApp</label>
+                      <input id="wck-wpp" type="tel" autoComplete="tel" placeholder="(11) 91234-5678" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} />
+                    </div>
+                    <div className="wck-campo">
+                      <label htmlFor="wck-email">E-mail</label>
+                      <input id="wck-email" type="email" autoComplete="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} />
                     </div>
                   </div>
-                </>
+                </div>
+              </section>
+
+              {ed.pede_dados_nascimento && (
+                <section className="wck-bloco">
+                  <div className="wck-passo"><span className="wck-passo-n">2</span><h2>Para o seu Mapa 7 Esferas</h2></div>
+                  <div className="wck-campos">
+                    <div className="wck-campo">
+                      <label htmlFor="wck-nasc">Nome completo de nascimento</label>
+                      <input id="wck-nasc" type="text" placeholder="Exatamente como na certidão" value={nomeNasc} onChange={e => setNomeNasc(e.target.value)} />
+                      <p className="wck-dica">Três esferas do mapa são calculadas pelas letras do nome com que você foi registrada, não pelo nome que usa hoje.</p>
+                    </div>
+                    <div className="wck-campo">
+                      <label>Data de nascimento</label>
+                      <div className="wck-data">
+                        <select value={dia} onChange={e => setDia(e.target.value)} aria-label="Dia">
+                          <option value="">Dia</option>
+                          {Array.from({ length: 31 }, (_, i) => String(i + 1)).map(d => <option key={d} value={d}>{d}</option>)}
+                        </select>
+                        <select value={mes} onChange={e => setMes(e.target.value)} aria-label="Mês">
+                          <option value="">Mês</option>
+                          {MESES.map((m, i) => <option key={m} value={String(i + 1)}>{m}</option>)}
+                        </select>
+                        <select value={ano} onChange={e => setAno(e.target.value)} aria-label="Ano">
+                          <option value="">Ano</option>
+                          {Array.from({ length: 90 }, (_, i) => String(new Date().getFullYear() - 14 - i)).map(a => <option key={a} value={a}>{a}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </section>
               )}
               <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)}
                 style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
-            </div>
 
-            {ed.bump_ativo && ed.bump_valor_centavos != null && (
-              <label className="pay-card"
-                style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-4)', padding: 'var(--space-5)', cursor: 'pointer', marginBottom: 'var(--space-6)', borderColor: bump ? 'var(--navy)' : undefined, borderStyle: 'dashed' }}>
-                <input type="checkbox" style={{ marginTop: 4, width: 18, height: 18, accentColor: 'var(--navy)' }}
-                  checked={bump} onChange={e => setBump(e.target.checked)} />
-                <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Plus className="h-3.5 w-3.5" /> Sim, quero {ed.bump_nome} por + {brl(ed.bump_valor_centavos)}
-                  </p>
-                  {ed.bump_descricao && <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: 4 }}>{ed.bump_descricao}</p>}
+              <section className="wck-bloco">
+                <div className="wck-passo"><span className="wck-passo-n">{ed.pede_dados_nascimento ? 3 : 2}</span><h2>Pagamento</h2></div>
+
+                <div className="wck-metodos">
+                  <button type="button" className={`wck-metodo ${metodo === 'pix' ? 'on' : ''}`} onClick={() => setMetodo('pix')}>
+                    <QrCode className="h-5 w-5" /><span><b>Pix</b><span>Confirmação na hora</span></span>
+                  </button>
+                  <button type="button" className={`wck-metodo ${metodo === 'cartao' ? 'on' : ''}`} onClick={() => setMetodo('cartao')}>
+                    <CreditCard className="h-5 w-5" /><span><b>Cartão</b><span>Crédito, à vista</span></span>
+                  </button>
                 </div>
-              </label>
-            )}
 
-            <div className="statement-divider" style={{ margin: '0 0 var(--space-8) 0' }}>
-              <span className="statement-tag">Total</span>
-              <span className="statement-text" style={{ fontWeight: 700, color: '#F5F0E4' }}>{brl(total)}</span>
-            </div>
+                {ed.bump_ativo && ed.bump_valor_centavos != null && (
+                  <label className={`wck-bump ${bump ? 'on' : ''}`}>
+                    <span className="wck-bump-tag">Só nesta página</span>
+                    <input type="checkbox" checked={bump} onChange={e => setBump(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} />
+                    <span className="wck-check">{bump && <Check className="h-4 w-4" strokeWidth={3} />}</span>
+                    <span style={{ flex: 1 }}>
+                      <span className="wck-bump-titulo">Sim, quero {ed.bump_nome} <span className="wck-bump-preco">+ {brl(ed.bump_valor_centavos)}</span></span>
+                      {ed.bump_descricao && <span className="wck-small" style={{ display: 'block', marginTop: 4, color: 'var(--ink-2)' }}>{ed.bump_descricao}</span>}
+                    </span>
+                  </label>
+                )}
 
-            {erro && <div className="global-error show" style={{ marginBottom: 'var(--space-6)' }}>{erro}</div>}
+                {erro && <div className="wck-erro">{erro}</div>}
 
-            {!dadosOk ? (
-              <p style={{ textAlign: 'center', fontSize: '0.8125rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                Preencha os dados acima para liberar o pagamento.
-              </p>
-            ) : (
-              <div className="pay-options">
-                <div className={`pay-card ${metodo === 'pix' ? 'active' : ''}`}>
-                  <div className="pay-card-header" onClick={() => setMetodo('pix')} style={{ cursor: 'pointer' }}>
-                    <div className="pay-card-icon"><QrCode className="h-5 w-5" /></div>
-                    <div className="pay-card-info">
-                      <div className="pay-card-title">Pix</div>
-                      <div className="pay-card-sub">Confirmação na hora</div>
-                    </div>
-                    <div className="pay-card-check">{metodo === 'pix' ? '✓' : ''}</div>
-                  </div>
-                  <div className="pay-card-body" style={{ display: metodo === 'pix' ? 'block' : 'none' }}>
-                    <button type="button" className="btn-submit" style={{ marginTop: 'var(--space-4)' }} onClick={() => void gerarPix()} disabled={enviando}>
-                      {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="btn-text">Gerar Pix de {brl(total)}</span>}
+                <div style={{ marginTop: 22 }}>
+                  {!dadosOk ? (
+                    <>
+                      <button type="button" className="wck-btn" disabled>Preencha os dados acima</button>
+                      <p className="wck-small" style={{ textAlign: 'center', marginTop: 10 }}>O pagamento libera assim que os dados estiverem completos.</p>
+                    </>
+                  ) : metodo === 'pix' ? (
+                    <button type="button" className="wck-btn" onClick={() => void gerarPix()} disabled={enviando}>
+                      {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <><QrCode className="h-5 w-5" /> Gerar Pix de {brl(total)}</>}
                     </button>
-                  </div>
+                  ) : (
+                    <>
+                      {!publicKey && <p className="wck-small">Carregando o pagamento...</p>}
+                      <div id="brick-ingresso" />
+                    </>
+                  )}
                 </div>
 
-                <div className={`pay-card ${metodo === 'cartao' ? 'active' : ''}`}>
-                  <div className="pay-card-header" onClick={() => setMetodo('cartao')} style={{ cursor: 'pointer' }}>
-                    <div className="pay-card-icon"><CreditCard className="h-5 w-5" /></div>
-                    <div className="pay-card-info">
-                      <div className="pay-card-title">Cartão de crédito</div>
-                      <div className="pay-card-sub">À vista</div>
-                    </div>
-                    <div className="pay-card-check">{metodo === 'cartao' ? '✓' : ''}</div>
-                  </div>
-                  <div className="pay-card-body" style={{ display: metodo === 'cartao' ? 'block' : 'none' }}>
-                    {!publicKey && <p className="field-hint">Carregando o pagamento...</p>}
-                    <div id="brick-ingresso" style={{ paddingTop: 'var(--space-4)' }} />
-                  </div>
+                <div className="wck-selos">
+                  <span><Lock className="h-3.5 w-3.5" /> Dados protegidos</span>
+                  <span><ShieldCheck className="h-3.5 w-3.5" /> Garantia de {ed.garantia_dias} dias</span>
+                  <span><Zap className="h-3.5 w-3.5" /> Mapa liberado na hora</span>
                 </div>
-              </div>
-            )}
-
-            <p className="pay-footer-note">
-              <span className="lock-icon">🔒</span> Garantia de {ed.garantia_dias} dias. Pix pela Efí, cartão pelo Mercado Pago.
-            </p>
-          </>
-        )}
+              </section>
+            </>
+          )}
+        </main>
       </div>
-
-      <div className="site-footer">
-        <p className="footer-logo">Instituto Despertamente</p>
-        <div className="footer-rule" />
-        <p className="footer-note">
-          <a href="/politica-de-privacidade#privacidade" style={{ color: 'inherit', textDecoration: 'underline' }}>Política de Privacidade</a>
-          {' · '}
-          <a href="/termos-de-uso#termos" style={{ color: 'inherit', textDecoration: 'underline' }}>Termos de Uso</a>
-        </p>
-        <p className="footer-note" style={{ marginTop: 'var(--space-2)' }}>CNPJ 55.184.481/0001-24</p>
-      </div>
+      {rodape}
     </div>
   );
 }
