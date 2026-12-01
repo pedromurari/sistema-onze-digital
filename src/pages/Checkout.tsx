@@ -17,6 +17,7 @@ import { useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, AlertCircle, CheckCircle2, Tag, Plus, CreditCard, QrCode, Copy, Check } from 'lucide-react';
 import './matricula/matricula-reference.css';
+import './matricula/matricula-tema-escuro.css';
 
 const IDM_LOGO = 'https://turma47.semanadodespertar.online/lovable-uploads/1b0d4a56-e01f-4ce0-b2f7-0eecf33da536.png';
 
@@ -57,7 +58,7 @@ interface ProdutoCheckout {
 
 function ScreenLoading() {
   return (
-    <div className="idm-matricula" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--navy-deeper)' }}>
+    <div className="idm-matricula tema-escuro" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--navy-deeper)' }}>
       <Loader2 className="h-10 w-10 animate-spin" style={{ color: 'var(--gold-light)' }} />
     </div>
   );
@@ -65,7 +66,7 @@ function ScreenLoading() {
 
 function ScreenNotFound() {
   return (
-    <div className="idm-matricula">
+    <div className="idm-matricula tema-escuro">
       <div className="pay-header">
         <div className="pay-header-badge">Instituto Despertamente</div>
         <h2 className="pay-header-title">Link indisponível</h2>
@@ -152,7 +153,7 @@ export default function Checkout() {
         // Forca a vista (1x) -- sem isso o Brick oferece parcelamento conforme
         // o cartao/bandeira, o que nao faz sentido pra sessao avulsa/pacote e
         // contraria a decisao de nunca ter cobranca recorrente/parcelada.
-        customization: { paymentMethods: { maxInstallments: 1 } },
+        customization: { paymentMethods: { maxInstallments: 1 }, visual: { style: { theme: 'dark', customVariables: { baseColor: '#ffb800', formBackgroundColor: '#0f1117' } } } },
         callbacks: {
           onReady: () => {},
           onError: (error: unknown) => { console.error(error); setErro('Erro ao carregar o pagamento. Recarregue a página.'); },
@@ -262,7 +263,7 @@ export default function Checkout() {
 
   if (pago) {
     return (
-      <div className="idm-matricula">
+      <div className="idm-matricula tema-escuro">
         <div className="obrigado-wrap" style={{ minHeight: '100vh' }}>
           <div className="obrigado-seal"><CheckCircle2 className="obrigado-check" /></div>
           <div className="obrigado-eyebrow">{pagoStatus === 'pendente' ? 'Pagamento em análise' : 'Pagamento confirmado'}</div>
@@ -282,7 +283,7 @@ export default function Checkout() {
   }
 
   return (
-    <div className="idm-matricula">
+    <div className="idm-matricula tema-escuro">
       <div className="pay-header">
         <img src={IDM_LOGO} alt="Instituto Despertamente" style={{ height: 36, margin: '0 auto var(--space-4)', display: 'block' }} loading="lazy" />
         <div className="pay-header-badge">Instituto Despertamente</div>

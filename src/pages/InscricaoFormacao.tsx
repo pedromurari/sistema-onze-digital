@@ -23,6 +23,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, AlertCircle, CheckCircle2, CreditCard, QrCode, Copy, Check } from 'lucide-react';
 import './matricula/matricula-reference.css';
+import './matricula/matricula-tema-escuro.css';
 
 const IDM_LOGO = 'https://turma47.semanadodespertar.online/lovable-uploads/1b0d4a56-e01f-4ce0-b2f7-0eecf33da536.png';
 
@@ -64,7 +65,7 @@ const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
 function ScreenLoading() {
   return (
-    <div className="idm-matricula" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--navy-deeper)' }}>
+    <div className="idm-matricula tema-escuro" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--navy-deeper)' }}>
       <Loader2 className="h-10 w-10 animate-spin" style={{ color: 'var(--gold-light)' }} />
     </div>
   );
@@ -72,7 +73,7 @@ function ScreenLoading() {
 
 function ScreenNotFound() {
   return (
-    <div className="idm-matricula">
+    <div className="idm-matricula tema-escuro">
       <div className="pay-header">
         <div className="pay-header-badge">Instituto Despertamente</div>
         <h2 className="pay-header-title">Inscrição indisponível</h2>
@@ -176,7 +177,7 @@ export default function InscricaoFormacao() {
       const bricksBuilder = mp.bricks();
       brickControllerRef.current = await bricksBuilder.create('cardPayment', brickContainerRef.current.id, {
         initialization: { amount: oferta.preco, payer: { email: emailRef.current } },
-        customization: { paymentMethods: { maxInstallments: oferta.max_parcelas } },
+        customization: { paymentMethods: { maxInstallments: oferta.max_parcelas }, visual: { style: { theme: 'dark', customVariables: { baseColor: '#ffb800', formBackgroundColor: '#0f1117' } } } },
         callbacks: {
           onReady: () => {},
           onError: (error: unknown) => {
@@ -294,7 +295,7 @@ export default function InscricaoFormacao() {
 
   if (pago) {
     return (
-      <div className="idm-matricula">
+      <div className="idm-matricula tema-escuro">
         <div className="obrigado-wrap" style={{ minHeight: '100vh' }}>
           <div className="obrigado-seal"><CheckCircle2 className="obrigado-check" /></div>
           <div className="obrigado-eyebrow">{pagoStatus === 'pendente' ? 'Pagamento em análise' : 'Inscrição confirmada'}</div>
@@ -319,7 +320,7 @@ export default function InscricaoFormacao() {
   const parcelaCartao = oferta.parcela_cartao;
 
   return (
-    <div className="idm-matricula">
+    <div className="idm-matricula tema-escuro">
       <div className="pay-header">
         <img src={IDM_LOGO} alt="Instituto Despertamente" style={{ height: 36, margin: '0 auto var(--space-4)', display: 'block' }} loading="lazy" />
         <div className="pay-header-badge">Instituto Despertamente</div>

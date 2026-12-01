@@ -14,6 +14,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Loader2, CheckCircle2, XCircle, QrCode, Copy } from 'lucide-react';
 import logoIdm from '@/assets/logo-idm.png';
 import './matricula/matricula-reference.css';
+import './matricula/matricula-tema-escuro.css';
 import { ensurePoppinsFontLoaded } from './matricula/theme';
 
 // ?valor=cheio -> link com a mensalidade normal (R$ 100), sem o desconto da
@@ -146,7 +147,7 @@ export default function MatriculaNPS() {
   }
 
   return (
-    <div className="idm-matricula">
+    <div className="idm-matricula tema-escuro">
       <header className="site-header">
         <div className="header-deco"></div>
         <div className="header-inner">
@@ -167,9 +168,9 @@ export default function MatriculaNPS() {
 
       <main style={{ maxWidth: 560, margin: '0 auto', padding: '32px 16px 64px' }}>
         {/* Black IDM: o valor real vem do nps-matricula-criar (BLACK_NPS_ATE). */}
-        {!pix && !PRECO_CHEIO && new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()) <= '2026-11-30' && (
+        {!pix && !PRECO_CHEIO && new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()) <= '2026-12-07' && (
           <div style={{ background: '#FFB800', color: '#080808', borderRadius: 10, padding: '14px 18px', marginBottom: 20, fontWeight: 700, textAlign: 'center' }}>
-            BLACK IDM · Até 30/11, sua 1ª mensalidade sai por R$ 50 (o IDM paga a metade).
+            BLACK IDM · Até 07/12, sua 1ª mensalidade sai por R$ 50 (o IDM paga a metade).
             <span style={{ display: 'block', fontWeight: 500, fontSize: '0.875rem', marginTop: 4 }}>
               Depois, R$ 100/mês. Sem fidelidade.
             </span>

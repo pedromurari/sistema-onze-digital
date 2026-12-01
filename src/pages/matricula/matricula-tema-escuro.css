@@ -1,0 +1,179 @@
+/*
+ * Tema escuro dos checkouts (01/12/2026) -- o mesmo visual do checkout do
+ * workshop (src/pages/workshop-checkout.css) e do site institucional:
+ * fundo quase preto, dourado como destaque, Fraunces nos títulos e Inter
+ * no texto.
+ *
+ * É uma CAMADA por cima de matricula-reference.css: só muda quem tem a
+ * classe `tema-escuro` junto de `idm-matricula`. Aplicado em /comprar
+ * (Divã), /inscricao (Constelação) e /matricula/nps.
+ *
+ * NÃO aplicar na matrícula da Psicanálise (/matricula/:vendedor,
+ * /pre-matricula) nem no pagamento de parcelas (/pagar): o Pedro pediu pra
+ * esses continuarem como estão.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
+
+.idm-matricula.tema-escuro {
+  --navy:         #f2f2f3;   /* era a cor de título/destaque escuro */
+  --navy-dark:    #ffffff;
+  --navy-deeper:  #08090d;
+  --surface:      #08090d;
+  --surface-alt:  #13151d;
+  --text:         #f2f2f3;
+  --text-muted:   #b4b6be;
+  --gold:         #ffb800;
+  --gold-light:   #ffc733;
+  --gold-pale:    rgba(255, 184, 0, 0.1);
+  --border:       rgba(255, 255, 255, 0.12);
+  --border-gold:  rgba(255, 184, 0, 0.35);
+  --error:        #ff8a80;
+  --font-heading: 'Fraunces', Georgia, serif;
+  --font-body:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(255, 184, 0, 0.08), transparent 60%),
+    radial-gradient(700px 400px at -10% 30%, rgba(9, 18, 44, 0.9), transparent 70%),
+    #08090d;
+  color: var(--text);
+}
+
+/* ── Topo do pagamento ─────────────────────────────────────────────── */
+.idm-matricula.tema-escuro .pay-header,
+.idm-matricula.tema-escuro .site-header {
+  background: rgba(8, 9, 13, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.idm-matricula.tema-escuro .pay-header::after,
+.idm-matricula.tema-escuro .site-header::after {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 184, 0, 0.6), transparent);
+}
+.idm-matricula.tema-escuro .pay-header-badge,
+.idm-matricula.tema-escuro .section-eyebrow { color: var(--gold); letter-spacing: 0.22em; }
+.idm-matricula.tema-escuro .pay-header-title,
+.idm-matricula.tema-escuro .header-title,
+.idm-matricula.tema-escuro .section-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.idm-matricula.tema-escuro .pay-header-name { color: var(--text-muted); }
+
+/* ── Corpo em cartão ───────────────────────────────────────────────── */
+.idm-matricula.tema-escuro .pay-body {
+  margin-top: 32px;
+  margin-bottom: 48px;
+  background: linear-gradient(180deg, #13151d, #0f1117);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  padding: 32px 28px 36px;
+}
+@media (max-width: 720px) {
+  .idm-matricula.tema-escuro .pay-body { margin: 16px; padding: 24px 18px 28px; border-radius: 16px; }
+}
+.idm-matricula.tema-escuro #payment-screen { background: transparent; }
+
+/* ── Campos ────────────────────────────────────────────────────────── */
+.idm-matricula.tema-escuro .field-label { color: var(--text); font-weight: 600; font-size: 13.5px; letter-spacing: 0; text-transform: none; }
+.idm-matricula.tema-escuro .field-required { color: var(--gold); }
+.idm-matricula.tema-escuro .field-hint { color: var(--text-muted); }
+.idm-matricula.tema-escuro input,
+.idm-matricula.tema-escuro select,
+.idm-matricula.tema-escuro textarea,
+.idm-matricula.tema-escuro .field-control {
+  background: #0a0c11;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  color: var(--text);
+  min-height: 50px;
+}
+.idm-matricula.tema-escuro input[type='checkbox'],
+.idm-matricula.tema-escuro input[type='radio'] { min-height: 0; accent-color: var(--gold); }
+.idm-matricula.tema-escuro input::placeholder,
+.idm-matricula.tema-escuro textarea::placeholder { color: #8a8d97; }
+.idm-matricula.tema-escuro input:focus,
+.idm-matricula.tema-escuro select:focus,
+.idm-matricula.tema-escuro textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(255, 184, 0, 0.12);
+  outline: none;
+}
+
+/* ── Formas de pagamento ───────────────────────────────────────────── */
+.idm-matricula.tema-escuro .pay-card {
+  background: #0a0c11;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+}
+.idm-matricula.tema-escuro .pay-card:hover { border-color: rgba(255, 255, 255, 0.28); box-shadow: none; }
+.idm-matricula.tema-escuro .pay-card.active { border-color: var(--gold); background: rgba(255, 184, 0, 0.05); }
+.idm-matricula.tema-escuro .pay-card.active .pay-card-header { background: transparent; }
+.idm-matricula.tema-escuro .pay-card-title,
+.idm-matricula.tema-escuro .pay-card.active .pay-card-title { color: var(--text); }
+.idm-matricula.tema-escuro .pay-card-sub,
+.idm-matricula.tema-escuro .pay-card.active .pay-card-sub { color: var(--text-muted); }
+.idm-matricula.tema-escuro .pay-card-icon,
+.idm-matricula.tema-escuro .pay-card.active .pay-card-icon { background: rgba(255, 184, 0, 0.1); color: var(--gold); }
+.idm-matricula.tema-escuro .pay-card.active .pay-card-check { border-color: var(--gold); background: var(--gold); color: #0b0b0b; }
+.idm-matricula.tema-escuro .pay-card-body { border-top-color: rgba(255, 255, 255, 0.09); }
+
+/* ── Botões ────────────────────────────────────────────────────────── */
+.idm-matricula.tema-escuro .btn-submit {
+  background: var(--gold);
+  color: #0b0b0b;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  box-shadow: 0 10px 30px rgba(255, 184, 0, 0.18);
+}
+.idm-matricula.tema-escuro .btn-submit::after { display: none; }
+.idm-matricula.tema-escuro .btn-submit:hover { background: var(--gold-light); }
+.idm-matricula.tema-escuro .btn-submit:disabled { box-shadow: none; }
+.idm-matricula.tema-escuro .btn-copy { background: var(--gold); color: #0b0b0b; border-radius: 10px; }
+.idm-matricula.tema-escuro .btn-copy:hover { background: var(--gold-light); }
+.idm-matricula.tema-escuro .btn-copy.copied { background: #3ddc84; color: #0b0b0b; }
+
+/* ── Pix ───────────────────────────────────────────────────────────── */
+.idm-matricula.tema-escuro .pix-amount-badge {
+  background: rgba(255, 184, 0, 0.08);
+  border: 1px solid rgba(255, 184, 0, 0.35);
+  border-radius: 999px;
+  padding: 8px 18px;
+}
+.idm-matricula.tema-escuro .pix-amount-label { color: var(--text-muted); }
+.idm-matricula.tema-escuro .pix-amount-value { color: var(--gold); font-family: var(--font-heading); }
+.idm-matricula.tema-escuro .pix-code-label { color: var(--text-muted); }
+.idm-matricula.tema-escuro .pix-code-input { background: #0a0c11; border-color: rgba(255, 255, 255, 0.16); border-radius: 10px; color: var(--text-muted); }
+.idm-matricula.tema-escuro .qr-wrapper { background: #fff; border: 0; border-radius: 16px; padding: 10px; }
+.idm-matricula.tema-escuro .pix-info-item { color: var(--text-muted); border-bottom-color: rgba(255, 255, 255, 0.09); }
+
+/* ── Total, avisos e rodapé ────────────────────────────────────────── */
+.idm-matricula.tema-escuro .statement-divider { border-color: rgba(255, 255, 255, 0.09); }
+.idm-matricula.tema-escuro .statement-tag { color: var(--text-muted); background: transparent; }
+.idm-matricula.tema-escuro .statement-text,
+.idm-matricula.tema-escuro .statement-text strong { color: var(--gold); font-family: var(--font-heading); }
+.idm-matricula.tema-escuro .global-error {
+  background: rgba(255, 107, 107, 0.08);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  border-left-width: 1px;
+  border-radius: 12px;
+  color: #ffb3b3;
+}
+.idm-matricula.tema-escuro .pay-footer-note { color: var(--text-muted); }
+.idm-matricula.tema-escuro .site-footer { background: transparent; border-top: 1px solid rgba(255, 255, 255, 0.09); }
+.idm-matricula.tema-escuro .footer-logo { color: rgba(242, 242, 243, 0.45); font-family: var(--font-heading); letter-spacing: 0.12em; }
+.idm-matricula.tema-escuro .footer-note,
+.idm-matricula.tema-escuro .footer-note a { color: rgba(242, 242, 243, 0.4); }
+
+/* ── Obrigado ──────────────────────────────────────────────────────── */
+.idm-matricula.tema-escuro .obrigado-wrap { background: transparent; }
+.idm-matricula.tema-escuro .obrigado-title { font-family: var(--font-heading); color: var(--text); }
+.idm-matricula.tema-escuro .obrigado-card {
+  background: linear-gradient(180deg, #13151d, #0f1117);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+}
