@@ -120,16 +120,16 @@ serve(async (req) => {
           emailHtml(`${nome ? `${nome}, a` : 'A'} sua inscrição está confirmada`, [
             `Workshop <b>${ed.titulo}</b>.`,
             data,
-            mapa ? 'O seu <b>Mapa 7 Esferas</b> já está pronto. Abra, salve e leve para o encontro: a gente lê ele junto.' : '',
+            mapa ? 'Os seus números de 2027 já estão calculados no seu <b>Mapa 7 Esferas</b>. Abra e salve: é com eles que você vai planejar o seu ano no encontro.' : '',
             'O link da transmissão chega no dia, por e-mail e WhatsApp.',
-          ].filter(Boolean), mapa ? { texto: 'Abrir o meu Mapa 7 Esferas', url: mapa } : undefined), i.id);
+          ].filter(Boolean), mapa ? { texto: 'Ver os meus números de 2027', url: mapa } : undefined), i.id);
         carimbo.confirmacao_email_em = agoraIso;
       }
       if (ed.wpp_instancia && !i.confirmacao_wpp_em && i.whatsapp_normalizado) {
         await enviarWpp(ed.wpp_instancia, i.whatsapp_normalizado,
           `${nome ? `${nome}, a` : 'A'} sua inscrição no workshop *${ed.titulo}* está confirmada.\n\n` +
           `${data}.\n\n` +
-          (mapa ? `O seu Mapa 7 Esferas já está pronto:\n${mapa}\n\n` : '') +
+          (mapa ? `Os seus números de 2027 já estão calculados. É com eles que você vai planejar o ano no encontro:\n${mapa}\n\n` : '') +
           'O link da transmissão eu mando no dia. Até lá!');
         carimbo.confirmacao_wpp_em = agoraIso;
       }
@@ -151,15 +151,15 @@ serve(async (req) => {
       // não manda lembrete em cima dela.
       const confirmadoHaPouco = i.pago_em && agora - new Date(i.pago_em).getTime() < 30 * 60 * 1000;
       if (!i.lembrete_24h_em && falta > 0 && falta <= 24 * HORA && !confirmadoHaPouco) {
-        const corpo = `${data}. Deixe o seu mapa aberto e separe papel e caneta.`;
+        const corpo = `${data}. Deixe os seus números de 2027 abertos e separe papel e caneta: você sai do encontro com o ano planejado.`;
         if (ed.wpp_instancia && i.whatsapp_normalizado) {
           await enviarWpp(ed.wpp_instancia, i.whatsapp_normalizado,
-            `${nome ? `${nome}, amanhã` : 'Amanhã'} é o nosso workshop *${ed.titulo}*.\n\n${corpo}` + (mapa ? `\n\nO seu mapa: ${mapa}` : ''));
+            `${nome ? `${nome}, amanhã` : 'Amanhã'} é o nosso workshop *${ed.titulo}*.\n\n${corpo}` + (mapa ? `\n\nOs seus números: ${mapa}` : ''));
         }
         if (i.email) {
           await enviarEmail(i.email, i.nome ?? '', `Amanhã: ${ed.titulo}`,
             emailHtml('É amanhã', [`Amanhã é o nosso workshop <b>${ed.titulo}</b>.`, corpo],
-              mapa ? { texto: 'Abrir o meu Mapa 7 Esferas', url: mapa } : undefined), i.id);
+              mapa ? { texto: 'Ver os meus números de 2027', url: mapa } : undefined), i.id);
         }
         carimbo.lembrete_24h_em = agoraIso;
       }
