@@ -33,7 +33,8 @@ async function buscarEventos(): Promise<{ proximos: EventoPublico[]; passados: E
     const sb = createSistema11Client()
     const campos = 'nome, slug, data_evento, local, professor_convidado'
     const [proximos, passados] = await Promise.all([
-      sb.from('npa_eventos').select(campos).gte('data_evento', hoje).order('data_evento'),
+      // Só turma ativa: evento cancelado/desligado no CRM (ativo=false) sai da agenda.
+      sb.from('npa_eventos').select(campos).gte('data_evento', hoje).eq('ativo', true).order('data_evento'),
       sb.from('npa_eventos').select(campos).lt('data_evento', hoje).not('data_evento', 'is', null)
         .order('data_evento', { ascending: false }).limit(6),
     ])
