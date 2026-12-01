@@ -6,6 +6,13 @@ hora. Vive no repo, cresce a cada fase entregue.
 
 > Criado: 2026-10-12 · Repo: `onze-digital-main` · Supabase: `usqiyekfmwwnvkmkdlej`
 
+> **Campanha ativa com playbook (01/12/2026): workshops online pagos.**
+> Regras de verba, escalar/pausar, pixel (`1472969447740954`) e metas estão no
+> Obsidian, `Cerebro Onze Digital/Marketing/Campanha Workshops - Seu Ano 2027.md`.
+> Venda real por dia (fonte da verdade, o pixel perde compra):
+> `select * from vw_workshop_vendas_dia where workshop = 'seu-ano-2027' order by dia;`
+> Custo por comprador = gasto do conjunto (meta-ads) ÷ `compradores` da view.
+
 ---
 
 ## 1. Ponto de partida — o que já existe (não é do zero)
