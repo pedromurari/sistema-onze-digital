@@ -211,3 +211,20 @@
 .wck-rodape a { color: inherit; }
 
 @media (max-width: 480px) { .wck-brand { font-size: 15px; } .wck-safe { font-size: 11px; } .wck-brand img { height: 26px; } }
+
+/* Resumo recolhível no celular: só a barra com nome, data e total; o resto
+   abre no "Ver detalhes". No computador o resumo fica sempre inteiro. */
+.wck-resumo-barra {
+  display: none; width: 100%; background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--ink); font: inherit; text-align: left;
+  align-items: center; justify-content: space-between; gap: 12px;
+}
+.wck-resumo-titulo { display: block; font-size: 19px; line-height: 1.2; }
+@media (max-width: 959px) {
+  .wck-resumo .wck-card { padding: 16px 18px; }
+  .wck-resumo-barra { display: flex; }
+  .wck-resumo-corpo { display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .wck-resumo-corpo.aberto { display: block; }
+  .wck-resumo-corpo .wck-capa { display: none; }
+  .wck-grid { gap: 16px; padding-top: 20px; }
+}

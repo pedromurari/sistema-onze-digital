@@ -24,7 +24,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, AlertCircle, CheckCircle2, CreditCard, QrCode, Copy, Check, CalendarDays, Sparkles, Lock, ShieldCheck, ArrowRight, Zap } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle2, CreditCard, QrCode, Copy, Check, CalendarDays, Sparkles, Lock, ShieldCheck, ArrowRight, Zap, ChevronDown } from 'lucide-react';
 import './workshop-checkout.css';
 
 const FN = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
@@ -207,6 +207,9 @@ export default function WorkshopCheckout() {
   const [upsellPago, setUpsellPago] = useState(false);
   const [upsellErro, setUpsellErro] = useState('');
   const [upsellEnviando, setUpsellEnviando] = useState(false);
+  // No celular o resumo do pedido nasce recolhido (só nome, data e total),
+  // senão ele empurra o formulário de pagamento para longe (Pedro, 30/11).
+  const [resumoAberto, setResumoAberto] = useState(false);
 
   useEffect(() => {
     let vivo = true;
@@ -443,6 +446,22 @@ export default function WorkshopCheckout() {
   const resumo = (
     <aside className="wck-resumo">
       <div className="wck-card">
+        <button type="button" className="wck-resumo-barra" aria-expanded={resumoAberto} onClick={() => setResumoAberto(v => !v)}>
+          <span style={{ minWidth: 0 }}>
+            <span className="serif wck-resumo-titulo">{ed.titulo}</span>
+            {ed.inicio_em && <span className="wck-small" style={{ display: 'block' }}>
+              {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(ed.inicio_em))}
+              {' · '}{new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(ed.inicio_em))} · ao vivo online
+            </span>}
+          </span>
+          <span style={{ textAlign: 'right', flexShrink: 0 }}>
+            <span className="serif" style={{ display: 'block', color: 'var(--gold)', fontSize: 20 }}>{brl(total)}</span>
+            <span className="wck-small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--ink-2)' }}>
+              {resumoAberto ? 'Fechar' : 'Ver detalhes'} <ChevronDown className="h-3.5 w-3.5" style={{ transform: resumoAberto ? 'rotate(180deg)' : undefined, transition: 'transform .15s' }} />
+            </span>
+          </span>
+        </button>
+        <div className={`wck-resumo-corpo ${resumoAberto ? 'aberto' : ''}`}>
         <div className="wck-capa">
           <img src={CAPA} alt="Rodrygo Murari" style={{ objectPosition: "center top" }} />
           <div className="wck-capa-txt">
@@ -462,6 +481,7 @@ export default function WorkshopCheckout() {
         </div>
         <div className="wck-total"><span className="wck-muted">Total</span><span className="serif">{brl(total)}</span></div>
         <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> <span><b style={{ color: 'var(--ink)' }}>Garantia de {ed.garantia_dias} dias.</b> Participou e não era para você? Devolvemos o valor.</span></div>
+        </div>
       </div>
     </aside>
   );
