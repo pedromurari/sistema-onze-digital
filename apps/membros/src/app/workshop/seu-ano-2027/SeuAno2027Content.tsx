@@ -21,9 +21,7 @@
  * de atributos pessoais da Meta).
  */
 
-import { useRef } from 'react'
 import Image from 'next/image'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
   CalendarDays,
@@ -34,16 +32,18 @@ import {
   FileText,
   Gift,
   Hash,
-  MapPin,
   PlayCircle,
   ShieldCheck,
   Sparkles,
-  Users,
   Video,
   X,
 } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { FaixaLetreiro } from '@/components/marketing/FaixaLetreiro'
+import {
+  AnimacoesSempre, BotaoBrilho, CartaoHolofote, CeuDeNumeros, CicloOrbita, LinhaDoTempo,
+  Reveal, TelaAoVivo, TextoDourado, TituloRevelado, ViradaNoAniversario,
+} from './animacoes'
 
 const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/seu-ano-2027/inscricao'
 
@@ -84,10 +84,10 @@ const DESTAQUES = [
 ]
 
 const RESPOSTAS = [
-  { numero: '01', titulo: 'Que ano você vive', texto: 'O seu Ano Pessoal em 2027, calculado por você, na sua folha.' },
-  { numero: '02', titulo: 'O que ele pede', texto: 'O tema do ciclo em dinheiro, relação e trabalho: o que avança e o que trava.' },
-  { numero: '03', titulo: 'Quando agir', texto: 'Os meses certos para decidir, assinar, começar e recuar.' },
-  { numero: '04', titulo: 'O plano', texto: 'O seu 2027 inteiro em uma página, escrito ali, ao vivo.' },
+  { numero: '01', titulo: 'Quem caminha', texto: 'O número da sua alma: o impulso essencial que vai com você para 2027.' },
+  { numero: '02', titulo: 'Para onde', texto: 'Os seus objetivos do ano escritos com a Boa Formulação de Objetivo, do jeito que a mente consegue perseguir.' },
+  { numero: '03', titulo: 'Em que ritmo', texto: 'O seu Ano Pessoal em 2027 e o que este ciclo pede de você.' },
+  { numero: '04', titulo: 'Quando agir', texto: 'O calendário da prosperidade: o seu ano mês a mês, em uma página.' },
 ]
 
 // Roteiro definido pelo Pedro em 30/11/2026: Essência → Planejamento →
@@ -135,15 +135,6 @@ const PARA_QUEM = [
   'Quem tem curiosidade pela numerologia e quer começar por algo prático',
 ]
 
-// Números do IDM Pelo Brasil conferidos no CRM em 30/11/2026 (npa_eventos e
-// npa_evento_leads). Atualizar contra o banco, nunca de cabeça.
-const NUMEROS = [
-  { icone: MapPin, numero: '6', rotulo: 'Cidades com encontro presencial' },
-  { icone: Users, numero: '+350', rotulo: 'Pessoas nos encontros de numerologia' },
-  { icone: Hash, numero: '9', rotulo: 'Anos pessoais no ciclo' },
-  { icone: Sparkles, numero: '7', rotulo: 'Esferas no seu mapa' },
-]
-
 const FAQ = [
   { q: 'Preciso entender de numerologia?', a: 'Não. O workshop começa do zero: a conta do Ano Pessoal é feita na tela, passo a passo, e você faz a sua junto.' },
   { q: 'Como recebo o meu mapa?', a: 'Na hora: assim que o pagamento é confirmado, a tela já mostra o link do seu mapa, que também chega por e-mail e WhatsApp. Por isso a inscrição pede o seu nome completo de nascimento e a sua data de nascimento.' },
@@ -156,110 +147,11 @@ const FAQ = [
 
 /* ── Utilidades visuais ────────────────────────────────────────────────── */
 
-function Reveal({ children, className = '', style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-80px' as `${number}px` })
-  const reduce = useReducedMotion()
-  return (
-    <motion.div
-      ref={ref}
-      className={className}
-      style={style}
-      initial={{ opacity: 0, y: reduce ? 0 : 14 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
 function Cta({ texto = `Quero meu lugar · ${PRECO}`, largo = false }: { texto?: string; largo?: boolean }) {
   return (
-    <a href={CHECKOUT_URL} className={`fds-btn fds-btn--primary ${largo ? 'w-full' : ''}`} style={{ fontSize: '1rem', padding: '18px 32px' }}>
+    <BotaoBrilho href={CHECKOUT_URL} largo={largo}>
       {texto} <ArrowRight className="h-4 w-4" />
-    </a>
-  )
-}
-
-/**
- * Visual da abertura enquanto a VSL não existe. É um workshop ONLINE: nada
- * de foto de sala presencial (Pedro, 30/11/2026). Desenha uma tela de
- * transmissão: selo de ao vivo, o Rodrygo, o 2027 e o ciclo de nove anos.
- */
-function TelaAoVivo() {
-  return (
-    <div
-      className="fds-card relative aspect-video w-full overflow-hidden"
-      style={{
-        padding: 0,
-        background:
-          'radial-gradient(70% 90% at 85% 10%, rgba(255,184,0,0.16), transparent 60%), radial-gradient(60% 80% at 0% 100%, rgba(9,18,44,0.95), transparent 70%), #0b0d13',
-      }}
-    >
-      <div className="absolute inset-x-0 top-0 flex items-center justify-between" style={{ padding: 'clamp(12px, 2.5vw, 24px)' }}>
-        <span className="inline-flex items-center gap-2" style={{ background: 'rgba(229,57,53,0.14)', border: '1px solid rgba(229,57,53,0.45)', borderRadius: 999, padding: '4px 12px', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', color: '#ff8a80' }}>
-          <span style={{ width: 8, height: 8, borderRadius: 999, background: '#e53935' }} /> AO VIVO
-        </span>
-        <span className="fds-meta">online · 12/12 · 14h</span>
-      </div>
-
-      <div className="absolute inset-0 grid items-center" style={{ gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.2fr)', gap: 'clamp(12px, 3vw, 40px)', padding: 'clamp(48px, 8vw, 72px) clamp(16px, 5vw, 56px) clamp(40px, 6vw, 56px)' }}>
-        <div className="relative mx-auto w-full overflow-hidden" style={{ aspectRatio: '4 / 5', maxHeight: '100%', borderRadius: 12, border: '1px solid rgba(255,184,0,0.35)' }}>
-          <Image src="/images/rodrygo-murari.jpg" alt="Rodrygo Murari" fill priority className="object-cover" sizes="(max-width: 1024px) 40vw, 360px" />
-          <span className="absolute bottom-2 left-2" style={{ background: 'rgba(8,9,13,0.75)', borderRadius: 6, padding: '2px 8px', fontSize: 11, color: 'var(--fds-ink)' }}>Rodrygo Murari</span>
-        </div>
-        <div>
-          <p className="fds-meta" style={{ color: 'var(--fds-accent)' }}>O seu ano pessoal</p>
-          <p className="fds-display" style={{ fontSize: 'clamp(3rem, 11vw, 7.5rem)', lineHeight: 0.95, marginTop: 6 }}>
-            <span className="fds-accent">2027</span>
-          </p>
-          <div className="mt-4 flex flex-wrap" style={{ gap: 'clamp(4px, 1vw, 8px)' }}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => (
-              <span key={n} className="grid place-items-center" style={{ width: 'clamp(22px, 3.6vw, 34px)', height: 'clamp(22px, 3.6vw, 34px)', borderRadius: 999, fontSize: 'clamp(11px, 1.6vw, 14px)', fontWeight: 700, border: '1px solid var(--fds-line)', color: 'var(--fds-ink-2)' }}>{n}</span>
-            ))}
-          </div>
-          <p className="fds-small mt-4 hidden sm:block">2h30 ao vivo, mapa na mão, perguntas no chat.</p>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** O argumento central em uma imagem: o ano vira no aniversário, não em janeiro. */
-function ViradaNoAniversario() {
-  const meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
-  const aniversario = 9 // outubro (índice 0)
-  return (
-    <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
-      <p className="fds-eyebrow block">Exemplo</p>
-      <p className="fds-h3 mt-3" style={{ fontSize: '1.375rem' }}>Aniversário em outubro</p>
-      <p className="fds-small mt-2">O calendário diz 2027 desde janeiro. O seu ano pessoal, não.</p>
-      <div className="mt-8 grid grid-cols-6 gap-2">
-        {meses.map((m, i) => {
-          const novo = i >= aniversario
-          return (
-            <div key={m} className="text-center" style={{
-              borderRadius: 6, padding: '14px 0',
-              background: novo ? 'rgba(255,184,0,0.14)' : 'rgba(255,255,255,0.03)',
-              border: `1px solid ${novo ? 'rgba(255,184,0,0.5)' : 'var(--fds-line)'}`,
-              color: novo ? 'var(--fds-accent)' : 'var(--fds-ink-3)',
-              fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em',
-            }}>{m}</div>
-          )
-        })}
-      </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="flex items-start gap-3">
-          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: 'var(--fds-ink-4)' }} />
-          <p className="fds-small"><strong style={{ color: 'var(--fds-ink)' }}>Janeiro a setembro:</strong> ainda no tema do ciclo de 2026.</p>
-        </div>
-        <div className="flex items-start gap-3">
-          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: 'var(--fds-accent)' }} />
-          <p className="fds-small"><strong style={{ color: 'var(--fds-ink)' }}>A partir de outubro:</strong> começa o seu 2027.</p>
-        </div>
-      </div>
-    </div>
+    </BotaoBrilho>
   )
 }
 
@@ -267,6 +159,7 @@ function ViradaNoAniversario() {
 
 export function SeuAno2027Content() {
   return (
+    <AnimacoesSempre>
     <div className="fds">
       <FaixaLetreiro itens={FAIXA_TOPO} selo="SEU ANO 2027" abaixoDoMenu />
 
@@ -274,14 +167,13 @@ export function SeuAno2027Content() {
           Mesmo esqueleto da página da Constelação (a referência das páginas
           de produto): título centralizado, vídeo grande, e logo abaixo o
           texto de venda ao lado do bloco de preço. Sem formulário no meio. */}
-      <section className="fds-band--deep" style={{ paddingTop: 'var(--fds-16)', paddingBottom: 'var(--fds-24)' }}>
-        <div className="fds-wrap">
+      <section className="fds-band--deep relative overflow-hidden" style={{ paddingTop: 'var(--fds-16)', paddingBottom: 'var(--fds-24)' }}>
+        <CeuDeNumeros />
+        <div className="fds-wrap relative">
           <Reveal className="text-center">
             <Image src="/despertamente-simbolo-branco.png" alt="Instituto Despertamente" width={48} height={48} className="mx-auto object-contain" />
             <p className="fds-eyebrow mt-5 block">Workshop online ao vivo · Numerologia</p>
-            <h1 className="fds-display mx-auto mt-4 max-w-5xl">
-              Seu Ano <span className="fds-accent">2027</span>
-            </h1>
+            <TituloRevelado texto="Seu Ano" destaque="2027" className="fds-display mx-auto mt-4 max-w-5xl" />
             <p className="fds-lead mx-auto mt-5 text-center" style={{ maxWidth: 720 }}>
               O seu 2027 não começa em 1º de janeiro. Começa no dia do seu aniversário. Descubra que ciclo você
               atravessa, o que ele pede e quais meses são para avançar.
@@ -357,11 +249,11 @@ export function SeuAno2027Content() {
 
           <div className="mt-16 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: 'var(--fds-line)' }}>
             {DESTAQUES.map(({ icone: Icone, titulo, texto }) => (
-              <div key={titulo} style={{ background: 'var(--fds-bg)', padding: 'var(--fds-8)' }}>
+              <CartaoHolofote key={titulo} style={{ background: 'var(--fds-bg)', padding: 'var(--fds-8)' }}>
                 <Icone className="h-5 w-5" style={{ color: 'var(--fds-accent)' }} />
                 <h3 className="fds-h3 mt-6" style={{ fontSize: '1.25rem' }}>{titulo}</h3>
                 <p className="fds-small mt-3">{texto}</p>
-              </div>
+              </CartaoHolofote>
             ))}
           </div>
 
@@ -395,16 +287,16 @@ export function SeuAno2027Content() {
           <Reveal>
             <p className="fds-eyebrow block">O que você leva</p>
             <h2 className="fds-h2 mt-4 max-w-3xl">
-              Você sai do workshop com <span className="fds-accent">quatro respostas</span>
+              Você sai do workshop com <TextoDourado>quatro respostas</TextoDourado>
             </h2>
           </Reveal>
           <div className="mt-16 grid gap-px md:grid-cols-2" style={{ background: 'var(--fds-line)' }}>
             {RESPOSTAS.map(({ numero, titulo, texto }) => (
-              <div key={numero} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-12)' }}>
+              <CartaoHolofote key={numero} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-12)' }}>
                 <span className="fds-meta" style={{ color: 'var(--fds-accent)' }}>{numero}</span>
                 <h3 className="fds-h3 mt-6">{titulo}</h3>
                 <p className="fds-body mt-4" style={{ margin: 0 }}>{texto}</p>
-              </div>
+              </CartaoHolofote>
             ))}
           </div>
           <Reveal className="mt-16"><Cta /></Reveal>
@@ -429,19 +321,7 @@ export function SeuAno2027Content() {
               ))}
             </div>
           </Reveal>
-          <div className="fds-list mt-16" style={{ maxWidth: 900 }}>
-            {ROTEIRO.map(({ rotulo, icone: Icone, titulo, subtitulo, texto }) => (
-              <div key={rotulo} className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8" style={rotulo === 'Pausa' ? { opacity: 0.6 } : undefined}>
-                <p className="fds-meta shrink-0 sm:mt-1" style={{ minWidth: 80, color: rotulo === 'Pausa' ? undefined : 'var(--fds-accent)' }}>{rotulo}</p>
-                <Icone className="h-5 w-5 shrink-0 sm:mt-1" style={{ color: 'var(--fds-ink-3)' }} />
-                <div className="flex-1">
-                  <h3 className="fds-h3" style={{ fontSize: '1.25rem' }}>{titulo}</h3>
-                  {subtitulo && <p className="fds-body" style={{ margin: '8px 0 0', color: 'var(--fds-accent)' }}>{subtitulo}</p>}
-                  <p className="fds-small mt-3" style={{ color: 'var(--fds-ink-2)' }}>{texto}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <LinhaDoTempo itens={ROTEIRO} />
         </div>
       </section>
 
@@ -455,18 +335,9 @@ export function SeuAno2027Content() {
             </h2>
             <p className="fds-lead mt-6">
               A vida anda em ciclos de nove anos. Em qual deles você entra em 2027 muda o que vale a pena começar, manter ou encerrar.
-              No workshop, os nove são explicados um por um.
             </p>
           </Reveal>
-          <div className="mt-16 grid gap-px sm:grid-cols-2 lg:grid-cols-3" style={{ background: 'var(--fds-line)' }}>
-            {Object.entries(ANOS).map(([n, { titulo, jornada }]) => (
-              <div key={n} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-8)' }}>
-                <p className="fds-h2" style={{ fontSize: '2.5rem' }}><span className="fds-accent">{n}</span></p>
-                <h3 className="fds-h3 mt-4" style={{ fontSize: '1.125rem' }}>{titulo}</h3>
-                <p className="fds-small mt-2">{jornada}</p>
-              </div>
-            ))}
-          </div>
+          <CicloOrbita anos={ANOS} />
         </div>
       </section>
 
@@ -509,24 +380,12 @@ export function SeuAno2027Content() {
                 Numerólogo e fundador do Instituto Despertamente.
               </p>
               <p className="fds-body mt-5">
-                Conduz o IDM Pelo Brasil, encontros presenciais de Numerologia Pitagórica em cidades de todo o país, e forma
-                numerólogos na NPS, a Numerologia Pitagórica Sistêmica. Agora o encontro é online, e o tema é o seu 2027.
+                Forma numerólogos na NPS, a Numerologia Pitagórica Sistêmica, e leva a numerologia para quem quer usar
+                os números na vida prática. Neste encontro online, o tema é o seu 2027.
               </p>
             </Reveal>
           </div>
 
-          <Reveal className="mt-24">
-            <h3 className="fds-h3">O IDM Pelo Brasil em números</h3>
-            <div className="mt-10 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: 'var(--fds-line)' }}>
-              {NUMEROS.map(({ icone: Icone, numero, rotulo }) => (
-                <div key={rotulo} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-8)' }}>
-                  <Icone className="h-4 w-4" style={{ color: 'var(--fds-ink-4)' }} />
-                  <p className="fds-h2 mt-6" style={{ fontSize: '2.5rem' }}>{numero}</p>
-                  <p className="fds-meta mt-3">{rotulo}</p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
         </div>
       </section>
 
@@ -655,5 +514,6 @@ export function SeuAno2027Content() {
       </div>
       <div className="h-20 md:hidden" />
     </div>
+    </AnimacoesSempre>
   )
 }
