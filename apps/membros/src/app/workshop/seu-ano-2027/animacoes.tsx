@@ -409,7 +409,7 @@ export function TelaAoVivo() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, delay: 0.5 }}
           >
-            <Image src="/images/rodrygo-murari.jpg" alt="Rodrygo Murari" fill priority className="object-cover" sizes="(max-width: 1024px) 40vw, 360px" />
+            <Image src="/images/rodrygo-seu-ano-2027.jpg" alt="Rodrygo Murari" fill priority className="object-cover" sizes="(max-width: 1024px) 40vw, 360px" />
             <div className="absolute bottom-2 left-2 flex items-center gap-2" style={{ background: 'rgba(8,9,13,0.75)', borderRadius: 6, padding: '3px 8px' }}>
               {/* barras de áudio: quem está falando */}
               <span className="flex items-end gap-[2px]" style={{ height: 10 }}>

@@ -31,7 +31,7 @@ const FN = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 const IDM_LOGO = 'https://turma47.semanadodespertar.online/lovable-uploads/1b0d4a56-e01f-4ce0-b2f7-0eecf33da536.png';
 // Foto do Rodrygo, servida pelo site institucional. Workshop é online: sem
 // foto de sala presencial (Pedro, 30/11/2026).
-const CAPA = 'https://www.idmpsi.com.br/images/rodrygo-murari.jpg';
+const CAPA = 'https://www.idmpsi.com.br/images/rodrygo-seu-ano-2027.jpg';
 // Folha de planejamento do workshop (PDF de 2 páginas, fonte em
 // reports/workshop-seu-ano-2027/folha-planejamento.html).
 const FOLHA = 'https://www.idmpsi.com.br/workshop/folha-seu-ano-2027.pdf';
@@ -473,7 +473,7 @@ export default function WorkshopCheckout() {
         </button>
         <div className={`wck-resumo-corpo ${resumoAberto ? 'aberto' : ''}`}>
         <div className="wck-capa">
-          <img src={CAPA} alt="Rodrygo Murari" style={{ objectPosition: "center top" }} />
+          <img src={CAPA} alt="Rodrygo Murari" style={{ objectPosition: "center 62%" }} />
           <div className="wck-capa-txt">
             <span className="wck-pill">Ao vivo · online</span>
             <p className="serif" style={{ marginTop: 8 }}>{ed.titulo}</p>

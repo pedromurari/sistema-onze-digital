@@ -370,7 +370,7 @@ export function SeuAno2027Content() {
           <div className="grid items-center gap-16 lg:grid-cols-[0.85fr_1.15fr]">
             <Reveal>
               <div className="relative mx-auto w-full overflow-hidden" style={{ borderRadius: 8, aspectRatio: '4 / 5', maxWidth: 440 }}>
-                <Image src="/images/rodrygo-murari.jpg" alt="Rodrygo Murari" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 440px" />
+                <Image src="/images/rodrygo-seu-ano-2027.jpg" alt="Rodrygo Murari" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 440px" />
               </div>
             </Reveal>
             <Reveal>
