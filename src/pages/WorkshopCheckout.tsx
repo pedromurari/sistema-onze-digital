@@ -221,7 +221,7 @@ export default function WorkshopCheckout() {
           valor_centavos: 3700, inicio_em: '2026-12-12T17:00:00Z', duracao_minutos: 150,
           pede_dados_nascimento: true, garantia_dias: 7,
           bump_ativo: true, bump_nome: 'As 11 Datas de Ouro de 2027',
-          bump_descricao: 'A planilha com os dias certos do seu ano para decidir, assinar e começar, calculada para o seu número. Chega junto com o seu mapa.',
+          bump_descricao: 'Os 11 dias do seu 2027 com a energia mais favorável para decidir, assinar, lançar ou começar algo, calculados pela sua data de nascimento. Você recebe a lista junto com os seus números, para marcar na agenda.',
           bump_valor_centavos: 2400,
           upsell_ativo: true, upsell_nome: 'Sala VIP do Workshop',
           upsell_descricao: 'Quer ir mais fundo no sábado? Um encontro fechado com o Rodrygo logo depois do workshop.',
