@@ -112,12 +112,11 @@ Vídeo do Rodrygo (roteiro na seção 2), no R2.
 ### 1.7 Quem conduz
 
 > **Rodrygo Murari** é numerólogo e fundador do Instituto Despertamente.
-> Conduz o IDM Pelo Brasil, encontros presenciais de Numerologia
-> Pitagórica em cidades de todo o país, e forma numerólogos na NPS —
-> Numerologia Pitagórica Sistêmica.
+> Forma numerólogos na NPS, a Numerologia Pitagórica Sistêmica, e leva a
+> numerologia para quem quer usar os números na vida prática.
 
-Foto: Rodrygo. Abaixo, faixa com 3 fotos reais de turmas do IDM Pelo
-Brasil (as mesmas do deck: turma com certificados).
+Foto: Rodrygo (`rodrygo-seu-ano-2027.jpg`). Sem fotos de turma presencial e
+sem menção ao IDM Pelo Brasil (Pedro, 01/12/2026: o workshop é online).
 
 ### 1.8 Para quem é
 
@@ -291,8 +290,8 @@ a R$ 67 como downsell no segundo ciclo.
 
 **Como usar:** o Rodrygo grava **só o áudio** de cada roteiro (celular perto
 da boca, ambiente sem eco, leitura natural, não decorada). O marketing
-monta o vídeo animado em cima: tipografia sobre foto real de turma, o
-número do ano em destaque, trilha livre de direitos com ducking.
+monta o vídeo animado em cima: tipografia sobre a foto do Rodrygo (nunca
+foto de sala presencial, o workshop é online), o número do ano em destaque, trilha livre de direitos com ducking.
 
 Duração alvo: 30 a 45 segundos. Cada um tem o **texto na tela** sugerido.
 
@@ -320,12 +319,13 @@ do método — nunca do estado emocional de quem assiste.
 > seu mapa incluso.
 
 ### A3 — A conta (prova de que é método, não adivinhação)
-**Tela:** "2 + 5 + 2 = 9" → "SEU ANO PESSOAL"
-> Pega o dia do seu aniversário. Soma os números. Faz o mesmo com o mês. E
-> soma o dois, que é o número de 2027. Reduz tudo a um dígito. Esse é o
-> seu ano pessoal. Não é adivinhação, é conta. Agora, o que esse número
-> pede de você, mês a mês, é o que eu ensino no workshop Seu Ano 2027,
-> ao vivo, dia 12 de dezembro. O link está aqui embaixo.
+**Tela:** "DIA + MÊS + 11" → "SEU ANO PESSOAL"
+> Pega o dia do seu aniversário e soma os números. Faz o mesmo com o mês. E
+> soma onze, que é dois mais zero mais dois mais sete, o ano de 2027. Reduz
+> tudo a um número só, de um a nove. Esse é o seu ano pessoal. Não é
+> adivinhação, é conta. Agora, o que esse número pede de você, mês a mês, é
+> o que eu ensino no workshop Seu Ano 2027, ao vivo, dia 12 de dezembro.
+> O link está aqui embaixo.
 
 ### A4 — Ano 9 (segmentado por número)
 **Tela:** "ANO 9 EM 2027?"
@@ -348,12 +348,17 @@ escala no nicho: mesmo miolo, dor diferente.*
 > Se isso faz sentido para você, vem para o workshop Seu Ano 2027, ao vivo,
 > sábado, 12 de dezembro. Inscrição de trinta e sete reais.
 
-### A6 — Prova social (só quando houver depoimento real autorizado)
-**Tela:** foto real de turma com certificado
-> Mais de [número real] pessoas já passaram pelos encontros do IDM Pelo
-> Brasil, em cidades de todo o país. [CONFIRMAR o número com o banco antes
-> de gravar — não usar número que não exista.] Agora o encontro é online,
-> e o tema é o seu 2027.
+### A6 — Desejo não é objetivo
+**Tela:** "DESEJO NÃO É OBJETIVO"
+> Todo fim de ano a gente faz uma lista de desejos e chama de meta. Desejo
+> não é objetivo. Objetivo tem prazo, tem sinal de que você chegou e tem um
+> primeiro passo. No workshop Seu Ano 2027 eu junto duas coisas: o seu ano
+> pessoal na numerologia e a boa formulação de objetivo, da PNL. Você sai com
+> 2027 escrito numa página. Sábado, 12 de dezembro, ao vivo. Trinta e sete reais.
+
+*(01/12/2026: a antiga A6 de prova social do IDM Pelo Brasil saiu, a pedido do
+Pedro. Brief de produção dos vídeos: `E:\idm-motion\ads\seu-ano-2027\BRIEF.md`.
+Texto pronto para mandar ao Rodrygo: `ROTEIROS-PARA-O-RODRYGO-GRAVAR.md`.)*
 
 ### Ordem de teste sugerida
 1. **A1 e A3** primeiro (os dois mais diferentes entre si: emoção x método)
