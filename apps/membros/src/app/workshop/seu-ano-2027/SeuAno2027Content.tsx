@@ -40,6 +40,7 @@ import {
 } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { FaixaLetreiro } from '@/components/marketing/FaixaLetreiro'
+import { PlayerVSL } from './PlayerVSL'
 import {
   AnimacoesSempre, BotaoBrilho, CartaoHolofote, CeuDeNumeros, CicloOrbita, LinhaDoTempo,
   Reveal, TelaAoVivo, TextoDourado, TituloRevelado, ViradaNoAniversario,
@@ -49,8 +50,8 @@ const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/seu-ano-2027/inscri
 
 // Vídeo do Rodrygo (roteiro em COPY.md, seção 2). Vai para o R2, nunca
 // YouTube (regra da casa). Enquanto estiver vazio, a seção não aparece.
-const VIDEO_URL = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/workshops/seu-ano-2027-vsl-v1.mp4'
-const VIDEO_POSTER = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/workshops/seu-ano-2027-vsl-poster.jpg'
+const VIDEO_URL = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/workshops/seu-ano-2027-vsl-v2.mp4'
+const VIDEO_POSTER = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/workshops/seu-ano-2027-vsl-v2-poster.jpg'
 
 const DATA_CURTA = 'Sábado, 12 de dezembro'
 const HORARIO = '14h às 17h (Brasília)'
@@ -185,7 +186,7 @@ export function SeuAno2027Content() {
           <Reveal className="mx-auto mt-12" style={{ maxWidth: 920 }}>
             {VIDEO_URL ? (
               <div className="fds-card overflow-hidden" style={{ padding: 0 }}>
-                <video src={VIDEO_URL} poster={VIDEO_POSTER} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
+                <PlayerVSL src={VIDEO_URL} poster={VIDEO_POSTER} />
               </div>
             ) : (
               <TelaAoVivo />
