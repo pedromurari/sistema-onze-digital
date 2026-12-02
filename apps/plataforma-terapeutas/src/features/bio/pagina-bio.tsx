@@ -47,7 +47,7 @@ function Foto({ dados, className }: { dados: DadosBio; className: string }) {
   return dados.foto_url ? (
     <img src={dados.foto_url} alt={dados.nome} className={cn('object-cover', className)} />
   ) : (
-    <div className={cn('grid place-items-center bg-[#E8875A] text-2xl font-semibold text-white', className)}>{iniciais(dados.nome)}</div>
+    <div className={cn('grid place-items-center bg-[#F2A68B] text-2xl font-semibold text-[#101B2D]', className)}>{iniciais(dados.nome)}</div>
   );
 }
 
@@ -59,20 +59,20 @@ export function PaginaBio({ dados, preview = false }: { dados: DadosBio; preview
 
   if (dados.layout === 'cartao') {
     return (
-      <div className='min-h-full bg-[#F7F3EC] pb-10 text-[#1E2A26]'>
-        <div className='h-32 bg-gradient-to-br from-[#1F5C4A] to-[#2E7A62]' />
+      <div className='min-h-full bg-[#FBF7F2] pb-10 text-[#101B2D]'>
+        <div className='h-32 bg-gradient-to-br from-[#101B2D] to-[#2F4A6D]' />
         <div className='mx-auto -mt-16 max-w-md px-5'>
           <div className='rounded-3xl bg-white p-6 text-center shadow-lg'>
             <Foto dados={dados} className='mx-auto -mt-16 size-24 rounded-2xl border-4 border-white shadow' />
-            <h1 className='mt-3 font-titulo text-2xl font-semibold'>{dados.nome || 'Seu nome'}</h1>
-            {dados.descricao && <p className='mt-1.5 text-sm text-[#5B6B65]'>{dados.descricao}</p>}
+            <h1 className='mt-3 font-titulo text-3xl'>{dados.nome || 'Seu nome'}</h1>
+            {dados.descricao && <p className='mt-1.5 text-sm text-[#5C6B8A]'>{dados.descricao}</p>}
             <div className='mt-6 flex flex-col gap-3'>
               {wa && (
                 <a
                   href={preview ? undefined : wa}
                   target={alvo}
                   rel='noreferrer'
-                  className='flex items-center justify-center gap-2 rounded-2xl bg-[#1F5C4A] px-4 py-3.5 text-sm font-semibold text-white'
+                  className='flex items-center justify-center gap-2 rounded-2xl bg-[#101B2D] px-4 py-3.5 text-sm font-semibold text-white'
                 >
                   <IconBrandWhatsapp className='size-5' /> Falar no WhatsApp
                 </a>
@@ -83,7 +83,7 @@ export function PaginaBio({ dados, preview = false }: { dados: DadosBio; preview
                   href={preview ? undefined : urlSegura(l.url)}
                   target={alvo}
                   rel='noreferrer'
-                  className='flex items-center justify-between gap-2 rounded-2xl border-2 border-[#1F5C4A]/20 px-4 py-3.5 text-sm font-semibold transition hover:border-[#1F5C4A]'
+                  className='flex items-center justify-between gap-2 rounded-2xl border-2 border-[#101B2D]/20 px-4 py-3.5 text-sm font-semibold transition hover:border-[#101B2D]'
                 >
                   <span className='truncate'>{l.titulo}</span>
                   <IconExternalLink className='size-4 shrink-0 opacity-50' />
@@ -98,18 +98,18 @@ export function PaginaBio({ dados, preview = false }: { dados: DadosBio; preview
   }
 
   return (
-    <div className='min-h-full bg-[#1F5C4A] px-5 pt-12 pb-10 text-[#F7F3EC]'>
+    <div className='min-h-full bg-[linear-gradient(175deg,#101B2D_0%,#1F3352_60%,#2F4A6D_100%)] px-5 pt-12 pb-10 text-[#FBF7F2]'>
       <div className='mx-auto flex max-w-md flex-col items-center text-center'>
-        <Foto dados={dados} className='size-28 rounded-full ring-4 ring-[#F7F3EC]/30' />
-        <h1 className='mt-4 font-titulo text-2xl font-semibold'>{dados.nome || 'Seu nome'}</h1>
-        {dados.descricao && <p className='mt-1.5 text-sm text-[#F7F3EC]/80'>{dados.descricao}</p>}
+        <Foto dados={dados} className='size-28 rounded-full ring-4 ring-[#FBF7F2]/30' />
+        <h1 className='mt-4 font-titulo text-3xl'>{dados.nome || 'Seu nome'}</h1>
+        {dados.descricao && <p className='mt-1.5 text-sm text-[#FBF7F2]/80'>{dados.descricao}</p>}
         <div className='mt-7 flex w-full flex-col gap-3'>
           {wa && (
             <a
               href={preview ? undefined : wa}
               target={alvo}
               rel='noreferrer'
-              className='flex items-center justify-center gap-2 rounded-full bg-[#E8875A] px-4 py-3.5 text-sm font-semibold text-white'
+              className='flex items-center justify-center gap-2 rounded-full bg-[#F6C667] px-4 py-3.5 text-sm font-semibold text-[#101B2D]'
             >
               <IconBrandWhatsapp className='size-5' /> Falar no WhatsApp
             </a>
@@ -120,7 +120,7 @@ export function PaginaBio({ dados, preview = false }: { dados: DadosBio; preview
               href={preview ? undefined : urlSegura(l.url)}
               target={alvo}
               rel='noreferrer'
-              className='rounded-full bg-[#F7F3EC] px-4 py-3.5 text-sm font-semibold text-[#1F5C4A] transition hover:bg-white'
+              className='rounded-full bg-[#FBF7F2] px-4 py-3.5 text-sm font-semibold text-[#101B2D] transition hover:bg-white'
             >
               {l.titulo}
             </a>
@@ -134,7 +134,7 @@ export function PaginaBio({ dados, preview = false }: { dados: DadosBio; preview
 
 function Rodape({ claro = false }: { claro?: boolean }) {
   return (
-    <p className={cn('mt-10 text-center text-xs', claro ? 'text-[#5B6B65]' : 'text-[#F7F3EC]/60')}>
+    <p className={cn('mt-10 text-center text-xs', claro ? 'text-[#5C6B8A]' : 'text-[#FBF7F2]/60')}>
       Feito com <span className='font-semibold'>Despertaweb</span> by IDM
     </p>
   );

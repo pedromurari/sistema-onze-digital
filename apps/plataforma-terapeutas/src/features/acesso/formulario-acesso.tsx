@@ -90,14 +90,14 @@ export function FormularioAcesso({ modo }: { modo: Modo }) {
 
   return (
     <div className='grid min-h-screen lg:grid-cols-2'>
-      <div className='bg-primary text-primary-foreground relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-between'>
-        <div className='absolute -top-32 -right-32 size-96 rounded-full bg-white/10 blur-3xl' />
-        <div className='absolute -bottom-40 -left-24 size-96 rounded-full bg-black/10 blur-3xl' />
+      <div className='relative hidden overflow-hidden bg-[linear-gradient(170deg,#101B2D_0%,#1F3352_62%,#2F4A6D_100%)] p-12 text-[#FBF7F2] lg:flex lg:flex-col lg:justify-between'>
+        <div className='absolute -right-24 -bottom-48 size-[28rem] rounded-full bg-[#F2A68B]/25 blur-3xl' />
+        <div className='absolute -bottom-24 left-10 size-72 rounded-full bg-[#F6C667]/15 blur-3xl' />
         <Link href='/' className='relative flex items-center'>
-          <Logotipo sobreVerde className='h-14' />
+          <Logotipo sobreEscuro className='text-4xl' />
         </Link>
         <div className='relative max-w-md'>
-          <h2 className='font-titulo text-4xl leading-tight font-semibold'>
+          <h2 className='font-titulo text-5xl leading-[1.05]'>
             {modo === 'entrar' ? 'Bom te ver de volta.' : 'Seu consultório começa aqui.'}
           </h2>
           <ul className='mt-8 space-y-3 text-sm opacity-90'>

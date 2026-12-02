@@ -12,6 +12,7 @@ import { motion } from 'motion/react';
 import {
   IconArrowRight,
   IconBrandWhatsapp,
+  IconCalendarCheck,
   IconCalendarEvent,
   IconCash,
   IconCheck,
@@ -88,36 +89,36 @@ function Topo() {
   }, []);
   const links = [
     ['Funções', 'funcoes'],
-    ['Para quem', 'para-quem'],
+    ['Diferenciais', 'diferenciais'],
     ['Segurança', 'seguranca'],
     ['Planos', 'planos'],
     ['Dúvidas', 'duvidas']
   ];
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all ${rolou ? 'bg-background/80 border-b backdrop-blur-xl' : 'bg-transparent'}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-all ${rolou ? 'border-b border-white/10 bg-[#101B2D]/85 backdrop-blur-xl' : 'bg-transparent'}`}
     >
       <div className='mx-auto flex h-16 max-w-6xl items-center justify-between px-5'>
-        <a href='#' className='flex items-center'>
-          <Logotipo className='h-11' />
+        <a href='#' className='flex items-center' aria-label='Início'>
+          <Logotipo sobreEscuro className='text-[28px]' />
         </a>
         <nav className='hidden items-center gap-7 text-sm font-medium md:flex'>
           {links.map(([t, id]) => (
-            <button key={id} type='button' onClick={() => irPara(id)} className='text-muted-foreground hover:text-foreground transition'>
+            <button key={id} type='button' onClick={() => irPara(id)} className='text-[#FBF7F2]/70 transition hover:text-[#FBF7F2]'>
               {t}
             </button>
           ))}
         </nav>
         <div className='flex items-center gap-2'>
-          <a href='/entrar' className='text-muted-foreground hover:text-foreground hidden px-3 text-sm font-medium sm:block'>
+          <a href='/entrar' className='hidden px-3 text-sm font-medium text-[#FBF7F2]/80 hover:text-[#FBF7F2] sm:block'>
             Entrar
           </a>
           <button
             type='button'
             onClick={() => irPara('lista')}
-            className='bg-primary text-primary-foreground rounded-full px-4 py-2 text-sm font-semibold transition hover:opacity-90'
+            className='rounded-full bg-[#F6C667] px-4 py-2 text-sm font-semibold text-[#101B2D] transition hover:bg-[#F8D284]'
           >
-            Entrar na lista
+            Quero acesso
           </button>
         </div>
       </div>
@@ -126,53 +127,53 @@ function Topo() {
 }
 
 /* ------------------------------------------------------------------ */
-/* hero com o painel desenhado                                         */
+/* hero: a noite virando dia, com o painel desenhado                   */
 /* ------------------------------------------------------------------ */
 
 function MiniPainel() {
   const sessoes = [
-    ['09:00', 'Marina A.', 'Confirmada', true],
+    ['09:00', 'Marina A.', 'Presencial', true],
     ['10:30', 'Beatriz S.', 'Online', true],
-    ['13:00', 'Caio M.', 'Aguardando', false],
-    ['15:30', 'Helena P.', 'Confirmada', true]
+    ['13:00', 'Caio M.', 'Presencial', false],
+    ['15:30', 'Helena P.', 'Divã IDM', true]
   ] as const;
   const barras = [38, 52, 46, 61, 58, 72, 69, 80];
   return (
-    <div className='bg-card relative overflow-hidden rounded-2xl border shadow-2xl shadow-black/10'>
-      <div className='flex items-center gap-1.5 border-b px-4 py-3'>
-        <span className='size-2.5 rounded-full bg-red-400/70' />
-        <span className='size-2.5 rounded-full bg-amber-400/70' />
-        <span className='size-2.5 rounded-full bg-emerald-400/70' />
-        <span className='text-muted-foreground ml-3 text-xs'>app.{MARCA.nome.toLowerCase()}.com.br</span>
+    <div className='relative overflow-hidden rounded-2xl border border-white/10 bg-white text-[#101B2D] shadow-2xl shadow-black/40'>
+      <div className='flex items-center gap-1.5 border-b border-[#E6E0D6] px-4 py-3'>
+        <span className='size-2.5 rounded-full bg-[#F2A68B]' />
+        <span className='size-2.5 rounded-full bg-[#F6C667]' />
+        <span className='size-2.5 rounded-full bg-[#9FB3CF]' />
+        <span className='ml-3 text-xs text-[#5C6B8A]'>despertaweb.com.br/painel</span>
       </div>
-      <div className='grid grid-cols-[150px_1fr] max-sm:grid-cols-1'>
-        <aside className='bg-muted/40 hidden space-y-1 border-r p-3 text-xs sm:block'>
-          {['Início', 'Agenda', 'Clientes', 'Financeiro', 'Nota fiscal', 'Link da bio', 'Meu site'].map((m, i) => (
-            <div key={m} className={`rounded-lg px-2.5 py-1.5 ${i === 0 ? 'bg-primary/10 text-primary font-semibold' : 'text-muted-foreground'}`}>
+      <div className='grid grid-cols-[140px_1fr] max-sm:grid-cols-1'>
+        <aside className='hidden space-y-1 bg-[#101B2D] p-3 text-xs sm:block'>
+          {['Início', 'Agenda', 'Clientes', 'Financeiro', 'Link da bio', 'Guardião'].map((m, i) => (
+            <div key={m} className={`rounded-lg px-2.5 py-1.5 ${i === 0 ? 'bg-[#1C2C45] font-semibold text-[#F2A68B]' : 'text-[#E8E4DD]/70'}`}>
               {m}
             </div>
           ))}
         </aside>
-        <div className='space-y-3 p-4'>
+        <div className='space-y-3 bg-[#FBF7F2] p-4'>
           <div className='grid grid-cols-3 gap-2'>
             {[
-              ['Recebido', 'R$ 9.850'],
-              ['Sessões', '72'],
-              ['Presença', '96%']
+              ['Recebido no mês', 'R$ 4.320'],
+              ['Sessões', '31'],
+              ['Presença', '94%']
             ].map(([a, b]) => (
-              <div key={a} className='rounded-xl border p-2.5'>
-                <div className='text-muted-foreground text-[10px]'>{a}</div>
+              <div key={a} className='rounded-xl border border-[#E6E0D6] bg-white p-2.5'>
+                <div className='text-[10px] text-[#5C6B8A]'>{a}</div>
                 <div className='text-sm font-bold tabular-nums'>{b}</div>
               </div>
             ))}
           </div>
-          <div className='rounded-xl border p-3'>
-            <div className='text-muted-foreground mb-2 text-[10px]'>Faturamento</div>
+          <div className='rounded-xl border border-[#E6E0D6] bg-white p-3'>
+            <div className='mb-2 text-[10px] text-[#5C6B8A]'>Faturamento</div>
             <div className='flex h-16 items-end gap-1.5'>
               {barras.map((h, i) => (
                 <motion.div
                   key={i}
-                  className='bg-primary/80 flex-1 rounded-t'
+                  className='flex-1 rounded-t bg-gradient-to-t from-[#2F4A6D] to-[#9FB3CF]'
                   initial={{ height: 0 }}
                   animate={{ height: `${h}%` }}
                   transition={{ delay: 0.4 + i * 0.07, duration: 0.6, ease: 'easeOut' }}
@@ -182,11 +183,11 @@ function MiniPainel() {
           </div>
           <div className='space-y-1.5'>
             {sessoes.map(([h, n, s, p]) => (
-              <div key={h} className='flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px]'>
-                <span className='text-muted-foreground w-9 tabular-nums'>{h}</span>
+              <div key={h} className='flex items-center gap-2 rounded-lg border border-[#E6E0D6] bg-white px-2.5 py-1.5 text-[11px]'>
+                <span className='w-9 text-[#5C6B8A] tabular-nums'>{h}</span>
                 <span className='flex-1 font-medium'>{n}</span>
-                <span className='text-muted-foreground hidden sm:inline'>{s}</span>
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${p ? 'bg-primary/10 text-primary' : 'bg-accent text-accent-foreground'}`}>
+                <span className='hidden text-[#5C6B8A] sm:inline'>{s}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${p ? 'bg-[#EAEEF5] text-[#1F3352]' : 'bg-[#FCE8DF] text-[#8A3B22]'}`}>
                   {p ? 'Pago' : 'A cobrar'}
                 </span>
               </div>
@@ -201,7 +202,7 @@ function MiniPainel() {
 function Flutuante({ children, className, atraso }: { children: ReactNode; className: string; atraso: number }) {
   return (
     <motion.div
-      className={`bg-card absolute z-10 flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs shadow-xl ${className}`}
+      className={`absolute z-10 flex items-center gap-2.5 rounded-2xl border border-[#E6E0D6] bg-white px-3.5 py-2.5 text-xs text-[#101B2D] shadow-xl ${className}`}
       initial={{ opacity: 0, y: 16, scale: 0.95 }}
       animate={{ opacity: 1, y: [0, -6, 0], scale: 1 }}
       transition={{
@@ -217,36 +218,44 @@ function Flutuante({ children, className, atraso }: { children: ReactNode; class
 
 function Hero() {
   return (
-    <section className='relative overflow-hidden pt-32 pb-20 md:pt-40'>
-      <div className='bg-primary/15 absolute -top-40 left-1/2 -z-10 size-[700px] -translate-x-1/2 rounded-full blur-3xl' />
-      <div className='bg-accent absolute top-40 -right-40 -z-10 size-[420px] rounded-full opacity-70 blur-3xl' />
-      <div className='mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-[1.05fr_1fr]'>
+    <section className='relative overflow-hidden bg-[linear-gradient(180deg,#0B1424_0%,#101B2D_38%,#1F3352_72%,#2F4A6D_100%)] pt-32 pb-24 text-[#FBF7F2] md:pt-40'>
+      {/* o sol nascendo atrás do painel */}
+      <div className='absolute -bottom-72 left-1/2 size-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#F6C667_0%,#F2A68B_30%,transparent_65%)] opacity-40 blur-2xl' />
+      <div className='absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F2A68B]/60 to-transparent' />
+      <div className='relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-[1.05fr_1fr]'>
         <div>
           <Revela>
-            <Selo>
-              <IconSparkles className='size-3.5' /> Para psicanalistas, terapeutas e consteladores
-            </Selo>
+            <span className='inline-flex items-center gap-2 rounded-full border border-[#F2A68B]/40 bg-[#F2A68B]/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#F6C9B6] uppercase'>
+              <IconSparkles className='size-3.5' /> Para psicanalistas, consteladores e terapeutas
+            </span>
           </Revela>
           <Revela atraso={80}>
-            <h1 className='mt-6 font-titulo text-4xl leading-[1.08] font-semibold tracking-tight md:text-6xl'>
-              Seu consultório inteiro, <span className='text-primary italic'>num lugar só.</span>
+            <h1 className='font-titulo mt-6 text-5xl leading-[1.02] md:text-7xl'>
+              Você cuida de quem chega. <em className='text-[#F2A68B]'>O consultório se organiza.</em>
             </h1>
           </Revela>
           <Revela atraso={160}>
-            <p className='text-muted-foreground mt-6 max-w-xl text-lg leading-relaxed'>
-              Agenda com link para o cliente marcar sozinho, cobrança por Pix e cartão no seu próprio checkout, nota fiscal
-              automática, ficha completa de cada cliente e o seu site profissional pronto. Feito para quem atende com escuta,
-              não com planilha.
+            <p className='mt-6 max-w-xl text-lg leading-relaxed text-[#FBF7F2]/75'>
+              Agenda, ficha de cada cliente, cobrança com o Pix caindo direto na sua conta e o seu link da bio, num lugar só. Feito para quem
+              atende com escuta, com ou sem CRP.
             </p>
           </Revela>
           <Revela atraso={240} className='mt-9 flex flex-wrap items-center gap-4'>
-            <BotaoPrincipal>Quero acesso antecipado</BotaoPrincipal>
-            <span className='text-muted-foreground text-sm'>Lançamento em breve · preço de lançamento para a lista</span>
+            <button
+              type='button'
+              onClick={() => irPara('lista')}
+              className='group inline-flex items-center justify-center gap-2 rounded-full bg-[#F6C667] px-7 py-4 text-base font-semibold text-[#101B2D] shadow-lg shadow-[#F6C667]/20 transition hover:-translate-y-0.5 hover:bg-[#F8D284]'
+            >
+              Quero acesso antecipado <IconArrowRight className='size-4 transition group-hover:translate-x-0.5' />
+            </button>
+            <button type='button' onClick={() => irPara('funcoes')} className='px-2 text-sm font-semibold text-[#FBF7F2]/80 hover:text-[#FBF7F2]'>
+              Ver o que tem dentro
+            </button>
           </Revela>
-          <Revela atraso={320} className='text-muted-foreground mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm'>
-            {['Tudo liberado em um plano só', 'Dados protegidos pela LGPD', 'Cancele quando quiser'].map((t) => (
+          <Revela atraso={320} className='mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#FBF7F2]/70'>
+            {['Tudo liberado em um plano só', 'O dinheiro vai direto para você', 'Cancele quando quiser'].map((t) => (
               <span key={t} className='flex items-center gap-1.5'>
-                <IconCheck className='text-primary size-4' /> {t}
+                <IconCheck className='size-4 text-[#F6C667]' /> {t}
               </span>
             ))}
           </Revela>
@@ -254,24 +263,24 @@ function Hero() {
         <Revela atraso={200} className='relative'>
           <MiniPainel />
           <Flutuante className='-top-5 -left-4 md:-left-10' atraso={0.9}>
-            <IconBrandWhatsapp className='size-5 text-emerald-500' />
+            <IconCash className='size-5 text-[#2F4A6D]' />
             <span>
-              <b className='block'>Lembrete enviado</b>
-              <span className='text-muted-foreground'>Sessão de amanhã às 10:30</span>
+              <b className='block'>Pix recebido · R$ 180</b>
+              <span className='text-[#5C6B8A]'>Direto na sua conta</span>
             </span>
           </Flutuante>
           <Flutuante className='top-1/2 -right-3 md:-right-8' atraso={1.3}>
-            <IconCash className='text-primary size-5' />
+            <IconCalendarCheck className='size-5 text-[#C9822F]' />
             <span>
-              <b className='block'>Pix recebido · R$ 180</b>
-              <span className='text-muted-foreground'>Direto na sua conta</span>
+              <b className='block'>Nova sessão pelo Divã IDM</b>
+              <span className='text-[#5C6B8A]'>Quinta, 15:30</span>
             </span>
           </Flutuante>
           <Flutuante className='-bottom-5 left-6' atraso={1.7}>
-            <IconReceipt2 className='size-5 text-amber-600' />
+            <IconLink className='size-5 text-[#E58F70]' />
             <span>
-              <b className='block'>Nota fiscal emitida</b>
-              <span className='text-muted-foreground'>Enviada ao cliente</span>
+              <b className='block'>Link da bio publicado</b>
+              <span className='text-[#5C6B8A]'>/b/marina-alcantara</span>
             </span>
           </Flutuante>
         </Revela>
@@ -281,22 +290,22 @@ function Hero() {
 }
 
 /* ------------------------------------------------------------------ */
-/* faixa de funções                                                    */
+/* faixa de abordagens                                                 */
 /* ------------------------------------------------------------------ */
 
 function Faixa() {
-  const itens = ['Agenda online', 'Link de agendamento', 'Checkout próprio', 'Pix e cartão', 'Nota fiscal automática', 'Ficha do cliente', 'Lembretes no WhatsApp', 'Link da bio', 'Site profissional', 'Painel financeiro', 'Guardião de dados'];
+  const itens = ['Psicanálise', 'Constelação familiar', 'Hipnoterapia', 'Numerologia', 'Terapia integrativa', 'PNL', 'Reiki', 'Terapia holística', 'Psicologia', 'Coaching terapêutico'];
   const linha = [...itens, ...itens];
   return (
-    <div className='bg-primary text-primary-foreground overflow-hidden py-4'>
+    <div className='overflow-hidden border-y border-[#E6E0D6] bg-[#FBF7F2] py-5 text-[#2F4A6D] dark:border-white/10 dark:bg-[#0B1320] dark:text-[#9FB3CF]'>
       <motion.div
-        className='flex w-max gap-10 text-sm font-semibold tracking-wide uppercase'
+        className='font-titulo flex w-max gap-10 text-2xl italic'
         animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration: 45, repeat: Infinity, ease: 'linear' }}
       >
         {linha.map((t, i) => (
           <span key={i} className='flex items-center gap-10'>
-            {t} <span className='opacity-50'>✦</span>
+            {t} <span className='text-base text-[#F2A68B] not-italic'>✦</span>
           </span>
         ))}
       </motion.div>
@@ -324,7 +333,7 @@ function Dor() {
             <Selo>A parte que ninguém ensina na formação</Selo>
           </Revela>
           <Revela atraso={80}>
-            <h2 className='mt-5 font-titulo text-3xl leading-tight font-semibold md:text-5xl'>
+            <h2 className='mt-5 font-titulo text-3xl leading-tight md:text-5xl'>
               Você se formou para atender. Não para ser secretária, cobradora e designer.
             </h2>
           </Revela>
@@ -361,6 +370,42 @@ function Dor() {
 }
 
 /* ------------------------------------------------------------------ */
+/* diferenciais: o que nenhum outro sistema para terapeutas oferece    */
+/* ------------------------------------------------------------------ */
+
+const DIFERENCIAIS = [
+  { icone: IconCash, titulo: 'O Pix cai na sua conta', texto: 'Você cadastra a sua chave e cada cobrança vira um link com QR Code no seu nome. A Despertaweb não toca no seu dinheiro.' },
+  { icone: IconUsers, titulo: 'Feito também para quem não tem CRP', texto: 'Psicanálise, constelação, hipnoterapia, numerologia, terapia integrativa. Os campos e os nomes são os do seu atendimento.' },
+  { icone: IconLink, titulo: 'Link da bio incluso', texto: 'Uma página para o Instagram com o seu WhatsApp e os seus links, em dois layouts. Sem pagar outra ferramenta.' },
+  { icone: IconHeartHandshake, titulo: 'Clientes pelo Divã IDM', texto: 'Quem é da Sociedade IDM e é aprovado pode atender pelo Divã, e as sessões vendidas aparecem direto na sua agenda.' }
+];
+
+function Diferenciais() {
+  return (
+    <section id='diferenciais' className='relative overflow-hidden bg-[#101B2D] py-24 text-[#FBF7F2]'>
+      <div className='absolute -top-48 right-[-10%] size-[560px] rounded-full bg-[radial-gradient(circle,#F2A68B_0%,transparent_60%)] opacity-25 blur-2xl' />
+      <div className='relative mx-auto max-w-6xl px-5'>
+        <Revela className='max-w-2xl'>
+          <span className='text-xs font-semibold tracking-[0.2em] text-[#F2A68B] uppercase'>Só aqui</span>
+          <h2 className='font-titulo mt-4 text-4xl leading-tight md:text-6xl'>
+            O que os outros sistemas <em className='text-[#F6C667]'>não fazem</em> por você
+          </h2>
+        </Revela>
+        <div className='mt-14 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2'>
+          {DIFERENCIAIS.map((d, i) => (
+            <Revela key={d.titulo} atraso={i * 80} className='bg-[#101B2D] p-8'>
+              <d.icone className='size-7 text-[#F6C667]' />
+              <h3 className='mt-5 text-xl font-semibold'>{d.titulo}</h3>
+              <p className='mt-2 leading-relaxed text-[#FBF7F2]/70'>{d.texto}</p>
+            </Revela>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* funções                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -368,6 +413,7 @@ const FUNCOES = [
   {
     icone: IconCalendarEvent,
     titulo: 'Agenda com link de agendamento',
+    emBreve: true,
     texto: 'O cliente escolhe o horário livre e marca sozinho pelo seu link. Confirmação e lembrete saem pelo WhatsApp, sem você digitar nada.',
     grande: false
   },
@@ -380,6 +426,7 @@ const FUNCOES = [
   {
     icone: IconReceipt2,
     titulo: 'Nota fiscal automática',
+    emBreve: true,
     texto: 'Pagou, a nota sai. Conecte o seu emissor uma vez e esqueça o portal da prefeitura.',
     grande: false
   },
@@ -398,6 +445,7 @@ const FUNCOES = [
   {
     icone: IconWorld,
     titulo: 'Seu site profissional em minutos',
+    emBreve: true,
     texto: 'Responda algumas perguntas sobre o seu trabalho e receba o site pronto, já com o botão de agendamento. Sem código, sem designer.',
     grande: false
   }
@@ -412,7 +460,7 @@ function Funcoes() {
             <Selo>Tudo liberado desde o primeiro dia</Selo>
           </Revela>
           <Revela atraso={80}>
-            <h2 className='mt-5 font-titulo text-3xl font-semibold md:text-5xl'>Do primeiro contato à nota fiscal</h2>
+            <h2 className='mt-5 font-titulo text-3xl md:text-5xl'>Do primeiro contato à nota fiscal</h2>
           </Revela>
           <Revela atraso={140}>
             <p className='text-muted-foreground mt-5 text-lg'>
@@ -428,7 +476,12 @@ function Funcoes() {
                 <div className='bg-primary text-primary-foreground relative grid size-12 place-items-center rounded-2xl shadow-md'>
                   <f.icone className='size-6' />
                 </div>
-                <h3 className='relative mt-6 text-xl font-semibold'>{f.titulo}</h3>
+                <h3 className='relative mt-6 flex flex-wrap items-center gap-2 text-xl font-semibold'>
+                  {f.titulo}
+                  {'emBreve' in f && f.emBreve && (
+                    <span className='rounded-full bg-[#F6C667]/25 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#8A5A10] uppercase dark:text-[#F6C667]'>Em breve</span>
+                  )}
+                </h3>
                 <p className='text-muted-foreground relative mt-3 leading-relaxed'>{f.texto}</p>
               </div>
             </Revela>
@@ -456,7 +509,7 @@ function Conectores() {
             </Selo>
           </Revela>
           <Revela atraso={80}>
-            <h2 className='mt-5 font-titulo text-3xl leading-tight font-semibold md:text-5xl'>Conecte a sua conta em um clique</h2>
+            <h2 className='mt-5 font-titulo text-3xl leading-tight md:text-5xl'>Conecte a sua conta em um clique</h2>
           </Revela>
           <Revela atraso={160}>
             <p className='text-muted-foreground mt-6 text-lg leading-relaxed'>
@@ -535,7 +588,7 @@ function Ecossistema() {
             </span>
           </Revela>
           <Revela atraso={80}>
-            <h2 className='mt-5 font-titulo text-3xl leading-tight font-semibold md:text-5xl'>
+            <h2 className='mt-5 font-titulo text-3xl leading-tight md:text-5xl'>
               Feito por quem forma terapeutas há anos
             </h2>
           </Revela>
@@ -575,8 +628,8 @@ function Ecossistema() {
 
 function Guardiao() {
   const itens = [
-    ['Anotações criptografadas', 'Só você lê o que escreve sobre cada cliente.'],
-    ['Verificação em duas etapas', 'Login protegido mesmo se alguém descobrir a sua senha.'],
+    ['Cada terapeuta só vê o seu', 'A separação é feita no próprio banco de dados, não só na tela.'],
+    ['Servidor no Brasil', 'Os dados ficam em São Paulo, com o disco criptografado e conexão sempre segura.'],
     ['Registro de acesso', 'Você vê quem abriu cada ficha e quando.'],
     ['Backup diário', 'Cópias de segurança automáticas, todos os dias.'],
     ['Termo de consentimento', 'O cliente aceita pelo link, e fica guardado na ficha.'],
@@ -593,7 +646,7 @@ function Guardiao() {
               </Selo>
             </Revela>
             <Revela atraso={80}>
-              <h2 className='mt-5 font-titulo text-3xl leading-tight font-semibold md:text-5xl'>O sigilo dos seus clientes é inegociável</h2>
+              <h2 className='mt-5 font-titulo text-3xl leading-tight md:text-5xl'>O sigilo dos seus clientes é inegociável</h2>
             </Revela>
             <Revela atraso={160}>
               <p className='text-muted-foreground mt-6 text-lg leading-relaxed'>
@@ -636,7 +689,7 @@ function Comparativo() {
     <section className='bg-muted/40 py-24'>
       <div className='mx-auto max-w-5xl px-5'>
         <Revela className='text-center'>
-          <h2 className='font-titulo text-3xl font-semibold md:text-5xl'>O improviso serve para começar</h2>
+          <h2 className='font-titulo text-3xl md:text-5xl'>O improviso serve para começar</h2>
           <p className='text-muted-foreground mt-5 text-lg'>Compare a rotina sem e com o {MARCA.nome}.</p>
         </Revela>
         <Revela atraso={120}>
@@ -669,7 +722,7 @@ function Comparativo() {
 /* ------------------------------------------------------------------ */
 
 function Planos() {
-  const incluso = ['Agenda e link de agendamento', 'Checkout com Pix e cartão', 'Nota fiscal automática', 'Ficha e histórico de clientes', 'Lembretes no WhatsApp', 'Link da bio e site profissional', 'Guardião de dados'];
+  const incluso = ['Agenda e ficha de cada cliente', 'Cobrança por Pix direto na sua conta', 'Link da bio com 2 layouts', 'Guardião de dados', 'Agenda do Divã IDM, para quem atende por lá', 'Novidades sem custo extra: link de agendamento, lembretes no WhatsApp, cartão e nota fiscal'];
   return (
     <section id='planos' className='py-24'>
       <div className='mx-auto max-w-6xl px-5'>
@@ -678,7 +731,7 @@ function Planos() {
             <Selo>Valores de lançamento</Selo>
           </Revela>
           <Revela atraso={80}>
-            <h2 className='mt-5 font-titulo text-3xl font-semibold md:text-5xl'>Um plano. Tudo liberado.</h2>
+            <h2 className='mt-5 font-titulo text-3xl md:text-5xl'>Um plano. Tudo liberado.</h2>
           </Revela>
           <Revela atraso={140}>
             <p className='text-muted-foreground mt-5 text-lg'>Quem entra na lista de espera garante o preço de lançamento.</p>
@@ -762,8 +815,11 @@ const DUVIDAS = [
   ['Para quem é o ' + MARCA.nome + '?', 'Para terapeutas que atendem por sessão: psicanalistas, terapeutas integrativos, consteladores, hipnoterapeutas, numerólogos e outras abordagens. Também serve para quem está começando a atender.'],
   ['Quando a plataforma fica pronta?', 'Estamos em fase final de construção. Quem está na lista de espera recebe o acesso primeiro, com o preço de lançamento.'],
   ['O dinheiro do cliente passa pela plataforma?', 'Não. Você conecta a sua própria conta de pagamento e o valor cai direto nela. A plataforma só gera a cobrança e dá baixa quando o pagamento é confirmado.'],
-  ['Preciso ter CNPJ para usar?', 'Não para usar a agenda, a ficha dos clientes e a cobrança. A nota fiscal automática exige CNPJ e certificado digital; sem eles, a plataforma gera recibos.'],
-  ['Meus dados e os dos meus clientes ficam seguros?', 'Sim. As anotações são criptografadas, o login tem verificação em duas etapas, há backup diário e registro de acesso, e o tratamento dos dados segue a LGPD.'],
+  ['Preciso ter CNPJ para usar?', 'Não. Agenda, ficha dos clientes, link da bio e cobrança por Pix funcionam só com o seu CPF e a sua chave Pix. A emissão de nota fiscal, que está em construção, vai exigir CNPJ ou cadastro de autônomo na prefeitura.'],
+  ['Meus dados e os dos meus clientes ficam seguros?', 'Cada terapeuta só acessa os próprios dados, o servidor fica no Brasil, há backup diário e todo acesso às fichas fica registrado. No painel, o Guardião mostra o que já protege você e o que ainda está em construção, sem promessa vazia.'],
+  ['Preciso ter CRP ou ser psicólogo?', 'Não. A Despertaweb foi feita também para quem não é psicólogo: psicanalistas, consteladores, hipnoterapeutas, numerólogos e terapeutas integrativos. Os nomes e os campos são os do seu dia a dia: cliente, sessão, atendimento.'],
+  ['Tem inteligência artificial para escrever as anotações?', 'Ainda não. Hoje as anotações são escritas por você e só você lê. Um assistente para ajudar no dia a dia do consultório está nos próximos passos.'],
+  ['Funciona no celular?', 'Sim. O painel, a agenda, a ficha e o link da bio foram feitos para funcionar bem na tela do celular.'],
   ['Qual a diferença entre o plano e a Sociedade IDM?', 'O plano é o sistema completo. A Sociedade IDM inclui o sistema e soma supervisão, aulas, rede de colegas e a possibilidade de atender pelo Divã IDM.']
 ];
 
@@ -773,7 +829,7 @@ function Duvidas() {
     <section id='duvidas' className='bg-muted/40 py-24'>
       <div className='mx-auto max-w-3xl px-5'>
         <Revela className='text-center'>
-          <h2 className='font-titulo text-3xl font-semibold md:text-5xl'>Dúvidas frequentes</h2>
+          <h2 className='font-titulo text-3xl md:text-5xl'>Dúvidas frequentes</h2>
         </Revela>
         <div className='mt-12 space-y-3'>
           {DUVIDAS.map(([p, r], i) => (
@@ -856,7 +912,7 @@ function ListaEspera() {
           <div className='bg-card grid overflow-hidden rounded-[2rem] border shadow-2xl shadow-black/10 lg:grid-cols-2'>
             <div className='bg-primary text-primary-foreground relative p-10'>
               <div className='absolute -right-20 -bottom-20 size-64 rounded-full bg-white/10 blur-2xl' />
-              <h2 className='relative font-titulo text-3xl leading-tight font-semibold md:text-4xl'>Entre na lista e garanta o preço de lançamento</h2>
+              <h2 className='relative font-titulo text-3xl leading-tight md:text-4xl'>Entre na lista e garanta o preço de lançamento</h2>
               <p className='relative mt-5 leading-relaxed opacity-85'>
                 Os primeiros terapeutas da lista recebem acesso antes de todo mundo e ajudam a definir as próximas funções.
               </p>
@@ -950,7 +1006,7 @@ function Rodape() {
     <footer className='border-t py-12'>
       <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 text-sm'>
         <div className='flex items-center gap-3'>
-          <Logotipo assinatura={false} className='h-7' />
+          <Logotipo className='text-2xl' />
           <span className='text-muted-foreground'>{MARCA.assinatura} · Instituto Despertamente</span>
         </div>
         <span className='text-muted-foreground'>© {new Date().getFullYear()} · Feito para quem cuida de pessoas</span>
@@ -968,6 +1024,7 @@ export function Landing() {
         <Faixa />
         <Dor />
         <Funcoes />
+        <Diferenciais />
         <Conectores />
         <Ecossistema />
         <Guardiao />

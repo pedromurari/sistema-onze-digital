@@ -211,18 +211,18 @@ export function EditorBio() {
                       bio.layout === k ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground/30'
                     )}
                   >
-                    <div className={cn('mb-3 flex h-20 items-center justify-center gap-2 rounded-lg', k === 'classico' ? 'bg-[#1F5C4A]' : 'bg-[#F7F3EC]')}>
+                    <div className={cn('mb-3 flex h-20 items-center justify-center gap-2 rounded-lg', k === 'classico' ? 'bg-[#101B2D]' : 'bg-[#FBF7F2]')}>
                       {k === 'classico' ? (
                         <div className='flex w-24 flex-col items-center gap-1.5'>
-                          <span className='size-5 rounded-full bg-[#E8875A]' />
-                          <span className='h-2 w-full rounded-full bg-[#F7F3EC]' />
-                          <span className='h-2 w-full rounded-full bg-[#F7F3EC]' />
+                          <span className='size-5 rounded-full bg-[#F2A68B]' />
+                          <span className='h-2 w-full rounded-full bg-[#FBF7F2]' />
+                          <span className='h-2 w-full rounded-full bg-[#FBF7F2]' />
                         </div>
                       ) : (
                         <div className='flex w-24 flex-col items-center gap-1.5 rounded-md bg-white p-1.5 shadow'>
-                          <span className='size-5 rounded-md bg-[#E8875A]' />
-                          <span className='h-2 w-full rounded-full border border-[#1F5C4A]/40' />
-                          <span className='h-2 w-full rounded-full border border-[#1F5C4A]/40' />
+                          <span className='size-5 rounded-md bg-[#F2A68B]' />
+                          <span className='h-2 w-full rounded-full border border-[#101B2D]/40' />
+                          <span className='h-2 w-full rounded-full border border-[#101B2D]/40' />
                         </div>
                       )}
                     </div>

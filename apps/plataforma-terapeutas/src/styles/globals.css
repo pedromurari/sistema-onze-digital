@@ -653,5 +653,7 @@
 
 /* Títulos do site de vendas (o reset de fonte do tema zera --font-serif no body) */
 .font-titulo {
-  font-family: 'Playfair Display', 'Playfair Display Fallback', serif;
+  font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }

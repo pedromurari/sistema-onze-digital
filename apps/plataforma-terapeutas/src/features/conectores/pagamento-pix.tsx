@@ -36,23 +36,23 @@ export function PagamentoPix({ dados }: { dados: DadosPagamento }) {
   const [copiado, setCopiado] = useState(false);
 
   useEffect(() => {
-    QRCode.toDataURL(codigo, { width: 520, margin: 1, color: { dark: '#1E2A26', light: '#FFFFFF' } }).then(setQr);
+    QRCode.toDataURL(codigo, { width: 520, margin: 1, color: { dark: '#101B2D', light: '#FFFFFF' } }).then(setQr);
   }, [codigo]);
 
   const pago = dados.status === 'paga';
   const indisponivel = dados.status === 'cancelada' || dados.status === 'estornada';
 
   return (
-    <main className='min-h-dvh bg-[#F7F3EC] px-4 py-10 text-[#1E2A26]'>
+    <main className='min-h-dvh bg-[#FBF7F2] px-4 py-10 text-[#101B2D]'>
       <div className='mx-auto max-w-sm'>
         <div className='rounded-3xl bg-white p-6 text-center shadow-lg'>
           {dados.foto_url ? (
             // foto de perfil do profissional
             <img src={dados.foto_url} alt={dados.profissional} className='mx-auto size-16 rounded-full object-cover' />
           ) : null}
-          <p className='mt-3 text-sm text-[#5B6B65]'>Pagamento para</p>
-          <h1 className='font-titulo text-xl font-semibold'>{dados.profissional}</h1>
-          <p className='mt-4 text-sm text-[#5B6B65]'>{dados.descricao}</p>
+          <p className='mt-3 text-sm text-[#5C6B8A]'>Pagamento para</p>
+          <h1 className='font-titulo text-2xl'>{dados.profissional}</h1>
+          <p className='mt-4 text-sm text-[#5C6B8A]'>{dados.descricao}</p>
           <p className='mt-1 text-3xl font-bold tabular-nums'>{reais(dados.valor)}</p>
 
           {pago ? (
@@ -66,7 +66,7 @@ export function PagamentoPix({ dados }: { dados: DadosPagamento }) {
               <div className='mt-5 rounded-2xl border p-3'>
                 {qr ? <img src={qr} alt='QR Code do Pix' className='mx-auto w-full max-w-[260px]' /> : <div className='mx-auto aspect-square w-full max-w-[260px] animate-pulse rounded-lg bg-neutral-100' />}
               </div>
-              <p className='mt-3 text-xs text-[#5B6B65]'>Abra o app do seu banco, escolha Pix e leia o QR Code. Ou copie o código abaixo.</p>
+              <p className='mt-3 text-xs text-[#5C6B8A]'>Abra o app do seu banco, escolha Pix e leia o QR Code. Ou copie o código abaixo.</p>
               <button
                 type='button'
                 onClick={async () => {
@@ -74,18 +74,18 @@ export function PagamentoPix({ dados }: { dados: DadosPagamento }) {
                   setCopiado(true);
                   setTimeout(() => setCopiado(false), 2500);
                 }}
-                className='mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F5C4A] px-4 py-3.5 text-sm font-semibold text-white'
+                className='mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#101B2D] px-4 py-3.5 text-sm font-semibold text-white'
               >
                 {copiado ? <IconCheck className='size-5' /> : <IconCopy className='size-5' />}
                 {copiado ? 'Código copiado' : 'Copiar código Pix'}
               </button>
-              <p className='mt-4 text-xs break-all text-[#5B6B65]'>
+              <p className='mt-4 text-xs break-all text-[#5C6B8A]'>
                 Recebedor: <strong>{dados.nome_recebedor}</strong>. Confira o nome no app do banco antes de confirmar.
               </p>
             </>
           )}
         </div>
-        <p className='mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-[#5B6B65]'>
+        <p className='mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-[#5C6B8A]'>
           <IconLock className='size-3.5' /> O pagamento vai direto para a conta do profissional. Página gerada pela Despertaweb by IDM.
         </p>
       </div>
