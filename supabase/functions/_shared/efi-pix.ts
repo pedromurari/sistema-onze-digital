@@ -223,3 +223,16 @@ export function lerTxidWorkshop(txid: string): { inscricaoId: string; tipo: 'ing
     inscricaoId: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`,
   };
 }
+
+/** uuid da fatura de assinatura -> txid. Prefixo `as` (o `s` não é hexadecimal, então não colide com parcela). */
+export function txidAssinatura(faturaId: string): string {
+  return `as${faturaId.replace(/-/g, '')}`;
+}
+
+/** txid de assinatura -> id da fatura. null se não for de assinatura. */
+export function lerTxidAssinatura(txid: string): string | null {
+  const m = /^as([0-9a-f]{32})$/i.exec(txid);
+  if (!m) return null;
+  const h = m[1].toLowerCase();
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
