@@ -1,7 +1,7 @@
-import { ModuloEmBreve } from '@/components/modulo-em-breve';
+import { Sociedade } from '@/features/sociedade/sociedade';
 
 export const metadata = { title: 'Sociedade IDM' };
 
 export default function Page() {
-  return <ModuloEmBreve titulo='Sociedade IDM' descricao='Supervisão, aperfeiçoamento e a liberação para atender pelo Divã IDM.' icone='sociedade' />;
+  return <Sociedade />;
 }
