@@ -113,7 +113,7 @@ export function TerapeutasDiva({ terapeutas }: { terapeutas: TerapeutaPublico[] 
                   )}
                   eyebrow="Divã IDM"
                   titulo={`Agendar com ${curto}`}
-                  descricao="Deixe seu nome e WhatsApp: a gente confirma o horário com você por lá."
+                  descricao="Deixe seu nome e seu contato para o Divã IDM entrar em contato com você."
                   textoBotao="Quero agendar"
                 />
               </article>
