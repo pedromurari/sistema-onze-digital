@@ -37,16 +37,16 @@ const NAV_ITEMS: NavItem[] = [
       { label: 'Ver todos os programas', href: '/programas' },
     ],
   },
-  // Workshops (Pedro, 01/12/2026): um por área. Numerologia no ar; Constelação
-  // e Psicanálise anunciados, ainda sem data -- quando tiverem página, é só pôr
-  // o `href` e trocar a etiqueta.
+  // Workshops (Pedro, 01/12/2026): um por área. Numerologia no ar; Psicanálise
+  // (Cicatrizes que Curam) com página em lista de espera; Constelação anunciada,
+  // ainda sem data -- quando tiver página, é só pôr o `href` e trocar a etiqueta.
   {
     label: 'Workshops',
     href: '/workshop/seu-ano-2027',
     dropdown: [
       { label: 'Seu Ano 2027', detalhe: 'Numerologia', etiqueta: '12/12', href: '/workshop/seu-ano-2027' },
+      { label: 'Cicatrizes que Curam', detalhe: 'Psicanálise', etiqueta: 'Lista de espera', href: '/workshop/cicatrizes-que-curam' },
       { label: 'Constelação Familiar', etiqueta: 'Em breve' },
-      { label: 'Psicanálise', etiqueta: 'Em breve' },
     ],
   },
   { label: 'Blog', href: '/blog' },

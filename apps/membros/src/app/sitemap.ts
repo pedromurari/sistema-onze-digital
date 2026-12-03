@@ -27,6 +27,11 @@ const PROGRAMAS = [
   'sociedade-idm',
 ]
 
+const WORKSHOPS = [
+  'seu-ano-2027',
+  'cicatrizes-que-curam',
+]
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const agora = new Date()
 
@@ -51,6 +56,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }))
 
+  // Páginas de workshop. `/cicatrizes` não entra: virou redirect permanente
+  // para /workshop/cicatrizes-que-curam.
+  const workshops: Entrada[] = WORKSHOPS.map(slug => ({
+    url: `${SITE_URL}/workshop/${slug}`,
+    lastModified: agora,
+    changeFrequency: 'weekly' as const,
+    priority: 0.8,
+  }))
+
   // lastModified real do post, não a data de hoje: data inflada derruba a
   // confiança do crawler no sitemap inteiro.
   const posts: Entrada[] = postsPublicados().map(post => ({
@@ -60,5 +74,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  return [...institucional, ...programas, ...posts]
+  return [...institucional, ...programas, ...workshops, ...posts]
 }

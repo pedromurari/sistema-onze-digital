@@ -16,6 +16,7 @@ import logoIdm from '@/assets/logo-idm.png';
 import './matricula/matricula-reference.css';
 import './matricula/matricula-tema-escuro.css';
 import { ensurePoppinsFontLoaded } from './matricula/theme';
+import { carregarPixel, trackPixel } from './webinario/meta-pixel';
 
 // ?valor=cheio -> link com a mensalidade normal (R$ 100), sem o desconto da
 // Black IDM. Pedido do Pedro (24/11/2026) pra mandar a quem não entra na promoção.
@@ -81,7 +82,7 @@ function StatusBadge({ status }: { status: 'pending' | 'approved' | 'timeout' })
 }
 
 export default function MatriculaNPS() {
-  useEffect(() => { ensurePoppinsFontLoaded(); }, []);
+  useEffect(() => { ensurePoppinsFontLoaded(); carregarPixel(); }, []);
 
   const [nome, setNome] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -108,6 +109,7 @@ export default function MatriculaNPS() {
         .then(d => {
           if (d.ok && d.status === 'approved') {
             setPixStatus('approved');
+            trackPixel('Purchase', { value: pix.valor, currency: 'BRL', content_name: 'Mentoria NPS', content_ids: ['mentoria-nps'], content_type: 'product', num_items: 1 }, { nome, email, whatsapp }, `compra-mat-${pix.paymentId}`);
             if (pollRef.current.timer) clearInterval(pollRef.current.timer);
             return;
           }
@@ -139,6 +141,7 @@ export default function MatriculaNPS() {
       const d = await r.json();
       if (!d.ok) { setErro(d.erro || 'Não foi possível gerar o PIX.'); setEnviando(false); return; }
       setPix({ qrCodeBase64: d.qrCodeBase64, qrCode: d.qrCode, paymentId: d.paymentId, valor: d.valor });
+      trackPixel('AddPaymentInfo', { value: d.valor, currency: 'BRL', content_name: 'Mentoria NPS', payment_type: 'pix' }, { nome, email, whatsapp: whatsappDigits });
       setEnviando(false);
     } catch {
       setErro('Erro ao enviar. Tente novamente.');

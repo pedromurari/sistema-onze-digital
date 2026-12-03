@@ -11,6 +11,8 @@
 // evento sai também pela API de Conversões (edge function `meta-capi`), com o
 // MESMO event_id: a Meta deduplica, então quando os dois chegam conta uma vez
 // só, e quando o do browser é bloqueado o do servidor salva a medição.
+import { rastrear } from '@/lib/rastreio';
+
 const PIXEL_ID = '1472969447740954';
 const DATASET = 'curso';
 const FUNCTIONS_URL = 'https://usqiyekfmwwnvkmkdlej.supabase.co/functions/v1';
@@ -127,10 +129,21 @@ export function carregarPixel() {
  * `pessoa` só é usada pela API de Conversões (hash feito no servidor) -- nunca
  * vai pro pixel do navegador.
  */
-export function trackPixel(evento: string, params?: Record<string, unknown>, pessoa?: DadosPessoais) {
-  const eventId = novoEventId();
+export function trackPixel(evento: string, params?: Record<string, unknown>, pessoa?: DadosPessoais, eventIdFixo?: string) {
+  // Compra usa id fixo (`compra-ws-<inscrição>`, `compra-mat-<parcela>`): o
+  // `meta-compras-servidor` manda a MESMA compra pelo servidor quando o
+  // pagamento cai (inclusive Pix pago com a aba fechada) e a Meta deduplica.
+  const eventId = eventIdFixo ?? novoEventId();
   if (typeof window !== 'undefined' && window.fbq) {
     window.fbq('track', evento, params ?? {}, { eventID: eventId });
   }
   enviarCapi(evento, eventId, params, pessoa);
+
+  // Funil próprio do CRM (site_eventos): pedido gerado e compra no navegador.
+  // Sem metaEvento aqui -- o Meta já recebeu acima.
+  const passo = evento === 'AddPaymentInfo' ? 'checkout_submit' : evento === 'Purchase' ? 'purchase' : null;
+  if (passo) {
+    const valor = typeof params?.value === 'number' ? params.value : undefined;
+    rastrear(passo, { pessoa, valor, rotulo: String(params?.content_name ?? '') || undefined, meta: params });
+  }
 }

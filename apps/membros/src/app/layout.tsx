@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Poppins } from "next/font/google";
 import Script from "next/script";
 import { PwaRegister } from "@/components/PwaRegister";
+import { Rastreio } from "@/components/Rastreio";
 import { jsonLdOrganizacao, ORG, scriptJsonLd, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import "./design-system.css";
@@ -109,8 +110,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
           t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
           document,'script','https://connect.facebook.net/en_US/fbevents.js');
-          fbq('init','1472969447740954');fbq('track','PageView');
+          fbq('init','1472969447740954');
         `}</Script>
+        {/* PageView e demais eventos saem do <Rastreio /> (pixel + API de
+            Conversões com o mesmo event_id, e gravados no CRM). */}
+        <Rastreio />
+        {process.env.NEXT_PUBLIC_CLARITY_ID && (
+          // Microsoft Clarity: mapa de calor e gravação de sessão, grátis.
+          <Script id="clarity" strategy="afterInteractive">{`
+            (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "${process.env.NEXT_PUBLIC_CLARITY_ID}");
+          `}</Script>
+        )}
       </body>
     </html>
   );

@@ -221,6 +221,9 @@ export default function WorkshopCheckout() {
   const pixelIniciado = useRef(false);
   const compraIngressoMedida = useRef(false);
   const compraUpsellMedida = useRef(false);
+  // Id da inscrição sempre atual (o state ainda está velho no mesmo tick do
+  // setInscricaoId) -- vira o event_id fixo da compra, que o servidor repete.
+  const inscricaoRef = useRef<string | null>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -281,7 +284,7 @@ export default function WorkshopCheckout() {
     trackPixel('Purchase', {
       value: valorCentavos / 100, currency: 'BRL',
       content_name: ed.titulo, content_ids: [ed.slug], content_type: 'product', num_items: 1,
-    }, pessoa());
+    }, pessoa(), inscricaoRef.current ? `compra-ws-${inscricaoRef.current}` : undefined);
   }
 
   function medirCompraUpsell() {
@@ -290,7 +293,7 @@ export default function WorkshopCheckout() {
     trackPixel('Purchase', {
       value: (ed.upsell_valor_centavos ?? 0) / 100, currency: 'BRL',
       content_name: ed.upsell_nome ?? 'Upsell', content_ids: [`${ed.slug}-upsell`], content_type: 'product', num_items: 1,
-    }, pessoa());
+    }, pessoa(), inscricaoRef.current ? `compra-ws-up-${inscricaoRef.current}` : undefined);
   }
 
   const total = useMemo(() => {
@@ -323,7 +326,7 @@ export default function WorkshopCheckout() {
     if (ed && ed.id !== 'preview') trackPixel('AddPaymentInfo', { value: total / 100, currency: 'BRL', content_name: ed.titulo, payment_type: 'pix' }, pessoa());
     try {
       const j = await chamar({ acao: 'pagar', metodo: 'pix', ...corpoBase() });
-      setInscricaoId(j.inscricao_id);
+      setInscricaoId(j.inscricao_id); inscricaoRef.current = j.inscricao_id ?? null;
       if (j.status === 'pago') { aposPago(j.ja_inscrito ? undefined : j.valor_centavos); return; }
       setPix(j.pix); setValorPix(j.valor_centavos); setTela('aguardando');
     } catch (e) { setErro((e as Error).message); } finally { setEnviando(false); }
@@ -336,7 +339,7 @@ export default function WorkshopCheckout() {
       setErro('');
       if (ed && ed.id !== 'preview') trackPixel('AddPaymentInfo', { value: total / 100, currency: 'BRL', content_name: ed.titulo, payment_type: 'cartao' }, pessoa());
       const j = await chamar({ acao: 'pagar', metodo: 'cartao', cartao, ...corpoBase() });
-      if (j.inscricao_id) setInscricaoId(j.inscricao_id);
+      if (j.inscricao_id) { setInscricaoId(j.inscricao_id); inscricaoRef.current = j.inscricao_id; }
       if (j.status === 'recusado') { const m = mensagemRecusa(j.status_detail); setErro(m); throw new Error(m); }
       if (j.status === 'pago') aposPago(j.ja_inscrito ? undefined : (j.valor_centavos ?? total));
       else { setErro('Pagamento em análise pelo banco. Você recebe a confirmação por e-mail assim que aprovar.'); }

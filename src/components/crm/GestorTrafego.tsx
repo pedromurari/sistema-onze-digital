@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
 import { MetaAdsPanel } from './MetaAdsPanel';
+import { FunilSite } from './marketing/FunilSite';
 
 export function GestorTrafego() {
   const [instrucoesAbertas, setInstrucoesAbertas] = useState(false);
@@ -96,6 +97,8 @@ export function GestorTrafego() {
           </div>
         )}
       </div>
+
+      <FunilSite />
 
       <MetaAdsPanel seletorConta />
     </div>

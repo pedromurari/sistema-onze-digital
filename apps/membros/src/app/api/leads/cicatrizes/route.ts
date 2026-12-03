@@ -43,6 +43,31 @@ function mensagemWhatsapp(nome: string) {
   return `Oi, ${primeiroNome}! Aqui é a Jocimara 💛\n\nQueria te contar rapidinho sobre o Cicatrizes que Curam — um workshop de 3 horas que eu criei pra quem carrega marcas que nunca teve espaço pra elaborar. É vivencial, turma pequena de propósito, por R$47,90.\n\nSe ainda não garantiu sua vaga, me manda um "oi" aqui que eu te ajudo a finalizar. E se já garantiu, também me manda um "oi" — quero confirmar sua presença pessoalmente!`
 }
 
+// Lista de espera (página /workshop/cicatrizes-que-curam enquanto não há data
+// de turma): mensagem curta, sem falar em "garantir vaga" -- ainda não existe
+// turma para garantir. O flag não é gravado no banco (leads_cicatrizes não tem
+// coluna para isso); só muda o texto do e-mail e do WhatsApp.
+function emailListaEspera(nome: string) {
+  const primeiroNome = nome.trim().split(' ')[0]
+  return {
+    subject: `${primeiroNome}, você está na lista do Cicatrizes que Curam`,
+    html: `
+      <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1F2937; line-height: 1.65;">
+        <p>Oi, ${primeiroNome}.</p>
+        <p>Obrigada por entrar na lista de espera do <strong>Cicatrizes que Curam</strong>.</p>
+        <p>A data da próxima turma está sendo definida. Assim que ela estiver marcada, você recebe a data e o link de inscrição primeiro, antes da divulgação geral.</p>
+        <p>O ingresso é <strong>R$ 47,90</strong>.</p>
+        <p>Até breve,<br>Jocimara Anjos</p>
+      </div>
+    `,
+  }
+}
+
+function mensagemWhatsappListaEspera(nome: string) {
+  const primeiroNome = nome.trim().split(' ')[0]
+  return `Oi, ${primeiroNome}! Aqui é a Jocimara.\n\nObrigada por entrar na lista de espera do Cicatrizes que Curam. A data da próxima turma está sendo definida, e você recebe a data e o link de inscrição primeiro, antes da divulgação geral.\n\nO ingresso é R$ 47,90.`
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
@@ -53,6 +78,7 @@ export async function POST(req: NextRequest) {
     const utm_medium = body?.utm_medium ? String(body.utm_medium).trim() || null : null
     const utm_campaign = body?.utm_campaign ? String(body.utm_campaign).trim() || null : null
     const utm_content = body?.utm_content ? String(body.utm_content).trim() || null : null
+    const listaEspera = body?.lista_espera === true
 
     if (!nome || !email || whatsapp.replace(/\D/g, '').length < 10) {
       return NextResponse.json({ error: 'Dados incompletos.' }, { status: 400 })
@@ -71,7 +97,8 @@ export async function POST(req: NextRequest) {
     }
 
     const notifyHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${NOTIFY_ANON_KEY}`, apikey: NOTIFY_ANON_KEY }
-    const carta = emailCartaDeVendas(nome)
+    const carta = listaEspera ? emailListaEspera(nome) : emailCartaDeVendas(nome)
+    const mensagem = listaEspera ? mensagemWhatsappListaEspera(nome) : mensagemWhatsapp(nome)
 
     const [emailRes, wppRes] = await Promise.allSettled([
       fetch(`${NOTIFY_BASE}/email-enviar`, {
@@ -80,7 +107,7 @@ export async function POST(req: NextRequest) {
       }),
       fetch(`${NOTIFY_BASE}/wpp-enviar`, {
         method: 'POST', headers: notifyHeaders,
-        body: JSON.stringify({ numero: normalizeNumero(whatsapp), mensagem: mensagemWhatsapp(nome) }),
+        body: JSON.stringify({ numero: normalizeNumero(whatsapp), mensagem }),
       }),
     ])
 

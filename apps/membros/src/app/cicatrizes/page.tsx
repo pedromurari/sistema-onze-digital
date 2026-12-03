@@ -1,25 +1,19 @@
-import { NavbarComecar } from '@/app/comecar/NavbarComecar'
-import { WhatsAppButton } from '@/app/comecar/WhatsAppButton'
-import { CookieBanner } from '@/app/comecar/CookieBanner'
-import { CicatrizesContent } from './CicatrizesContent'
+import { permanentRedirect } from 'next/navigation'
 
-export const metadata = {
-  title: 'Cicatrizes que Curam — Workshop com Jocimara Anjos | Instituto Despertamente',
-  description: 'Workshop vivencial de 3 horas com Jocimara Anjos, Coordenadora Pedagógica da Formação em Psicanálise do IDM. Vagas limitadas, uma turma por mês.',
-  openGraph: {
-    title: 'Cicatrizes que Curam — Jocimara Anjos',
-    description: 'Um encontro de 3 horas para entender as marcas que você carrega — e transformá-las em ponto de virada.',
-  },
-}
-
-export default function CicatrizesPage() {
-  return (
-    <div className="min-h-screen bg-[#0D1638] text-white overflow-x-hidden">
-      <NavbarComecar />
-      <WhatsAppButton />
-      <CookieBanner />
-
-      <CicatrizesContent />
-    </div>
-  )
+// A página do Cicatrizes que Curam mudou para /workshop/cicatrizes-que-curam
+// (padrão das páginas de workshop, 02/12/2026). Os UTMs vão junto para não
+// perder a origem dos anúncios que ainda apontam para cá.
+// CicatrizesContent/LeadFormModal ficaram sem uso; /cicatrizes/obrigado segue no ar.
+export default async function CicatrizesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const params = new URLSearchParams()
+  for (const [chave, valor] of Object.entries(await searchParams)) {
+    if (typeof valor === 'string') params.append(chave, valor)
+    else if (Array.isArray(valor)) valor.forEach(v => params.append(chave, v))
+  }
+  const qs = params.toString()
+  permanentRedirect(`/workshop/cicatrizes-que-curam${qs ? `?${qs}` : ''}`)
 }

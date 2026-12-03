@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { RastreioPublico } from "@/components/RastreioPublico";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
@@ -107,6 +108,7 @@ const App = () => (
       <Toaster richColors position="top-right" />
       <ErrorBoundary>
         <BrowserRouter>
+          <RastreioPublico />
           <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Rotas públicas — sem autenticação */}
