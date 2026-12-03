@@ -245,7 +245,7 @@ export function Checkout() {
                   <IconArrowLeft className='size-4' /> Ver os planos
                 </Link>
                 <h1 className='font-titulo mt-3 text-4xl md:text-5xl'>Falta pouco.</h1>
-                <p className='mt-2 text-[#5C6B8A]'>Escolha o plano, preencha os seus dados e pague com Pix ou boleto.</p>
+                <p className='mt-2 text-[#5C6B8A]'>Escolha o plano, preencha os seus dados e pague com Pix, boleto ou cartão.</p>
               </div>
 
               <div className='grid gap-3 sm:grid-cols-3'>

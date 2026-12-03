@@ -47,3 +47,11 @@ Decidido com o Pedro em 01/12/2026:
 - **Fase B**: rotina diária (fatura do mês, avisos, queda de acesso).
 - **Fase C**: cartão recorrente (assinatura da EFI) e anual em 12x.
 - **Fase D**: Pix Automático (autorização no app do banco do cliente).
+
+## Andamento
+
+- 02/12/2026 Fase A pronta: tabelas no CRM, checkout Pix/boleto na Efí, baixa automática, produto Sociedade na área de membros, menu Sociedade na Despertaweb. Testado na homologação.
+- 03/12/2026 Fase B pronta: `assinatura-rotina` às 10h (renovação 5 dias antes, lembrete no vencimento, inadimplência). Avisos pelo Financeiro IDM, desligados em `assinatura_config.avisos_ativos` até a produção.
+- 03/12/2026 Fase C: cartão pelo **Mercado Pago** (decisão do Pedro: o cartão da Efí nunca foi usado; o MP já cobra formações e workshops). Mensal = assinatura do MP (preapproval), anual = pagamento único em até 12x. Formulário (Brick) carrega no checkout; cobrança real no cartão ainda não testada.
+- Falta: ligar produção (ASSINATURA_EFI_AMBIENTE=producao + avisos_ativos) e Pix Automático (Fase D).
+
