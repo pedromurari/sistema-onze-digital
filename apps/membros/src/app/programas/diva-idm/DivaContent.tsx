@@ -1,6 +1,7 @@
 'use client'
 
 import { LeadWhatsappCta } from '@/components/marketing/LeadWhatsappModal'
+import { PlayerVSL } from '@/app/workshop/seu-ano-2027/PlayerVSL'
 /**
  * Página institucional do Divã IDM.
  *
@@ -19,9 +20,9 @@ import { LeadWhatsappCta } from '@/components/marketing/LeadWhatsappModal'
  * é especialmente grave.
  */
 
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { Check, ArrowRight, Play } from 'lucide-react'
+import { Check, ArrowRight } from 'lucide-react'
 import {
   Accordion,
   AccordionContent,
@@ -119,47 +120,9 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
 
 // Apresentação do Divã gravada pela Jocimara (03/12/2026). Servido do R2,
 // nunca do YouTube; versão comprimida (1080p, ~12 MB) do original do Drive.
+// Player padrão do site (PlayerVSL): sem pausar, avançar nem voltar.
 const VIDEO_URL = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/site/diva/diva-idm-jocimara.mp4'
 const VIDEO_POSTER = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/site/diva/diva-idm-jocimara.jpg'
-
-function VideoDiva() {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const [tocando, setTocando] = useState(false)
-
-  return (
-    <div
-      className={`fds-card relative w-full aspect-video overflow-hidden group ${tocando ? '' : 'cursor-pointer'}`}
-      onClick={() => {
-        const v = videoRef.current
-        if (v && !tocando) void v.play().catch(() => {})
-      }}
-    >
-      <video
-        ref={videoRef}
-        src={VIDEO_URL}
-        poster={VIDEO_POSTER}
-        playsInline
-        preload="metadata"
-        controls={tocando}
-        className="absolute inset-0 h-full w-full object-cover"
-        onPlay={() => setTocando(true)}
-        controlsList="nodownload noplaybackrate"
-        disablePictureInPicture
-      />
-      {!tocando && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 transition-colors group-hover:bg-black/25">
-          <span
-            className="flex h-16 w-16 md:h-[72px] md:w-[72px] items-center justify-center rounded-full transition-transform group-hover:scale-105"
-            style={{ background: 'var(--fds-accent)' }}
-          >
-            <Play className="h-6 w-6 md:h-7 md:w-7 translate-x-0.5" style={{ color: 'var(--fds-accent-ink)', fill: 'var(--fds-accent-ink)' }} />
-          </span>
-          <p className="fds-small" style={{ color: 'var(--fds-ink)' }}>Conheça o Divã em 1 minuto</p>
-        </div>
-      )}
-    </div>
-  )
-}
 
 function BlocoOferta() {
   return (
@@ -255,8 +218,8 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
           </div>
 
           {/* Logo abaixo do primeiro bloco de agendamento (pedido do Pedro, 03/12/2026). */}
-          <div className="mx-auto mt-16 max-w-4xl">
-            <VideoDiva />
+          <div className="fds-card mx-auto mt-16 max-w-4xl overflow-hidden">
+            <PlayerVSL src={VIDEO_URL} poster={VIDEO_POSTER} />
           </div>
         </div>
       </section>
