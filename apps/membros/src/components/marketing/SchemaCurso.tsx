@@ -80,7 +80,7 @@ const CURSOS: Catalogo = {
   'diva-idm': {
     nome: 'Divã IDM — Atendimento psicanalítico online',
     descricao:
-      'Sessões de psicanálise online com psicanalistas formados pelo Instituto Despertamente, a partir de R$70, sem fila de espera e sem plano de saúde.',
+      'Sessões de psicanálise online com psicanalistas credenciados pelo Instituto Despertamente, a partir de R$70, sem fila de espera e sem plano de saúde.',
     modalidade: 'online',
   },
 }

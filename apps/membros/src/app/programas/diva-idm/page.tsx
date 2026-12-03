@@ -31,13 +31,13 @@ async function buscarTerapeutas(): Promise<TerapeutaPublico[]> {
 export const metadata = {
   title: 'Divã IDM — Terapia acessível com psicanalistas do Instituto',
   description:
-    'Sessões de psicanálise online a partir de R$70, com psicanalistas formados pelo Instituto Despertamente. Sem fila de espera, sem plano de saúde.',
+    'Sessões de psicanálise online a partir de R$70, com psicanalistas credenciados pelo Instituto Despertamente. Sem fila de espera, sem plano de saúde.',
   alternates: { canonical: '/programas/diva-idm' },
   openGraph: {
     url: '/programas/diva-idm',
     type: 'website',
     title: 'Divã IDM — Terapia acessível',
-    description: 'Sessões de psicanálise online a partir de R$70, com quem foi formado no método IDM.',
+    description: 'Sessões de psicanálise online a partir de R$70, com psicanalistas credenciados pelo Instituto.',
   },
 }
 

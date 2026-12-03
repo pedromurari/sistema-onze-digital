@@ -168,7 +168,7 @@ export function LeadWhatsappModal({
           </p>
         ) : (
           <form onSubmit={enviar} className="mt-6 space-y-4">
-            <p className="fds-small">{descricao}</p>
+            <p className="fds-small" style={{ color: 'var(--fds-ink-2)' }}>{descricao}</p>
 
             {/* Honeypot: invisível pra gente, irresistível pra bot. */}
             <input
@@ -182,7 +182,7 @@ export function LeadWhatsappModal({
             />
 
             <div>
-              <label className="fds-meta block" htmlFor="lead-nome">
+              <label className="fds-meta block" htmlFor="lead-nome" style={{ color: 'var(--fds-ink-2)' }}>
                 Nome completo
               </label>
               <input
@@ -197,7 +197,7 @@ export function LeadWhatsappModal({
             </div>
 
             <div>
-              <label className="fds-meta block" htmlFor="lead-whatsapp">
+              <label className="fds-meta block" htmlFor="lead-whatsapp" style={{ color: 'var(--fds-ink-2)' }}>
                 WhatsApp com DDD
               </label>
               <input

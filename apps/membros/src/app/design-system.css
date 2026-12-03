@@ -221,7 +221,7 @@
   color: var(--fds-ink);
   transition: border-color 0.16s ease;
 }
-.fds-field::placeholder { color: var(--fds-ink-4); }
+.fds-field::placeholder { color: var(--fds-ink-3); }
 .fds-field:focus { outline: none; border-color: rgba(255, 184, 0, 0.45); }
 
 .fds-badge {

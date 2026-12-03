@@ -19,9 +19,9 @@ import { LeadWhatsappCta } from '@/components/marketing/LeadWhatsappModal'
  * é especialmente grave.
  */
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { Check, ArrowRight } from 'lucide-react'
+import { Check, ArrowRight, Play } from 'lucide-react'
 import {
   Accordion,
   AccordionContent,
@@ -72,11 +72,11 @@ const paraQuem = [
 const faqItems = [
   {
     q: 'Por que é mais barato que uma sessão comum?',
-    a: 'Porque os terapeutas são psicanalistas formados pelo Instituto Despertamente, em início ou consolidação de carreira clínica, com supervisão do Instituto. O valor menor vem do momento de carreira deles, não de sessão mais curta ou de atendimento reduzido.',
+    a: 'Porque os terapeutas são psicanalistas credenciados pelo Instituto Despertamente, em início ou consolidação de carreira clínica, com supervisão do Instituto. O valor menor vem do momento de carreira deles, não de sessão mais curta ou de atendimento reduzido.',
   },
   {
     q: 'Quem são os terapeutas?',
-    a: 'Psicanalistas formados na metodologia do Instituto Despertamente, que concluíram a formação e seguem vinculados ao Instituto. Você vê o perfil de cada um antes de escolher.',
+    a: 'Psicanalistas credenciados pelo Instituto Despertamente para atender pelo Divã. Você vê o perfil de cada um antes de escolher.',
   },
   {
     q: 'Posso escolher e trocar de terapeuta?',
@@ -114,6 +114,50 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
     >
       {children}
     </motion.div>
+  )
+}
+
+// Apresentação do Divã gravada pela Jocimara (03/12/2026). Servido do R2,
+// nunca do YouTube; versão comprimida (1080p, ~12 MB) do original do Drive.
+const VIDEO_URL = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/site/diva/diva-idm-jocimara.mp4'
+const VIDEO_POSTER = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/site/diva/diva-idm-jocimara.jpg'
+
+function VideoDiva() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [tocando, setTocando] = useState(false)
+
+  return (
+    <div
+      className={`fds-card relative w-full aspect-video overflow-hidden group ${tocando ? '' : 'cursor-pointer'}`}
+      onClick={() => {
+        const v = videoRef.current
+        if (v && !tocando) void v.play().catch(() => {})
+      }}
+    >
+      <video
+        ref={videoRef}
+        src={VIDEO_URL}
+        poster={VIDEO_POSTER}
+        playsInline
+        preload="metadata"
+        controls={tocando}
+        className="absolute inset-0 h-full w-full object-cover"
+        onPlay={() => setTocando(true)}
+        controlsList="nodownload noplaybackrate"
+        disablePictureInPicture
+      />
+      {!tocando && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 transition-colors group-hover:bg-black/25">
+          <span
+            className="flex h-16 w-16 md:h-[72px] md:w-[72px] items-center justify-center rounded-full transition-transform group-hover:scale-105"
+            style={{ background: 'var(--fds-accent)' }}
+          >
+            <Play className="h-6 w-6 md:h-7 md:w-7 translate-x-0.5" style={{ color: 'var(--fds-accent-ink)', fill: 'var(--fds-accent-ink)' }} />
+          </span>
+          <p className="fds-small" style={{ color: 'var(--fds-ink)' }}>Conheça o Divã em 1 minuto</p>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -175,7 +219,7 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
               Divã <span className="fds-accent">IDM</span>
             </h1>
             <p className="fds-lead mx-auto mt-5 text-center">
-              Sessões de psicanálise online com terapeutas formados no método do Instituto.
+              Sessões de psicanálise online com psicanalistas credenciados pelo Instituto.
               Sem fila de espera, sem plano de saúde, sem sair de casa.
             </p>
             <p className="fds-meta mt-5">a partir de R$70 por sessão · 100% online</p>
@@ -192,7 +236,7 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
               </p>
               <ul className="mt-8 space-y-3">
                 {[
-                  'Psicanalistas formados pelo Instituto, com supervisão',
+                  'Psicanalistas credenciados pelo Instituto, com supervisão',
                   'Você escolhe o terapeuta e o horário',
                   'Atendimento por vídeo, de qualquer lugar do país',
                   'Avulsa ou pacote — sem fidelidade e sem mensalidade',
@@ -208,6 +252,11 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
             <div id="agendar">
               <BlocoOferta />
             </div>
+          </div>
+
+          {/* Logo abaixo do primeiro bloco de agendamento (pedido do Pedro, 03/12/2026). */}
+          <div className="mx-auto mt-16 max-w-4xl">
+            <VideoDiva />
           </div>
         </div>
       </section>
@@ -296,8 +345,8 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
                   Quem atende.
                 </h2>
                 <p className="fds-body mt-8">
-                  Psicanalistas formados na metodologia do Instituto Despertamente, que concluíram
-                  a formação e seguem vinculados ao Instituto, com supervisão.
+                  Psicanalistas credenciados pelo Instituto Despertamente para atender pelo Divã,
+                  com supervisão.
                 </p>
                 <p className="fds-body mt-4">
                   O valor acessível vem do momento de carreira deles — não de sessão mais curta,

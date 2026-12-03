@@ -51,7 +51,7 @@ export function TerapeutasDiva({ terapeutas }: { terapeutas: TerapeutaPublico[] 
       <div className="fds-wrap">
         <p className="fds-eyebrow block">Quem pode te atender</p>
         <h2 className="fds-h2 mt-4">
-          {terapeutas.length} psicanalistas formados pelo Instituto.
+          {terapeutas.length} psicanalistas credenciados pelo Instituto.
         </h2>
         <p className="fds-body mt-4">
           Todos em supervisão. Escolha com quem você quer conversar — ou deixe a gente indicar.
