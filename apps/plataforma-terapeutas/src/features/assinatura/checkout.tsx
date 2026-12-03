@@ -73,6 +73,18 @@ export function Checkout() {
   const [copiado, setCopiado] = useState('');
   const [ambiente, setAmbiente] = useState('');
 
+  // Link do aviso de renovação: /assinar?pagar=<token> abre a fatura do mês.
+  useEffect(() => {
+    const token = params.get('pagar');
+    if (!token) return;
+    chamarCheckout<Resposta>({ acao: 'status', token })
+      .then((r) => {
+        setRes(r);
+        setPlanoId(r.plano.id);
+      })
+      .catch(() => setErro('Não encontramos esta cobrança. Fale com o Financeiro IDM.'));
+  }, [params]);
+
   useEffect(() => {
     chamarCheckout<{ planos: Plano[]; ambiente: string }>({ acao: 'planos' })
       .then((r) => {
