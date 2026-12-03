@@ -147,6 +147,7 @@ function despachar() {
 /** Registra um evento. Eventos com `metaEvento` também vão pro pixel do navegador. */
 export function rastrear(evento: string, o: OpcoesEvento = {}) {
   if (!ehNavegador()) return;
+  if (ignorar?.test(location.pathname)) return;
   try {
     const eventId = o.metaEvento ? novoId() : undefined;
     if (o.metaEvento && window.fbq) {
@@ -198,8 +199,12 @@ let instalado = false;
 // No app do checkout o PageView do pixel já sai pelo `carregarPixel()` das
 // próprias páginas; lá a gente desliga o nosso pra não contar duas vezes.
 let pageViewNoMeta = true;
-export function configurarRastreio(o: { pageViewNoMeta?: boolean }) {
+// Rotas que nunca entram no funil (área logada): os ouvintes são globais e
+// continuam vivos quando o visitante loga e navega lá dentro.
+let ignorar: RegExp | null = null;
+export function configurarRastreio(o: { pageViewNoMeta?: boolean; ignorar?: RegExp }) {
   if (typeof o.pageViewNoMeta === 'boolean') pageViewNoMeta = o.pageViewNoMeta;
+  if (o.ignorar) ignorar = o.ignorar;
 }
 
 function ehPaginaDeCheckout(): boolean {
