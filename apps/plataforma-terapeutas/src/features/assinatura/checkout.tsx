@@ -14,7 +14,7 @@ type Fatura = {
   status: string;
   valor: number;
   vencimento: string;
-  metodo: 'pix' | 'boleto' | null;
+  metodo: 'pix' | 'boleto' | 'cartao' | null;
   pix_copia_cola: string | null;
   pix_qr_base64: string | null;
   boleto_url: string | null;
