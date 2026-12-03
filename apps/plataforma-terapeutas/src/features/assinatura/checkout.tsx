@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { IconArrowLeft, IconBarcode, IconCheck, IconCopy, IconLock, IconQrcode } from '@tabler/icons-react';
+import { IconArrowLeft, IconBarcode, IconCheck, IconCopy, IconCreditCard, IconLock, IconQrcode } from '@tabler/icons-react';
 import { Logotipo } from '@/components/logo';
 import { cn } from '@/lib/utils';
 import { criarClienteNavegador } from '@/lib/supabase/client';
@@ -66,7 +66,8 @@ export function Checkout() {
   const [email, setEmail] = useState(params.get('email') ?? '');
   const [cpf, setCpf] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
-  const [metodo, setMetodo] = useState<'pix' | 'boleto'>('pix');
+  const [metodo, setMetodo] = useState<'pix' | 'boleto' | 'cartao'>('pix');
+  const [mpKey, setMpKey] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const [res, setRes] = useState<Resposta | null>(null);
@@ -86,10 +87,11 @@ export function Checkout() {
   }, [params]);
 
   useEffect(() => {
-    chamarCheckout<{ planos: Plano[]; ambiente: string }>({ acao: 'planos' })
+    chamarCheckout<{ planos: Plano[]; ambiente: string; mp_public_key: string | null }>({ acao: 'planos' })
       .then((r) => {
         setPlanos(r.planos);
         setAmbiente(r.ambiente);
+        setMpKey(r.mp_public_key);
       })
       .catch(() => setErro('Não foi possível carregar os planos. Atualize a página.'));
     if (supabaseConfigurado && !params.get('email')) {
@@ -116,6 +118,74 @@ export function Checkout() {
     }, 5000);
     return () => clearInterval(t);
   }, [res]);
+
+  // Cartão: Brick do Mercado Pago (mesmo dos workshops). Ele mostra o próprio
+  // botão de pagar; os dados pessoais vêm do formulário acima.
+  const dadosRef = useRef({ nome, email, cpf, whatsapp, planoId });
+  dadosRef.current = { nome, email, cpf, whatsapp, planoId };
+  useEffect(() => {
+    if (metodo !== 'cartao' || !mpKey || res) return;
+    const plano = planos.find((p) => p.id === planoId);
+    if (!plano) return;
+    let cancelado = false;
+    let controle: { unmount: () => void } | null = null;
+    const montar = async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const w = window as any;
+      if (cancelado || !document.getElementById('brick-cartao')) return;
+      const mp = new w.MercadoPago(mpKey, { locale: 'pt-BR' });
+      controle = await mp.bricks().create('cardPayment', 'brick-cartao', {
+        initialization: { amount: plano.valor, payer: { email: dadosRef.current.email } },
+        customization: {
+          paymentMethods: { maxInstallments: plano.parcelas_cartao ?? 1 },
+          visual: { style: { customVariables: { baseColor: '#2F4A6D' } } }
+        },
+        callbacks: {
+          onReady: () => {},
+          onError: () => {},
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          onSubmit: async ({ formData }: any) => {
+            setErro('');
+            const d = dadosRef.current;
+            try {
+              const r = await chamarCheckout<Resposta>({
+                acao: 'assinar',
+                plano_id: d.planoId,
+                nome: d.nome,
+                email: d.email,
+                cpf: d.cpf,
+                whatsapp: d.whatsapp,
+                metodo: 'cartao',
+                origem: 'despertaweb-site',
+                cartao: {
+                  token: formData.token,
+                  payment_method_id: formData.payment_method_id,
+                  issuer_id: formData.issuer_id,
+                  installments: formData.installments,
+                  cpf: formData.payer?.identification?.number
+                }
+              });
+              setRes(r);
+            } catch (err) {
+              setErro(err instanceof Error ? err.message : 'O cartão não foi aceito.');
+              throw err;
+            }
+          }
+        }
+      });
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (!(window as any).MercadoPago) {
+      const s = document.createElement('script');
+      s.src = 'https://sdk.mercadopago.com/js/v2';
+      s.onload = () => void montar();
+      document.body.appendChild(s);
+    } else void montar();
+    return () => {
+      cancelado = true;
+      controle?.unmount();
+    };
+  }, [metodo, mpKey, planoId, planos, res]);
 
   const plano = useMemo(() => planos.find((p) => p.id === planoId), [planos, planoId]);
   const detalhe = DETALHE[planoId];
@@ -220,11 +290,12 @@ export function Checkout() {
                 </div>
               </div>
 
-              <div className='grid gap-3 sm:grid-cols-2'>
+              <div className='grid gap-3 sm:grid-cols-3'>
                 {(
                   [
                     ['pix', 'Pix', 'Confirma na hora', IconQrcode],
-                    ['boleto', 'Boleto', 'Compensa em até 3 dias úteis', IconBarcode]
+                    ['boleto', 'Boleto', 'Compensa em até 3 dias úteis', IconBarcode],
+                    ['cartao', 'Cartão', planoId === 'despertaweb-anual' ? 'Em até 12x' : 'Cobrança automática todo mês', IconCreditCard]
                   ] as const
                 ).map(([v, t, d, Icone]) => (
                   <button
@@ -244,12 +315,21 @@ export function Checkout() {
                   </button>
                 ))}
               </div>
-              <p className='text-xs text-[#5C6B8A]'>Cartão de crédito e Pix Automático chegam em breve.</p>
+              <p className='text-xs text-[#5C6B8A]'>Pix Automático chega em breve.</p>
+
+              {metodo === 'cartao' && (
+                <div className='rounded-2xl border border-[#E6E0D6] bg-white p-3'>
+                  {!mpKey && <p className='p-3 text-sm text-[#5C6B8A]'>Carregando o pagamento no cartão...</p>}
+                  <div id='brick-cartao' />
+                  <p className='px-3 pb-2 text-xs text-[#5C6B8A]'>O número do cartão vai direto para o Mercado Pago. A Despertaweb não vê nem guarda.</p>
+                </div>
+              )}
 
               {erro && <p className='rounded-xl bg-[#FCE8DF] px-4 py-3 text-sm text-[#8A3B22]'>{erro}</p>}
 
               <button
                 type='submit'
+                hidden={metodo === 'cartao'}
                 disabled={enviando || !plano}
                 className='rounded-full bg-[#101B2D] px-6 py-4 font-semibold text-[#FBF7F2] shadow-lg transition hover:bg-[#1F3352] disabled:opacity-60'
               >
@@ -280,7 +360,9 @@ export function Checkout() {
             </div>
           ) : (
             <div className='rounded-3xl border border-[#E6E0D6] bg-white p-6 md:p-8'>
-              <h1 className='font-titulo text-4xl'>{res.fatura?.metodo === 'boleto' ? 'Seu boleto está pronto.' : 'Pague com o Pix.'}</h1>
+              <h1 className='font-titulo text-4xl'>
+                {res.fatura?.metodo === 'boleto' ? 'Seu boleto está pronto.' : res.fatura?.metodo === 'cartao' ? 'Pagamento no cartão em análise.' : 'Pague com o Pix.'}
+              </h1>
               <p className='mt-2 text-[#5C6B8A]'>Assim que o pagamento cair, esta tela confirma sozinha.</p>
               {res.fatura?.metodo === 'pix' && res.fatura.pix_copia_cola && (
                 <div className='mt-6 grid items-center gap-6 md:grid-cols-[220px_1fr]'>

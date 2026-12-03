@@ -20,6 +20,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { gerarCobranca, hojeSP, somarDias, somarMeses } from '../_shared/assinatura-cobranca.ts';
+import { consultarCartao } from '../_shared/assinatura-cartao.ts';
 
 const DESPERTAWEB = 'https://plataforma-terapeutas-snowy.vercel.app';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -69,18 +70,38 @@ serve(async (req) => {
   const hoje = hojeSP();
   const log: Record<string, unknown>[] = [];
 
+  // 0. Cartão mensal (Mercado Pago cobra sozinho): dá baixa no que aprovou.
+  const { data: noCartao } = await db
+    .from('assinaturas')
+    .select('*')
+    .eq('metodo', 'cartao')
+    .not('mp_preapproval_id', 'is', null)
+    .in('status', ['pendente', 'ativa', 'inadimplente']);
+  for (const a of noCartao ?? []) {
+    try {
+      const r = await consultarCartao(db, a);
+      if (r.pagas) log.push({ assinatura: a.id, cartao_pagas: r.pagas });
+    } catch (e) {
+      log.push({ assinatura: a.id, cartao_erro: (e as Error).message });
+    }
+  }
+
   // 1. Renovação --------------------------------------------------------
   const { data: renovar } = await db
     .from('assinaturas')
     .select('*, assinatura_planos(*)')
     .in('status', ['ativa', 'inadimplente'])
-    .in('metodo', ['pix', 'boleto'])
+    .in('metodo', ['pix', 'boleto', 'cartao'])
     .not('periodo_fim', 'is', null)
     .lte('periodo_fim', somarDias(hoje, 5));
 
   for (const a of renovar ?? []) {
     const plano = a.assinatura_planos;
     if (!plano?.ativo) continue;
+    // Mensal no cartão o Mercado Pago cobra sozinho (bloco 0). Anual no cartão
+    // renova por Pix: cartão novo exige a pessoa digitar de novo.
+    if (a.metodo === 'cartao' && plano.meses === 1) continue;
+    const metodoRenova: 'pix' | 'boleto' = a.metodo === 'boleto' ? 'boleto' : 'pix';
     const inicio = somarDias(a.periodo_fim, 1);
     const { data: existe } = await db.from('assinatura_faturas').select('id').eq('assinatura_id', a.id).eq('periodo_inicio', inicio).maybeSingle();
     if (existe) continue;
@@ -93,12 +114,12 @@ serve(async (req) => {
           periodo_fim: somarDias(somarMeses(inicio, plano.meses), -1),
           valor: plano.valor,
           vencimento: inicio,
-          metodo: a.metodo,
+          metodo: metodoRenova,
         })
         .select('*')
         .single();
       if (ins.error) throw new Error(ins.error.message);
-      await gerarCobranca(db, ins.data, a, plano, a.metodo);
+      await gerarCobranca(db, ins.data, a, plano, metodoRenova);
       let aviso: string | null = 'avisos desligados';
       if (avisar) {
         const mes = MESES[Number(inicio.slice(5, 7)) - 1];

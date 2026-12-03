@@ -23,8 +23,9 @@
  */
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { consultarCobrancaPix } from '../_shared/efi-pix.ts';
-import { AMB, diasUteis, gerarCobranca, hojeSP, somarDias, somarMeses } from '../_shared/assinatura-cobranca.ts';
+import { consultarCobrancaPix, removerCobrancaPix } from '../_shared/efi-pix.ts';
+import { AMB, COB, UA, diasUteis, gerarCobranca, hojeSP, somarDias, somarMeses, tokenCobrancas } from '../_shared/assinatura-cobranca.ts';
+import { MP_PUBLIC, cobrarCartao, consultarCartao } from '../_shared/assinatura-cartao.ts';
 import { baixarFaturaAssinatura } from '../_shared/assinatura-baixa.ts';
 
 const cors = {
@@ -82,7 +83,7 @@ serve(async (req) => {
   try {
     if (body?.acao === 'planos') {
       const { data } = await db.from('assinatura_planos').select('id, nome, produto, valor, meses, parcelas_cartao').eq('ativo', true).order('valor');
-      return json({ planos: data ?? [], ambiente: AMB });
+      return json({ planos: data ?? [], ambiente: AMB, mp_public_key: MP_PUBLIC() || null });
     }
 
     if (body?.acao === 'status') {
@@ -92,6 +93,24 @@ serve(async (req) => {
       if (!a) return json({ erro: 'assinatura não encontrada' }, 404);
       let { data: f } = await db
         .from('assinatura_faturas').select('*').eq('assinatura_id', a.id).order('periodo_inicio', { ascending: false }).limit(1).maybeSingle();
+      if (f?.status === 'aberta' && a.metodo === 'cartao') {
+        try {
+          if (a.mp_preapproval_id) {
+            await consultarCartao(db, a);
+          } else if (String(f.gateway_referencia ?? '').startsWith('mp:')) {
+            const id = String(f.gateway_referencia).slice(3);
+            const tok = Deno.env.get(AMB === 'producao' ? 'MP_ACCESS_TOKEN' : 'MP_ACCESS_TOKEN_TEST');
+            const r = await fetch(`https://api.mercadopago.com/v1/payments/${id}`, { headers: { Authorization: `Bearer ${tok}` } });
+            const pag = await r.json().catch(() => null);
+            if (pag?.status === 'approved') {
+              await baixarFaturaAssinatura(db, { faturaId: f.id, valorPagoCentavos: Math.round(Number(pag.transaction_amount) * 100), referencia: `mp:${id}`, metodo: 'cartao' });
+            }
+          }
+        } catch { /* consulta falhou: devolve o que tem */ }
+        const r1 = await db.from('assinaturas').select('*, assinatura_planos(*)').eq('id', a.id).single();
+        const r2 = await db.from('assinatura_faturas').select('*').eq('id', f.id).single();
+        return json(publico(r1.data, r1.data.assinatura_planos, r2.data));
+      }
       if (f?.status === 'aberta' && f.efi_txid) {
         try {
           const cob = await consultarCobrancaPix(AMB, f.efi_txid);
@@ -117,7 +136,7 @@ serve(async (req) => {
       const email = texto(body?.email, 160).toLowerCase();
       const cpf = texto(body?.cpf, 20).replace(/\D/g, '');
       const whatsapp = texto(body?.whatsapp, 20).replace(/\D/g, '');
-      const metodo = body?.metodo === 'boleto' ? 'boleto' : 'pix';
+      const metodo = body?.metodo === 'boleto' ? 'boleto' : body?.metodo === 'cartao' ? 'cartao' : 'pix';
       const origem = texto(body?.origem, 60) || null;
 
       const { data: plano } = await db.from('assinatura_planos').select('*').eq('id', planoId).eq('ativo', true).maybeSingle();
@@ -162,7 +181,34 @@ serve(async (req) => {
         f = ins.data;
       }
 
-      await gerarCobranca(db, f, a, plano, metodo);
+      if (metodo === 'cartao') {
+        // Trocou para cartão: derruba o Pix/boleto que estiver vivo nesta fatura.
+        if (f.efi_txid && f.pix_copia_cola) {
+          await removerCobrancaPix(AMB, f.efi_txid);
+          await db.from('assinatura_faturas').update({ pix_copia_cola: null, pix_qr_base64: null, pix_expira_em: null }).eq('id', f.id);
+        }
+        if (f.efi_charge_id && f.boleto_url) {
+          const t = await tokenCobrancas();
+          await fetch(`${COB[AMB]}/v1/charge/${f.efi_charge_id}/cancel`, {
+            method: 'PUT',
+            headers: { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': UA },
+          });
+          await db.from('assinatura_faturas').update({ boleto_url: null, boleto_linha: null }).eq('id', f.id);
+        }
+        let resultado: string;
+        try {
+          resultado = await cobrarCartao(db, a, plano, f, body?.cartao ?? {});
+        } catch (e) {
+          console.error('assinatura-checkout cartão', e);
+          return json({ erro: 'O cartão não foi aceito. Confira os dados ou tente outro cartão.' }, 422);
+        }
+        if (resultado === 'recusado') return json({ erro: 'O cartão foi recusado. Tente outro cartão ou pague com Pix.' }, 422);
+        const r1 = await db.from('assinaturas').select('*, assinatura_planos(*)').eq('id', a.id).single();
+        const r2 = await db.from('assinatura_faturas').select('*').eq('id', f.id).single();
+        return json(publico(r1.data, r1.data.assinatura_planos, r2.data));
+      }
+
+      await gerarCobranca(db, f, a, plano, metodo as 'pix' | 'boleto');
       const { data: f2 } = await db.from('assinatura_faturas').select('*').eq('id', f.id).single();
       return json(publico(a, plano, f2));
     }
