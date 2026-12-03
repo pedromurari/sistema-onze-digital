@@ -215,6 +215,18 @@ export function paginaVista() {
   formsComecados = new WeakSet();
   const caminho = location.pathname;
 
+  // Liga a gravação do Clarity ao nosso visitante e à campanha: dá pra abrir a
+  // sessão de quem veio de um anúncio específico ou de quem comprou.
+  try {
+    const clarity = (window as unknown as { clarity?: (...a: unknown[]) => void }).clarity;
+    if (clarity) {
+      clarity('identify', visitanteId());
+      const ut = lerJsonCookie<Utm>('idm_ut');
+      if (ut?.campaign) clarity('set', 'campanha', ut.campaign);
+      if (ut?.source) clarity('set', 'origem', ut.source);
+    }
+  } catch { /* opcional */ }
+
   rastrear('page_view', { metaEvento: pageViewNoMeta ? 'PageView' : undefined });
   if (ehPaginaDeCheckout()) {
     // InitiateCheckout no Meta só pra páginas que não disparam o próprio
