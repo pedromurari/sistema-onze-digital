@@ -16,11 +16,15 @@ async function buscarTerapeutas(): Promise<TerapeutaPublico[]> {
   try {
     const { data, error } = await createSistema11Client()
       .from('diva_terapeutas')
-      .select('id, nome, especialidade, foto_url, bio')
+      .select('id, nome, nome_exibicao, especialidade, foto_url, bio')
       .eq('status', 'aprovado')
       .order('nome')
     if (error) throw error
-    return (data ?? []) as TerapeutaPublico[]
+    // nome_exibicao: como a terapeuta assina profissionalmente; o nome civil
+    // continua no CRM pra pagamento e mensagens.
+    return (data ?? [])
+      .map(({ nome_exibicao, ...t }) => ({ ...t, nome: nome_exibicao || t.nome }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')) as TerapeutaPublico[]
   } catch (erro) {
     // Sem a lista, a página continua de pé -- só não mostra a grade.
     console.error('[diva-idm] falha ao buscar terapeutas:', erro)
