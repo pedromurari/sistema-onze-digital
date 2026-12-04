@@ -197,13 +197,17 @@ function useBrickCartao(opts: {
           onReady: () => {},
           onError: (e: unknown) => console.error(e),
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          onSubmit: ({ formData }: any) => aoEnviarRef.current({
+          // O Card Payment Brick chama onSubmit(formData) com os dados do cartão
+          // direto no argumento (doc do Mercado Pago); `({ formData })` é a assinatura
+          // do Payment Brick. Desestruturado errado, chegava undefined e o pagamento
+          // quebrava antes de sair do navegador (Zaide, 04/12/2026). Aceita os dois.
+          onSubmit: (dadosCartao: any) => { const formData = dadosCartao?.formData ?? dadosCartao; return aoEnviarRef.current({
             token: formData.token,
             payment_method_id: formData.payment_method_id,
             issuer_id: formData.issuer_id,
             installments: formData.installments,
             cpf: formData.payer?.identification?.number,
-          }),
+          }); },
         },
       });
     };

@@ -157,7 +157,12 @@ export default function Checkout() {
         callbacks: {
           onReady: () => {},
           onError: (error: unknown) => { console.error(error); setErro('Erro ao carregar o pagamento. Recarregue a página.'); },
-          onSubmit: ({ formData }: any) => new Promise<void>((resolve, reject) => {
+          // O Card Payment Brick chama onSubmit(formData) com os dados do cartão
+          // direto no argumento (doc do Mercado Pago); `({ formData })` é a assinatura
+          // do Payment Brick. Desestruturado errado, chegava undefined e o pagamento
+          // quebrava antes de sair do navegador (Zaide, 04/12/2026). Aceita os dois.
+          onSubmit: (dadosCartao: any) => new Promise<void>((resolve, reject) => {
+            const formData = dadosCartao?.formData ?? dadosCartao;
             const metodo = formData.payment_method_id === 'pix' ? 'pix' : 'cartao';
             fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/checkout-criar-pagamento`, {
               method: 'POST',

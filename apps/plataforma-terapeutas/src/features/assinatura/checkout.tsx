@@ -145,7 +145,12 @@ export function Checkout() {
           onReady: () => {},
           onError: () => {},
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          onSubmit: async ({ formData }: any) => {
+          // O Card Payment Brick chama onSubmit(formData) com os dados do cartão
+          // direto no argumento (doc do Mercado Pago); `({ formData })` é a assinatura
+          // do Payment Brick. Desestruturado errado, chegava undefined e o pagamento
+          // quebrava antes de sair do navegador (Zaide, 04/12/2026). Aceita os dois.
+          onSubmit: async (dadosCartao: any) => {
+            const formData = dadosCartao?.formData ?? dadosCartao;
             setErro('');
             const d = dadosRef.current;
             try {
