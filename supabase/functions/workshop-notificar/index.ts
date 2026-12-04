@@ -162,7 +162,11 @@ serve(async (req) => {
       // não manda lembrete em cima dela.
       const confirmadoHaPouco = i.pago_em && agora - new Date(i.pago_em).getTime() < 30 * 60 * 1000;
       if (!i.lembrete_24h_em && falta > 0 && falta <= 24 * HORA && !confirmadoHaPouco) {
-        const corpo = `${data}. Deixe os seus números de 2027 abertos e separe ${folha ? 'a folha de planejamento impressa (ou aberta na tela)' : 'papel'} e caneta: você sai do encontro com o ano planejado.`;
+        // Texto do planejamento de 2027 só vale para o workshop do mapa; os
+        // outros (Cicatrizes que Curam, 12/2026) recebem um lembrete neutro.
+        const corpo = mapa || folha
+          ? `${data}. Deixe os seus números de 2027 abertos e separe ${folha ? 'a folha de planejamento impressa (ou aberta na tela)' : 'papel'} e caneta: você sai do encontro com o ano planejado.`
+          : `${data}. Separe um lugar tranquilo, onde você possa falar à vontade, e tenha papel e caneta por perto.`;
         if (ed.wpp_instancia && i.whatsapp_normalizado) {
           await enviarWpp(ed.wpp_instancia, i.whatsapp_normalizado,
             `${nome ? `${nome}, amanhã` : 'Amanhã'} é o nosso workshop *${ed.titulo}*.\n\n${corpo}` + (mapa ? `\n\nOs seus números: ${mapa}` : '') + (folha ? `\n\nA folha: ${folha}` : ''));

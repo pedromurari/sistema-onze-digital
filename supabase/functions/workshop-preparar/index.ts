@@ -34,6 +34,17 @@ const CRIADORA = 'Instituto Despertamente';
 const ADMINS = ['Pedro', 'Helen vendas', 'Divã IDM'];
 const FOTO_URL = 'https://www.idmpsi.com.br/images/rodrygo-seu-ano-2027.jpg';
 
+/**
+ * Quem conduz cada workshop (03/12/2026). O Seu Ano é do Rodrygo; o
+ * Cicatrizes que Curam é da Jocimara Anjos. `busca` acha o e-mail Google
+ * em `profissionais` para entrar no Meet sem pedir aprovação.
+ */
+function facilitador(slug: string) {
+  return slug.startsWith('cicatrizes')
+    ? { nome: 'Jocimara Anjos', busca: '%jocimar%', foto: 'https://www.idmpsi.com.br/jocimara-anjos.jpg' }
+    : { nome: 'Rodrygo Murari', busca: '%rodrygo%', foto: FOTO_URL };
+}
+
 async function googleToken() {
   const body = new URLSearchParams({
     client_id: Deno.env.get('GOOGLE_CLIENT_ID') ?? '',
@@ -58,8 +69,8 @@ async function criarMeet(ed: Linha, emailsCoorganizadores: string[]) {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        summary: `${ed.titulo} · Workshop ao vivo com Rodrygo Murari`,
-        description: `Workshop online ao vivo do Instituto Despertamente.\nPágina: https://www.idmpsi.com.br/workshop/${ed.slug}`,
+        summary: `${ed.titulo} · Workshop ao vivo com ${facilitador(ed.slug).nome}`,
+        description: `Workshop online ao vivo do Instituto Despertamente.\nPágina: ${ed.pagina_url ?? `https://www.idmpsi.com.br/workshop/${ed.slug}`}`,
         start: { dateTime: ed.inicio_em, timeZone: 'America/Sao_Paulo' },
         end: { dateTime: fimDe(ed.inicio_em, ed.duracao_minutos ?? 150), timeZone: 'America/Sao_Paulo' },
         ...(emailsCoorganizadores.length ? { attendees: emailsCoorganizadores.map((email) => ({ email })) } : {}),
@@ -126,7 +137,7 @@ async function criarGrupo(db: ReturnType<typeof createClient>, ed: Linha) {
   const assunto = `${ed.titulo} · Workshop ao vivo`;
   const criado = await evo(base, apikey, `/group/create/${encodeURIComponent(CRIADORA)}`, 'POST', {
     subject: assunto,
-    description: `Grupo oficial do workshop ${ed.titulo} com Rodrygo Murari. Avisos, materiais e o link da transmissão chegam aqui.`,
+    description: `Grupo oficial do workshop ${ed.titulo} com ${facilitador(ed.slug).nome}. Avisos, materiais e o link da transmissão chegam aqui.`,
     participants: participantes.map((n) => `${n}@s.whatsapp.net`),
   });
   if (!criado.ok) throw new Error(`Evolution (create) ${criado.status}: ${criado.txt}`);
@@ -152,7 +163,7 @@ async function criarGrupo(db: ReturnType<typeof createClient>, ed: Linha) {
     if (r.ok) break;
   }
   // Foto (não fatal).
-  const foto = await evo(base, apikey, `/group/updateGroupPicture/${inst}${q}`, 'POST', { groupJid: jid, image: FOTO_URL });
+  const foto = await evo(base, apikey, `/group/updateGroupPicture/${inst}${q}`, 'POST', { groupJid: jid, image: facilitador(ed.slug).foto });
   passos.foto = foto.status;
   // Link de convite.
   const conv = await evo(base, apikey, `/group/inviteCode/${inst}${q}`, 'GET');
@@ -171,7 +182,7 @@ serve(async (req) => {
   const slug = String(body?.slug ?? '');
   const acao = String(body?.acao ?? 'tudo');
   const { data: ed } = await db.from('workshop_edicoes')
-    .select('id, slug, titulo, inicio_em, duracao_minutos, link_transmissao, grupo_jid, grupo_link').eq('slug', slug).maybeSingle();
+    .select('id, slug, titulo, inicio_em, duracao_minutos, link_transmissao, grupo_jid, grupo_link, pagina_url').eq('slug', slug).maybeSingle();
   if (!ed) return json({ erro: 'edição não encontrada' }, 404);
   if (!ed.inicio_em) return json({ erro: 'edição sem data' }, 400);
 
@@ -182,8 +193,8 @@ serve(async (req) => {
       resultado.meet = { ja_existia: ed.link_transmissao };
     } else {
       try {
-        // Rodrygo como convidado: entra sem pedir aprovação quando logado nesse e-mail.
-        const { data: profs } = await db.from('profissionais').select('nome, email_google').ilike('nome', '%rodrygo%');
+        // Quem conduz entra como convidado: sem pedir aprovação quando logado nesse e-mail.
+        const { data: profs } = await db.from('profissionais').select('nome, email_google').ilike('nome', facilitador(ed.slug).busca);
         const emails = (profs ?? []).map((p: Linha) => p.email_google).filter(Boolean);
         const m = await criarMeet(ed, emails);
         await db.from('workshop_edicoes').update({ link_transmissao: m.link }).eq('id', ed.id);

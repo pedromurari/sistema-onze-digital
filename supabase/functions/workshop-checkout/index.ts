@@ -119,6 +119,8 @@ async function cobrarCartao(opts: {
   nome: string;
   // deno-lint-ignore no-explicit-any
   cartao: any;
+  /** Teto de parcelas da edição (`workshop_edicoes.max_parcelas`). Sem ele, à vista. */
+  maxParcelas?: number;
 }) {
   const token = Deno.env.get('MP_ACCESS_TOKEN');
   if (!token) throw new Error('MP_ACCESS_TOKEN ausente');
@@ -139,7 +141,8 @@ async function cobrarCartao(opts: {
       token: opts.cartao?.token,
       payment_method_id: opts.cartao?.payment_method_id,
       issuer_id: opts.cartao?.issuer_id || undefined,
-      installments: 1,
+      // Parcelas vêm do Brick, mas nunca passam do teto da edição (03/12/2026).
+      installments: Math.min(Math.max(Math.trunc(Number(opts.cartao?.installments)) || 1, 1), opts.maxParcelas ?? 1),
       external_reference: opts.externalReference,
       notification_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/workshop-pagamento-webhook`,
       payer: {
@@ -316,7 +319,7 @@ serve(async (req) => {
 
     const { data: ed } = await db.from('workshop_edicoes')
       .select('id, titulo, modalidade, valor_centavos, ativo, inscricoes_fecham_em, pede_dados_nascimento, ' +
-        'bump_ativo, bump_nome, bump_valor_centavos, produto_id')
+        'bump_ativo, bump_nome, bump_valor_centavos, produto_id, max_parcelas')
       .eq('slug', slug).eq('ativo', true).maybeSingle();
     if (!ed || ed.modalidade !== 'pago' || !ed.valor_centavos) {
       return json({ erro: 'Este workshop não está com inscrições abertas.' }, 404);
@@ -409,7 +412,7 @@ serve(async (req) => {
 
     const cartao = await cobrarCartao({
       valorCentavos: valor, descricao, externalReference: i!.id,
-      email, nome, cartao: body?.cartao,
+      email, nome, cartao: body?.cartao, maxParcelas: Number(ed.max_parcelas) || 1,
     });
     await db.from('workshop_inscricoes').update({ pagamento_id: cartao.id }).eq('id', i!.id);
     if (cartao.status === 'recusado') {

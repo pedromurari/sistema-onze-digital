@@ -40,6 +40,35 @@ const CAPA = 'https://www.idmpsi.com.br/images/rodrygo-seu-ano-2027.jpg';
 // reports/workshop-seu-ano-2027/folha-planejamento.html).
 const FOLHA = 'https://www.idmpsi.com.br/workshop/folha-seu-ano-2027.pdf';
 
+/**
+ * O que muda de um workshop para outro no resumo do pedido (03/12/2026).
+ * Seu Ano 2027 é do Rodrygo; Cicatrizes que Curam (uma edição por turma,
+ * slug `cicatrizes-que-curam-NN`) é da Jocimara Anjos.
+ */
+interface Visual { capa: string; alt: string; posicao: string; inclui: string[]; selo: string }
+function visualDe(slug: string, pedeMapa: boolean): Visual {
+  if (slug.startsWith('cicatrizes')) {
+    return {
+      capa: 'https://www.idmpsi.com.br/jocimara-anjos.jpg', alt: 'Jocimara Anjos', posicao: 'center 30%',
+      inclui: [
+        'Workshop vivencial ao vivo com a psicanalista Jocimara Anjos',
+        'Kit de reflexão pós-workshop (PDF)',
+        'Grupo de apoio da turma no WhatsApp',
+      ],
+      selo: 'Turma pequena',
+    };
+  }
+  return {
+    capa: CAPA, alt: 'Rodrygo Murari', posicao: 'center 62%',
+    inclui: [
+      'Workshop ao vivo com Rodrygo Murari para planejar o seu 2027',
+      ...(pedeMapa ? ['Os seus números de 2027 calculados na hora (Mapa 7 Esferas)'] : []),
+      'Folha de planejamento do ano e gravação por 7 dias',
+    ],
+    selo: 'Seu 2027 calculado na hora',
+  };
+}
+
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   interface Window { MercadoPago: any; }
@@ -53,6 +82,7 @@ interface Edicao {
   upsell_ativo: boolean; upsell_nome: string | null; upsell_descricao: string | null;
   upsell_itens: string[] | null; upsell_valor_centavos: number | null;
   grupo_link?: string | null;
+  max_parcelas?: number | null;
 }
 
 interface Pix { copia_e_cola: string; qr_code_base64: string | null }
@@ -141,6 +171,8 @@ function BlocoPix({ pix, valor, rotulo }: { pix: Pix; valor: number; rotulo: str
 function useBrickCartao(opts: {
   containerId: string; publicKey: string | null; valorCentavos: number; email: string;
   ativo: boolean; aoEnviar: (dados: Record<string, unknown>) => Promise<void>;
+  /** Teto de parcelas (o servidor confere de novo). Padrão: à vista. */
+  maxParcelas?: number;
 }) {
   const controle = useRef<{ unmount: () => Promise<void> } | null>(null);
   const aoEnviarRef = useRef(opts.aoEnviar);
@@ -158,7 +190,7 @@ function useBrickCartao(opts: {
       controle.current = await mp.bricks().create('cardPayment', opts.containerId, {
         initialization: { amount: opts.valorCentavos / 100, payer: { email: emailRef.current } },
         customization: {
-          paymentMethods: { maxInstallments: 1 },
+          paymentMethods: { maxInstallments: opts.maxParcelas ?? 1 },
           visual: { style: { theme: 'dark', customVariables: { baseColor: '#ffb800', formBackgroundColor: '#0f1117' } } },
         },
         callbacks: {
@@ -169,6 +201,7 @@ function useBrickCartao(opts: {
             token: formData.token,
             payment_method_id: formData.payment_method_id,
             issuer_id: formData.issuer_id,
+            installments: formData.installments,
             cpf: formData.payer?.identification?.number,
           }),
         },
@@ -183,7 +216,7 @@ function useBrickCartao(opts: {
       void montar();
     }
     return () => { cancelado = true; };
-  }, [opts.ativo, opts.publicKey, opts.valorCentavos, opts.containerId]);
+  }, [opts.ativo, opts.publicKey, opts.valorCentavos, opts.containerId, opts.maxParcelas]);
 }
 
 export default function WorkshopCheckout() {
@@ -258,7 +291,7 @@ export default function WorkshopCheckout() {
     }
     void supabase.from('workshop_edicoes' as never)
       .select('id,slug,titulo,subheadline,valor_centavos,inicio_em,duracao_minutos,pede_dados_nascimento,garantia_dias,' +
-        'bump_ativo,bump_nome,bump_descricao,bump_valor_centavos,upsell_ativo,upsell_nome,upsell_descricao,upsell_itens,upsell_valor_centavos,grupo_link')
+        'bump_ativo,bump_nome,bump_descricao,bump_valor_centavos,upsell_ativo,upsell_nome,upsell_descricao,upsell_itens,upsell_valor_centavos,grupo_link,max_parcelas')
       .eq('slug', slug).eq('ativo', true).maybeSingle()
       .then(({ data }) => { if (vivo) { setEd(data as Edicao | null); setCarregando(false); } });
     fetch(`${FN}/mp-public-key`).then(r => r.json()).then(d => setPublicKey(d.publicKey ?? null)).catch(() => {});
@@ -334,6 +367,7 @@ export default function WorkshopCheckout() {
 
   useBrickCartao({
     containerId: 'brick-ingresso', publicKey, valorCentavos: total, email,
+    maxParcelas: ed?.max_parcelas ?? 1,
     ativo: tela === 'dados' && metodo === 'cartao' && dadosOk && !!ed,
     aoEnviar: async (cartao) => {
       setErro('');
@@ -418,6 +452,8 @@ export default function WorkshopCheckout() {
       {rodape}
     </div>;
   }
+
+  const visual = visualDe(ed.slug, ed.pede_dados_nascimento);
 
   const quando = dataDoEncontro(ed.inicio_em, ed.duracao_minutos);
 
@@ -529,7 +565,7 @@ export default function WorkshopCheckout() {
         </button>
         <div className={`wck-resumo-corpo ${resumoAberto ? 'aberto' : ''}`}>
         <div className="wck-capa">
-          <img src={CAPA} alt="Rodrygo Murari" style={{ objectPosition: "center 62%" }} />
+          <img src={visual.capa} alt={visual.alt} style={{ objectPosition: visual.posicao }} />
           <div className="wck-capa-txt">
             <span className="wck-pill">Ao vivo · online</span>
             <p className="serif" style={{ marginTop: 8 }}>{ed.titulo}</p>
@@ -537,9 +573,7 @@ export default function WorkshopCheckout() {
         </div>
         {quando && <p className="wck-quando"><CalendarDays className="h-4 w-4" /> {quando}</p>}
         <ul className="wck-inclui">
-          <li><Check className="h-4 w-4" /> Workshop ao vivo com Rodrygo Murari para planejar o seu 2027</li>
-          {ed.pede_dados_nascimento && <li><Check className="h-4 w-4" /> Os seus números de 2027 calculados na hora (Mapa 7 Esferas)</li>}
-          <li><Check className="h-4 w-4" /> Folha de planejamento do ano e gravação por 7 dias</li>
+          {visual.inclui.map(item => <li key={item}><Check className="h-4 w-4" /> {item}</li>)}
         </ul>
         <div className="wck-linhas">
           <div className="wck-linha"><span>Inscrição</span><span>{brl(ed.valor_centavos)}</span></div>
@@ -631,7 +665,7 @@ export default function WorkshopCheckout() {
                     <QrCode className="h-5 w-5" /><span><b>Pix</b><span>Confirmação na hora</span></span>
                   </button>
                   <button type="button" className={`wck-metodo ${metodo === 'cartao' ? 'on' : ''}`} onClick={() => setMetodo('cartao')}>
-                    <CreditCard className="h-5 w-5" /><span><b>Cartão</b><span>Crédito, à vista</span></span>
+                    <CreditCard className="h-5 w-5" /><span><b>Cartão</b><span>{(ed.max_parcelas ?? 1) > 1 ? `Crédito, até ${ed.max_parcelas}x` : 'Crédito, à vista'}</span></span>
                   </button>
                 </div>
 
@@ -670,7 +704,7 @@ export default function WorkshopCheckout() {
                 <div className="wck-selos">
                   <span><Lock className="h-3.5 w-3.5" /> Dados protegidos</span>
                   <span><ShieldCheck className="h-3.5 w-3.5" /> Garantia de {ed.garantia_dias} dias</span>
-                  <span><Zap className="h-3.5 w-3.5" /> Seu 2027 calculado na hora</span>
+                  <span><Zap className="h-3.5 w-3.5" /> {visual.selo}</span>
                 </div>
               </section>
             </>

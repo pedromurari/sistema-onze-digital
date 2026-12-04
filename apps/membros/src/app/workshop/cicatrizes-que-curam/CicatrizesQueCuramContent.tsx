@@ -19,8 +19,7 @@
  * (ex.: DATA_TURMA = 'Sábado, 9 de janeiro · 9h30 às 12h' e CHECKOUT_URL =
  * 'https://...'): os botões passam a ser links diretos para o checkout, como
  * no Seu Ano 2027, e a data aparece no lugar de "data a definir".
- * Formato (online/presencial) ainda não confirmado: a copy diz só
- * "encontro ao vivo". Não afirmar nenhum dos dois até confirmar.
+ * Formato confirmado pelo Pedro em 03/12/2026: online, pelo Google Meet.
  *
  * Copy: sem gíria, sem prometer resultado terapêutico, sem afirmar condição
  * da pessoa no título (política de atributos pessoais da Meta).
@@ -51,8 +50,11 @@ import {
 import { ListaEsperaModal } from './ListaEsperaModal'
 
 // ── Modo da página: preencher os dois para abrir inscrição (ver topo). ──
-const DATA_TURMA: string | null = null
-const CHECKOUT_URL: string | null = null
+// Turma 08 (03/12/2026): sábado 16/01/2027, 9h30 às 12h30, online pelo Meet.
+// Edição `cicatrizes-que-curam-08` em workshop_edicoes (CRM); grupo da turma
+// e link do Meet já gravados lá, e as mensagens saem pelo workshop-notificar.
+const DATA_TURMA: string | null = 'Sábado, 16 de janeiro · 9h30 às 12h30'
+const CHECKOUT_URL: string | null = 'https://sistema.idmpsi.com.br/workshop/cicatrizes-que-curam-08/inscricao'
 
 const INSCRICAO_ABERTA = !!(DATA_TURMA && CHECKOUT_URL)
 const PRECO = 'R$ 47,90'
@@ -62,7 +64,7 @@ const TEXTO_CTA = INSCRICAO_ABERTA ? `Quero meu lugar · ${PRECO}` : 'Quero ser 
 
 /* ── Dados ─────────────────────────────────────────────────────────────── */
 
-const FAIXA_TOPO = ['Workshop vivencial ao vivo', 'Com Jocimara Anjos', 'Três horas', 'Turma pequena', `Próxima turma: ${TEXTO_DATA}`]
+const FAIXA_TOPO = ['Workshop vivencial online e ao vivo', 'Com Jocimara Anjos', 'Três horas', 'Turma pequena', `Próxima turma: ${TEXTO_DATA}`]
 const FAIXA_PRECO = [`Ingresso ${PRECO}`, 'Pix à vista ou até 5x no cartão', 'Kit de reflexão pós-workshop', 'Grupo de apoio no WhatsApp']
 const FAIXA_FIM = ['Nem toda cicatriz é ferida aberta', 'Encontro ao vivo com Jocimara Anjos', 'Uma turma por mês']
 
@@ -188,7 +190,7 @@ export function CicatrizesQueCuramContent() {
         <div className="fds-wrap relative">
           <Reveal className="text-center">
             <Image src="/despertamente-simbolo-branco.png" alt="Instituto Despertamente" width={48} height={48} className="mx-auto object-contain" />
-            <p className="fds-eyebrow mt-5 block">Workshop vivencial ao vivo · Psicanálise</p>
+            <p className="fds-eyebrow mt-5 block">Workshop vivencial online e ao vivo · Psicanálise</p>
             <TituloRevelado texto="Cicatrizes que" destaque="Curam" className="fds-display mx-auto mt-4 max-w-5xl" />
             <p className="fds-lead mx-auto mt-5 text-center" style={{ maxWidth: 720 }}>
               Nem toda cicatriz é ferida aberta. Algumas ficam escondidas, e o que fica escondido continua mandando em nós.
