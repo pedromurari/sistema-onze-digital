@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { RastreioPublico } from "@/components/RastreioPublico";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import { ehChunkVelho, recarregarUmaVez } from '@/lib/chunk-velho';
 
 // Turmas do Curso Gratuito que ganham domínio próprio (ex: turma48.semanadodespertar.online)
 // apontam pra raiz do mesmo deploy -- sem isso, a raiz cairia no login do
@@ -80,6 +81,7 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, EBState> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    if (ehChunkVelho(error)) recarregarUmaVez();
     console.error("[ErrorBoundary]", error.message, info.componentStack);
   }
 

@@ -5,10 +5,12 @@ import { CRMLayout } from '@/components/crm/CRMLayout';
 import { ParceiroPortal } from '@/components/crm/ParceiroPortal';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
+import { ehChunkVelho, recarregarUmaVez } from '@/lib/chunk-velho';
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: Error | null }> {
   constructor(props: any) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidCatch(error: Error) { if (ehChunkVelho(error)) recarregarUmaVez(); }
   render() {
     if (this.state.error) {
       // Log completo apenas no console — nunca exibir stack trace ao usuário final
