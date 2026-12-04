@@ -2017,11 +2017,28 @@ export function Financeiro({ initialAlunoId }: { initialAlunoId?: string } = {})
     (p.checkout_token ? `https://sistema.idmpsi.com.br/pagar/${p.checkout_token}` : null)
     || p.link_pagamento_asaas || p.link_pagamento_mp || p.link_pagamento_voomp || null;
 
-  const copiarLinkParcela = (p: Pagamento) => {
+  // navigator.clipboard falha (Promise rejeitada, sem aviso) quando a aba não
+  // está em foco ou o navegador nega a permissão -- 04/12/2026 o botão dizia
+  // "Link copiado" sem copiar nada. Agora: tenta a API, cai no execCommand e,
+  // se os dois falharem, mostra o link no aviso para copiar à mão.
+  const copiarLinkParcela = async (p: Pagamento) => {
     const link = linkBoleto(p);
     if (!link) return;
-    navigator.clipboard.writeText(link);
-    toast({ title: 'Link copiado', description: `Boleto da parcela ${p.numero_parcela}` });
+    let ok = false;
+    try { await navigator.clipboard.writeText(link); ok = true; } catch { /* fallback abaixo */ }
+    if (!ok) {
+      const area = document.createElement('textarea');
+      area.value = link;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      document.body.removeChild(area);
+    }
+    if (ok) toast({ title: 'Link copiado', description: `Parcela ${p.numero_parcela}: ${link}` });
+    else toast({ variant: 'destructive', title: 'Não deu para copiar', description: `Copie à mão: ${link}`, duration: 30000 });
   };
 
   const mensagemCobrancaParcela = (p: Pagamento) => {
