@@ -1009,7 +1009,11 @@ function Rodape() {
           <Logotipo className='text-2xl' />
           <span className='text-muted-foreground'>{MARCA.assinatura} · Instituto Despertamente</span>
         </div>
-        <span className='text-muted-foreground'>© {new Date().getFullYear()} · Feito para quem cuida de pessoas</span>
+        <div className='text-muted-foreground flex flex-wrap items-center gap-4'>
+          <a href='/termos' className='hover:text-foreground'>Termos de uso</a>
+          <a href='/privacidade' className='hover:text-foreground'>Privacidade</a>
+          <span>© {new Date().getFullYear()} · Feito para quem cuida de pessoas</span>
+        </div>
       </div>
     </footer>
   );

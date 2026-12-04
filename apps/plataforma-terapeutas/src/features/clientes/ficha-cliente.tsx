@@ -154,8 +154,13 @@ export function FichaCliente({ id }: { id: string }) {
       return;
     }
     const link = `${window.location.origin}/p/${c.id}`;
-    await navigator.clipboard.writeText(link);
-    toast.success('Link de pagamento copiado. É só mandar para o cliente.');
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success('Link de pagamento copiado. É só mandar para o cliente.');
+    } catch {
+      // Sem permissão de copiar (aba sem foco, navegador antigo): mostra o link.
+      toast('Link de pagamento', { description: link, duration: 20000, action: { label: 'Abrir', onClick: () => window.open(link, '_blank') } });
+    }
   }
 
   async function marcarPago(c: Cobranca) {

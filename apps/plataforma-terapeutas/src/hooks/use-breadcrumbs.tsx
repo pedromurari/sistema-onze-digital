@@ -40,7 +40,7 @@ export function useBreadcrumbs() {
     return segments.map((segment, index) => {
       const path = `/${segments.slice(0, index + 1).join('/')}`;
       return {
-        title: NOMES[segment] ?? segment.charAt(0).toUpperCase() + segment.slice(1),
+        title: NOMES[segment] ?? (/^[0-9a-f-]{36}$/i.test(segment) ? 'Ficha' : segment.charAt(0).toUpperCase() + segment.slice(1)),
         link: path
       };
     });

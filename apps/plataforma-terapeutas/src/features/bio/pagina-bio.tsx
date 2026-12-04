@@ -13,7 +13,7 @@ export type DadosBio = {
 };
 
 export const LAYOUTS = {
-  classico: { nome: 'Clássico', descricao: 'Fundo verde da marca, foto redonda no centro e botões cheios.' },
+  classico: { nome: 'Clássico', descricao: 'Fundo azul-noite, foto redonda no centro e botões cheios.' },
   cartao: { nome: 'Cartão', descricao: 'Fundo claro, faixa no topo, foto sobre um cartão e botões com contorno.' }
 } as const;
 
@@ -59,7 +59,7 @@ export function PaginaBio({ dados, preview = false }: { dados: DadosBio; preview
 
   if (dados.layout === 'cartao') {
     return (
-      <div className='min-h-full bg-[#FBF7F2] pb-10 text-[#101B2D]'>
+      <div className={cn('bg-[#FBF7F2] pb-10 text-[#101B2D]', preview ? 'min-h-full' : 'min-h-dvh')}>
         <div className='h-32 bg-gradient-to-br from-[#101B2D] to-[#2F4A6D]' />
         <div className='mx-auto -mt-16 max-w-md px-5'>
           <div className='rounded-3xl bg-white p-6 text-center shadow-lg'>
@@ -98,7 +98,7 @@ export function PaginaBio({ dados, preview = false }: { dados: DadosBio; preview
   }
 
   return (
-    <div className='min-h-full bg-[linear-gradient(175deg,#101B2D_0%,#1F3352_60%,#2F4A6D_100%)] px-5 pt-12 pb-10 text-[#FBF7F2]'>
+    <div className={cn('bg-[linear-gradient(175deg,#101B2D_0%,#1F3352_60%,#2F4A6D_100%)] px-5 pt-12 pb-10 text-[#FBF7F2]', preview ? 'min-h-full' : 'min-h-dvh')}>
       <div className='mx-auto flex max-w-md flex-col items-center text-center'>
         <Foto dados={dados} className='size-28 rounded-full ring-4 ring-[#FBF7F2]/30' />
         <h1 className='mt-4 font-titulo text-3xl'>{dados.nome || 'Seu nome'}</h1>

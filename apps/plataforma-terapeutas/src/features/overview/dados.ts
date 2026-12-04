@@ -32,6 +32,7 @@ type LinhaSessao = {
   inicio: string;
   status: string;
   modalidade: string;
+  cliente_id: string | null;
   clientes: { nome: string } | null;
   cobrancas: { status: string }[] | null;
 };
@@ -57,17 +58,22 @@ export const carregarResumo = cache(async (): Promise<Resumo | null> => {
     sb.from('terapeutas').select('nome').eq('id', user.id).maybeSingle(),
     sb
       .from('cobrancas')
-      .select('valor, status, pago_em, vencimento')
+      .select('valor, status, pago_em, vencimento, cliente_id')
       .or(`status.eq.aberta,pago_em.gte."${desde12}"`),
     sb
       .from('sessoes')
-      .select('id, inicio, status, modalidade, clientes(nome), cobrancas(status)')
+      .select('id, inicio, status, modalidade, cliente_id, clientes(nome), cobrancas(status)')
       .gte('inicio', desde6)
       .order('inicio'),
     sb.from('clientes').select('origem').eq('status', 'ativo')
   ]);
 
   const hoje = diaSP(new Date());
+  // Pagamento registrado na ficha nem sempre fica ligado à sessão: conta como
+  // pago quando o mesmo cliente pagou no mesmo dia da sessão.
+  const pagosNoDia = new Set(
+    (cobrancas.data ?? []).filter((c) => c.status === 'paga' && c.pago_em && c.cliente_id).map((c) => `${c.cliente_id}|${diaSP(c.pago_em!)}`)
+  );
   const mesAtual = meses12[11];
   const mesAnterior = meses12[10];
 
@@ -112,7 +118,7 @@ export const carregarResumo = cache(async (): Promise<Resumo | null> => {
         nome: s.clientes?.nome ?? 'Sem cliente',
         modalidade: s.modalidade === 'online' ? 'Online' : 'Presencial',
         status: s.status.charAt(0).toUpperCase() + s.status.slice(1),
-        pago: (s.cobrancas ?? []).some((c) => c.status === 'paga')
+        pago: (s.cobrancas ?? []).some((c) => c.status === 'paga') || pagosNoDia.has(`${s.cliente_id}|${diaSP(s.inicio)}`)
       });
     }
   }

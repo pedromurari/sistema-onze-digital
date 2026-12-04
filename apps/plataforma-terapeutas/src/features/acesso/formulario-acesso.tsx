@@ -199,7 +199,15 @@ export function FormularioAcesso({ modo }: { modo: Modo }) {
             </button>
             {modo === 'criar' && (
               <p className='text-muted-foreground text-center text-xs'>
-                Ao criar a conta você concorda com os termos de uso e a política de privacidade.
+                Ao criar a conta você concorda com os{' '}
+                <Link href='/termos' target='_blank' className='underline'>
+                  termos de uso
+                </Link>{' '}
+                e a{' '}
+                <Link href='/privacidade' target='_blank' className='underline'>
+                  política de privacidade
+                </Link>
+                .
               </p>
             )}
           </form>
