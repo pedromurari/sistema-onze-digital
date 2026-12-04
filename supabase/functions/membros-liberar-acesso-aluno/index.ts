@@ -39,7 +39,7 @@ async function hmacHex(value: string, secret: string) {
 // caixa de entrada.
 async function entrarDiretoUrl(email: string, secret: string) {
   const chave = await hmacHex(`entrar-direto:${email}`, secret);
-  return `https://www.idmpsi.com.br/api/entrar-direto?email=${encodeURIComponent(email)}&chave=${chave}`;
+  return `https://institutodespertamente.com.br/api/entrar-direto?email=${encodeURIComponent(email)}&chave=${chave}`;
 }
 
 function respond(status: number, body: unknown) {
@@ -60,14 +60,14 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
 <title>Seu acesso chegou</title>
 </head>
 <body style="margin:0;padding:0;background-color:#0D1638;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Use este link para entrar na área de membros, sem precisar de senha.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Use este link para entrar na área de membros e criar sua senha.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0D1638" style="background-color:#0D1638;">
   <tr>
     <td align="center" style="padding:32px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
         <tr>
           <td align="center" style="padding:8px 0 24px 0;">
-            <img src="https://www.idmpsi.com.br/despertamente-simbolo-branco.png" width="64" alt="Instituto Despertamente" style="display:block;border:0;height:auto;width:64px;">
+            <img src="https://institutodespertamente.com.br/despertamente-simbolo-branco.png" width="64" alt="Instituto Despertamente" style="display:block;border:0;height:auto;width:64px;">
             <div style="font-family:Georgia,'Times New Roman',serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#FFB800;margin-top:14px;">Instituto Despertamente</div>
           </td>
         </tr>
@@ -75,7 +75,7 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
           <td bgcolor="#F6F0E6" style="background-color:#F6F0E6;border-radius:20px;padding:40px 36px;font-family:Arial,Helvetica,sans-serif;">
             <div style="font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#B8860B;margin:0 0 12px 0;">Acesso à área de membros</div>
             <h1 style="margin:0 0 20px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;color:#0D1638;font-weight:bold;">Seu acesso à ${produtoNome} chegou</h1>
-            <p style="margin:0 0 16px 0;font-size:16px;line-height:26px;color:#3d4457;">Oi, ${primeiroNome}! Clique no botão abaixo para entrar direto na área de membros do Instituto Despertamente. Não precisa digitar senha.</p>
+            <p style="margin:0 0 16px 0;font-size:16px;line-height:26px;color:#3d4457;">Oi, ${primeiroNome}! Clique no botão abaixo para entrar na área de membros do Instituto Despertamente e criar sua senha de acesso.</p>
             <p style="margin:0 0 16px 0;font-size:16px;line-height:26px;color:#3d4457;">Este link é pessoal e de uso único — não compartilhe com ninguém.</p>
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 24px 0;">
               <tr>
@@ -93,7 +93,7 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
           <td align="center" style="padding:28px 12px 8px 12px;font-family:Arial,Helvetica,sans-serif;">
             <p style="margin:0 0 6px 0;font-size:13px;line-height:20px;color:#aab1c8;">Precisa de ajuda? Responda este e-mail ou fale com a nossa equipe.</p>
             <p style="margin:0 0 6px 0;font-size:12px;line-height:18px;color:#7f88a8;">Este e-mail foi enviado para ${email}.</p>
-            <p style="margin:0;font-size:12px;line-height:18px;color:#7f88a8;">&copy; 2026 Instituto Despertamente &middot; <a href="https://www.idmpsi.com.br" style="color:#FFB800;text-decoration:none;">idmpsi.com.br</a></p>
+            <p style="margin:0;font-size:12px;line-height:18px;color:#7f88a8;">&copy; 2026 Instituto Despertamente &middot; <a href="https://institutodespertamente.com.br" style="color:#FFB800;text-decoration:none;">institutodespertamente.com.br</a></p>
           </td>
         </tr>
       </table>
@@ -107,10 +107,9 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
 async function notificarAcessoMembros(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
-  params: { email: string; nome: string; whatsapp?: string | null; loginUrl: string; primeiroAcesso: boolean; produtoNome: string; enviarEmail: boolean; enviarWhatsapp: boolean },
+  params: { email: string; nome: string; whatsapp?: string | null; loginUrl: string; produtoNome: string; enviarEmail: boolean; enviarWhatsapp: boolean },
 ) {
-  const { email, nome, whatsapp, loginUrl, primeiroAcesso, produtoNome, enviarEmail, enviarWhatsapp } = params;
-  const siteUrl = 'https://www.idmpsi.com.br';
+  const { email, nome, whatsapp, loginUrl, produtoNome, enviarEmail, enviarWhatsapp } = params;
   const primeiroNome = (nome || '').trim().split(/\s+/)[0] || '';
   const resultado = { email: { ok: false as boolean, erro: undefined as string | undefined, pulado: undefined as boolean | undefined }, whatsapp: { ok: false as boolean, erro: undefined as string | undefined, pulado: undefined as boolean | undefined } };
 
@@ -144,12 +143,10 @@ async function notificarAcessoMembros(
   }
 
   try {
-    // Quem nunca logou antes ainda não tem senha nenhuma -- "não precisa de
-    // senha" e o link direto de /login confundem e levam a nada. Achado
-    // 13/11/2026 com a Karina.
-    const mensagem = primeiroAcesso
-      ? `Oi${primeiroNome ? ', ' + primeiroNome : ''}! 💛\n\nTe mandamos um e-mail com o link pra você criar sua senha e acessar a área de membros da *${produtoNome}*. É só abrir o e-mail e clicar no link — ele vai te levar direto pra tela de criar sua senha.\n\nNão achou o e-mail? Olha também a caixa de spam/promoções 🙏`
-      : `Oi${primeiroNome ? ', ' + primeiroNome : ''}! 💛\n\nSeu acesso à *${produtoNome}* já está liberado. Te mandamos um e-mail em *${email}* com o link direto pra entrar na área de membros — é só clicar, não precisa de senha.\n\nNão achou o e-mail? Olha também a caixa de spam/promoções. Login direto: ${siteUrl}/login`;
+    // O link estável (/api/entrar-direto) sempre cai na tela de redefinir
+    // senha agora (pedido do Pedro, 04/12/2026) -- "não precisa de senha"
+    // deixou de ser verdade pra todo mundo, não só pra quem nunca logou.
+    const mensagem = `Oi${primeiroNome ? ', ' + primeiroNome : ''}! 💛\n\nTe mandamos um e-mail com o link pra você criar sua senha e acessar a área de membros da *${produtoNome}*. É só abrir o e-mail e clicar no link — ele vai te levar direto pra tela de criar sua senha.\n\nNão achou o e-mail? Olha também a caixa de spam/promoções 🙏`;
     // Pedido do Pedro (09/11/2026): aviso de acesso liberado sai pelo
     // número do financeiro, igual cobrança/pagamento/contrato -- não pelo
     // pool genérico. Mesmo padrão de supabase/functions/enviar-cobranca.
@@ -237,10 +234,10 @@ serve(async (req) => {
       return respond(502, { error: (data as { error?: string })?.error || `Falha ao liberar acesso na Área de Membros (HTTP ${resp.status})` });
     }
 
-    // data.loginUrl (magic link do Supabase) só serve de sinal de primeiro
-    // acesso aqui -- quem de fato vai pro e-mail/WhatsApp é o link estável
-    // de /api/entrar-direto, que não expira em 1h.
-    const primeiroAcesso = (data.loginUrl as string).includes('reset-password');
+    // data.loginUrl (magic link do Supabase) só prova que a Área de Membros
+    // conseguiu provisionar o acesso -- quem de fato vai pro e-mail/WhatsApp
+    // é o link estável de /api/entrar-direto, que não expira em 1h e sempre
+    // cai em redefinir senha.
     const linkEstavel = await entrarDiretoUrl(email, areaMembrosKey);
 
     const { error: updateError } = await supabase
@@ -254,7 +251,6 @@ serve(async (req) => {
       nome,
       whatsapp,
       loginUrl: linkEstavel,
-      primeiroAcesso,
       produtoNome: PRODUTO_NOME[aluno.produto as string] ?? 'Área de Membros',
       enviarEmail: enviarEmail !== false,
       enviarWhatsapp: enviarWhatsapp !== false,
