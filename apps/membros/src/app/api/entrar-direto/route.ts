@@ -47,8 +47,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/login?error=link_invalido`)
   }
 
-  const primeiroAcesso = !data.user?.last_sign_in_at
-  const destino = primeiroAcesso ? '/reset-password' : '/mentoria-nps'
+  // Pedido do Pedro (04/12/2026): esse link e o "ultimo recurso" pra quem
+  // nao consegue entrar -- sempre cai na tela de redefinir senha, nunca
+  // decide sozinho mandar direto pro hub. (Antes decidia por last_sign_in_at,
+  // mas isso e so "ja clicou nesse link alguma vez", nao "tem uma senha que
+  // lembra" -- qualquer clique anterior, inclusive de teste, ja destravava.)
+  const destino = '/reset-password'
 
   const cookieStore = await cookies()
   const supabase = createServerClient(
