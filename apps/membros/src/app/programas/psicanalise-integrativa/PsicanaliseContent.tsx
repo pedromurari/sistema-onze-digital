@@ -19,10 +19,14 @@
  * duas fontes de preço é a receita pra anunciar valor que a gente não cobra.
  */
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { CertificadoAnimado } from '@/components/marketing/CertificadoAnimado'
 import Image from 'next/image'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+// Visual do Seu Ano 2027 (04/12/2026): mesmas animações, só a roupa muda.
+import {
+  AnimacoesSempre, BordaFeixe, CartaoHolofote, Contador, Reveal, TextoDourado, TituloRevelado,
+} from '@/app/workshop/seu-ano-2027/animacoes'
 import {
   Award,
   Brain,
@@ -227,36 +231,11 @@ const DEPOIMENTOS = [
 
 /* ── Utilidades visuais ────────────────────────────────────────────────── */
 
-function Reveal({
-  children,
-  className = '',
-  style,
-}: {
-  children: React.ReactNode
-  className?: string
-  style?: React.CSSProperties
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-80px' as `${number}px` })
-  const reduce = useReducedMotion()
-  return (
-    <motion.div
-      ref={ref}
-      className={className}
-      style={style}
-      initial={{ opacity: 0, y: reduce ? 0 : 14 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  )
-}
 
 /** Faixa de credenciamento. Aparece duas vezes na página de origem. */
-function BlocoMec({ comRodape = true }: { comRodape?: boolean }) {
+function BlocoMec({ comRodape = true, comMoldura = true }: { comRodape?: boolean; comMoldura?: boolean }) {
   return (
-    <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+    <div className={comMoldura ? 'fds-card' : ''} style={{ padding: 'var(--fds-8)' }}>
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <GraduationCap className="h-10 w-10 shrink-0" style={{ color: 'var(--fds-accent)' }} />
         <div>
@@ -371,13 +350,15 @@ export function PsicanaliseContent() {
   const [video, setVideo] = useState<string | null>(null)
 
   return (
+    <AnimacoesSempre>
     <div className="fds">
       <FaixaBlack tipo="topo" />
       {/* ══ ABERTURA ═══════════════════════════════════════════════════ */}
       {/* Com a faixa no topo, ela já empurra a página pra baixo do menu fixo:
           o respiro de abertura vira o normal, senão sobra espaço vazio. */}
-      <section className="fds-band--deep" style={{ paddingTop: BLACK_ATIVA ? 'var(--fds-12)' : 'var(--fds-30)', paddingBottom: 'var(--fds-24)' }}>
-        <div className="fds-wrap">
+      <section className="fds-band--deep relative overflow-hidden" style={{ paddingTop: BLACK_ATIVA ? 'var(--fds-12)' : 'var(--fds-30)', paddingBottom: 'var(--fds-24)' }}>
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 45% at 30% 0%, rgba(255,184,0,0.08), transparent 70%)' }} />
+        <div className="fds-wrap relative">
           <Reveal>
             <p className="fds-eyebrow block">{BLACK_ATIVA ? 'Black IDM · Black Friday liberada' : 'Formação reconhecida'}</p>
             <p className="fds-meta mt-4">
@@ -386,9 +367,7 @@ export function PsicanaliseContent() {
                 : 'Matrículas abertas · Turmas iniciando todo mês'}
             </p>
 
-            <h1 className="fds-display mt-8 max-w-4xl">
-              Desperte o Psicanalista que há <span className="fds-accent">dentro de você</span>
-            </h1>
+            <TituloRevelado texto="Desperte o Psicanalista que há" destaque="dentro de você" className="fds-display mt-8 max-w-4xl" />
 
             <p className="fds-lead mt-8">
               <strong style={{ color: 'var(--fds-ink)' }}>
@@ -400,12 +379,14 @@ export function PsicanaliseContent() {
           </Reveal>
 
           <Reveal className="mt-12" style={{ maxWidth: 760 }}>
-            <BlocoMec />
+            <BordaFeixe raio={12}>
+              <BlocoMec comMoldura={false} />
+            </BordaFeixe>
           </Reveal>
 
           <Reveal className="mt-12">
             <h2 className="fds-h2 max-w-3xl">
-              Sua vida está prestes a tomar um <span className="fds-accent">novo rumo</span>
+              Sua vida está prestes a tomar um <TextoDourado>novo rumo</TextoDourado>
             </h2>
             <p className="fds-lead mt-6">
               Descubra como acessar o poder do inconsciente, dominar suas emoções e transformar
@@ -441,7 +422,7 @@ export function PsicanaliseContent() {
           <Reveal>
             <p className="fds-eyebrow block">A formação</p>
             <h2 className="fds-h2 mt-4 max-w-4xl">
-              Formação em <span className="fds-accent">Psicanálise Clínica Integrativa</span>
+              Formação em <TextoDourado>Psicanálise Clínica Integrativa</TextoDourado>
             </h2>
             <p className="fds-lead mt-6">
               Uma jornada completa de transformação pessoal e profissional baseada no método
@@ -453,17 +434,17 @@ export function PsicanaliseContent() {
 
           <div className="mt-16 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: 'var(--fds-line)' }}>
             {DESTAQUES.map(({ icone: Icone, titulo, texto }) => (
-              <div key={titulo} style={{ background: 'var(--fds-bg)', padding: 'var(--fds-8)' }}>
+              <CartaoHolofote key={titulo} style={{ background: 'var(--fds-bg)', padding: 'var(--fds-8)' }}>
                 <Icone className="h-5 w-5" style={{ color: 'var(--fds-accent)' }} />
                 <h3 className="fds-h3 mt-6" style={{ fontSize: '1.25rem' }}>{titulo}</h3>
                 <p className="fds-small mt-3">{texto}</p>
-              </div>
+              </CartaoHolofote>
             ))}
           </div>
 
           <Reveal className="mt-24">
             <h2 className="fds-h2 max-w-3xl">
-              Por que escolher a <span className="fds-accent">Psicanálise Integrativa</span>
+              Por que escolher a <TextoDourado>Psicanálise Integrativa</TextoDourado>
             </h2>
             <div className="fds-list mt-10" style={{ maxWidth: 820 }}>
               {POR_QUE.map(({ titulo, texto }) => (
@@ -489,7 +470,7 @@ export function PsicanaliseContent() {
           <Reveal>
             <p className="fds-eyebrow block">Conteúdo do curso</p>
             <h2 className="fds-h2 mt-4 max-w-4xl">
-              Quatro arcos, do básico ao <span className="fds-accent">domínio completo</span>
+              Quatro arcos, do básico ao <TextoDourado>domínio completo</TextoDourado>
             </h2>
             <p className="fds-lead mt-6">
               Uma jornada estruturada em 4 arcos fundamentais que levarão você do básico ao
@@ -510,7 +491,7 @@ export function PsicanaliseContent() {
 
           <div className="mt-16 grid gap-px md:grid-cols-2" style={{ background: 'var(--fds-line)' }}>
             {ARCOS.map(({ numero, titulo, icone: Icone, topicos }) => (
-              <div key={numero} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-12)' }}>
+              <CartaoHolofote key={numero} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-12)' }}>
                 <div className="flex items-center gap-4">
                   <span className="fds-meta" style={{ color: 'var(--fds-accent)' }}>{numero}</span>
                   <Icone className="h-5 w-5" style={{ color: 'var(--fds-ink-3)' }} />
@@ -524,7 +505,7 @@ export function PsicanaliseContent() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </CartaoHolofote>
             ))}
           </div>
 
@@ -545,7 +526,7 @@ export function PsicanaliseContent() {
           <Reveal>
             <p className="fds-eyebrow block">{BLACK_ATIVA ? 'Bônus da Black IDM' : 'Bônus exclusivos'}</p>
             <h2 className="fds-h2 mt-4 max-w-3xl">
-              Garanta hoje e receba <span className="fds-accent">grátis</span>
+              Garanta hoje e receba <TextoDourado>grátis</TextoDourado>
             </h2>
             <p className="fds-lead mt-6">
               Além da formação completa, você recebe bônus especiais que potencializam ainda mais
@@ -573,7 +554,7 @@ export function PsicanaliseContent() {
             <div>
               <p className="fds-meta">Valor total dos bônus</p>
               <p className="fds-h2 mt-3">
-                <span className="fds-accent">R$ 3.280,00</span>
+                <TextoDourado>R$ 3.280,00</TextoDourado>
               </p>
             </div>
             <div className="flex items-start gap-3" style={{ maxWidth: 420 }}>
@@ -594,7 +575,7 @@ export function PsicanaliseContent() {
           <Reveal>
             <p className="fds-eyebrow block">Black IDM · Investimento</p>
             <h2 className="fds-h2 mt-4 max-w-3xl">
-              Black Friday liberada na <span className="fds-accent">formação</span>
+              Black Friday liberada na <TextoDourado>formação</TextoDourado>
             </h2>
             <p className="fds-lead mt-6">
               Durante a Black IDM, a formação sai com mais de 52% de desconto sobre o valor de
@@ -613,15 +594,16 @@ export function PsicanaliseContent() {
             <div>
               <p className="fds-meta">Preço Black IDM</p>
               <p className="fds-display mt-3" style={{ fontSize: 'clamp(2.5rem, 6vw, 4rem)' }}>
-                <span className="fds-accent">R$ 1.500,00</span>
+                <TextoDourado>R$ 1.500,00</TextoDourado>
               </p>
               <p className="fds-small mt-2">à vista no PIX · ou 15x R$ 139,00 no boleto</p>
             </div>
           </Reveal>
 
           <div className="mt-16 grid gap-px md:grid-cols-3" style={{ background: 'var(--fds-line)' }}>
-            {PAGAMENTOS.map(({ icone: Icone, titulo, valor, texto, total, itens, melhor }) => (
-              <div key={titulo} style={{ background: 'var(--fds-surface)', padding: 'var(--fds-8)' }}>
+            {PAGAMENTOS.map(({ icone: Icone, titulo, valor, texto, total, itens, melhor }) => {
+              const conteudo = (
+              <CartaoHolofote className="h-full" style={{ background: 'var(--fds-surface)', padding: 'var(--fds-8)' }}>
                 <div className="flex items-center justify-between gap-4">
                   <Icone className="h-5 w-5" style={{ color: melhor ? 'var(--fds-accent)' : 'var(--fds-ink-3)' }} />
                   {melhor && <span className="fds-badge" style={{ color: 'var(--fds-accent)' }}>Melhor oferta</span>}
@@ -640,8 +622,12 @@ export function PsicanaliseContent() {
                     </li>
                   ))}
                 </ul>
-              </div>
-            ))}
+              </CartaoHolofote>
+              )
+              return melhor
+                ? <BordaFeixe key={titulo} raio={2} className="h-full">{conteudo}</BordaFeixe>
+                : <div key={titulo} className="h-full">{conteudo}</div>
+            })}
           </div>
 
           <Reveal className="mt-16">
@@ -736,7 +722,7 @@ export function PsicanaliseContent() {
               {NUMEROS.map(({ icone: Icone, numero, rotulo }) => (
                 <div key={rotulo} style={{ background: 'var(--fds-bg)', padding: 'var(--fds-8)' }}>
                   <Icone className="h-4 w-4" style={{ color: 'var(--fds-ink-4)' }} />
-                  <p className="fds-h2 mt-6" style={{ fontSize: '2.5rem' }}>{numero}</p>
+                  <p className="fds-h2 mt-6" style={{ fontSize: '2.5rem' }}><Contador valor={numero} /></p>
                   <p className="fds-meta mt-3">{rotulo}</p>
                 </div>
               ))}
@@ -751,7 +737,7 @@ export function PsicanaliseContent() {
           <Reveal>
             <p className="fds-eyebrow block">Depoimentos</p>
             <h2 className="fds-h2 mt-4 max-w-3xl">
-              O que dizem nossos <span className="fds-accent">alunos</span>
+              O que dizem nossos <TextoDourado>alunos</TextoDourado>
             </h2>
             <p className="fds-lead mt-6">
               Histórias reais de transformação e sucesso profissional através da nossa formação em
@@ -761,10 +747,12 @@ export function PsicanaliseContent() {
 
           <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {DEPOIMENTOS.map(({ id, frase }) => (
-              <button
+              <motion.button
                 key={id}
                 type="button"
                 onClick={() => setVideo(id)}
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 className="fds-card group text-left"
                 style={{ padding: 'var(--fds-4)' }}
                 aria-label={`Ver depoimento: ${frase}`}
@@ -776,7 +764,7 @@ export function PsicanaliseContent() {
                     width={480}
                     height={270}
                     unoptimized
-                    className="h-72 w-full object-cover object-top transition-opacity group-hover:opacity-80"
+                    className="h-72 w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <span
                     className="absolute inset-0 flex items-center justify-center"
@@ -794,7 +782,7 @@ export function PsicanaliseContent() {
                   &ldquo;{frase}&rdquo;
                 </p>
                 <p className="fds-meta mt-4">Aluno IDM · Ver depoimento</p>
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
@@ -803,15 +791,15 @@ export function PsicanaliseContent() {
       {/* ══ FECHAMENTO ═════════════════════════════════════════════════ */}
       <FaixaBlack tipo="fechamento" compacta />
       <section className="fds-band--deep" style={{ paddingBlock: 'var(--fds-24)' }}>
-        <div className="fds-wrap">
+        <Reveal className="fds-wrap">
           <h2 className="fds-h2 max-w-3xl">
-            Comece agora a <span className="fds-accent">transformar sua vida</span>
+            Comece agora a <TextoDourado>transformar sua vida</TextoDourado>
           </h2>
           <div className="mt-10 flex flex-wrap items-center gap-6">
             <LeadWhatsappCta texto="Quero transformar minha vida" />
             <p className="fds-meta">{BLACK_ATIVA ? 'Black IDM · condição de Black Friday por tempo limitado' : 'Matrículas abertas · Turmas iniciando todo mês'}</p>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Vídeo do depoimento: só monta quando alguém clica, pra página não
@@ -848,5 +836,6 @@ export function PsicanaliseContent() {
         </div>
       )}
     </div>
+    </AnimacoesSempre>
   )
 }
