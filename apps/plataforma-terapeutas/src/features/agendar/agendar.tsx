@@ -133,7 +133,7 @@ export function Agendar({ dados }: { dados: DadosAgenda }) {
                     type='button'
                     onClick={() => setDia(d)}
                     className={cn(
-                      'shrink-0 rounded-2xl border-2 px-3.5 py-2.5 text-sm capitalize transition',
+                      'shrink-0 rounded-2xl border-2 px-3.5 py-2.5 text-sm transition',
                       dia === d ? 'border-[#2F4A6D] bg-[#EAEEF5] font-semibold' : 'border-[#E6E0D6] hover:border-[#9FB3CF]'
                     )}
                   >
