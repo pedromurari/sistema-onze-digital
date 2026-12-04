@@ -8,8 +8,8 @@ import { DivaContent } from './DivaContent'
 import { TerapeutasDiva, type TerapeutaPublico } from './TerapeutasDiva'
 import { createSistema11Client } from '@/lib/sistema11'
 
-// Terapeuta aprovado, foto ou bio nova no CRM aparece aqui em até 5 min.
-export const revalidate = 300
+// Terapeuta aprovado, foto ou bio nova no CRM aparece aqui em até 1 min.
+export const revalidate = 60
 
 async function buscarTerapeutas(): Promise<TerapeutaPublico[]> {
   // Só colunas públicas: Pix, WhatsApp e dados de pagamento ficam no CRM.
