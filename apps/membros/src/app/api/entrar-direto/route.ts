@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { marcarAcessoNoCrm } from '@/lib/sistema11'
 
 const encoder = new TextEncoder()
 
@@ -73,6 +74,10 @@ export async function GET(request: NextRequest) {
   if (verifyError) {
     return NextResponse.redirect(`${origin}/login?error=link_invalido`)
   }
+
+  // Esse fluxo nunca passa por /api/auth/callback (nao ha redirect hospedado
+  // do Supabase no meio), entao e aqui que marca o "realmente acessou" no CRM.
+  await marcarAcessoNoCrm(email)
 
   return NextResponse.redirect(`${origin}${destino}`)
 }
