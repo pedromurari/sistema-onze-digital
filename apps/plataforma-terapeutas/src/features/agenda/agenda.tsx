@@ -13,6 +13,7 @@ import { supabaseConfigurado } from '@/lib/supabase/config';
 import { STATUS_SESSAO, useClientes, useSessoesPeriodo, type SessaoAgenda } from '@/features/clientes/dados';
 import { DialogoSessao } from '@/features/clientes/dialogos';
 import { DialogoConectarDiva } from './conectar-diva';
+import { LinkAgendamento } from './link-agendamento';
 import { toast } from 'sonner';
 import { DivaExpirou, useConexaoDiva, useDesconectarDiva, usePainelDiva, useSalvarDisponibilidadeDiva, type SessaoDiva } from './diva';
 
@@ -130,7 +131,7 @@ export function Agenda() {
         ini,
         fim: Math.max(ini + 20, minutos(horaSP(s.fim))),
         titulo: s.clientes?.nome ?? 'Compromisso',
-        detalhe: `${horaSP(s.inicio)} · ${STATUS_SESSAO[s.status]}`,
+        detalhe: `${horaSP(s.inicio)} · ${STATUS_SESSAO[s.status]}${(s as { origem?: string }).origem === 'link' ? ' · pelo link' : ''}`,
         tipo: 'propria',
         status: s.status,
         sessao: s
@@ -360,6 +361,7 @@ export function Agenda() {
         </Card>
 
         <div className='flex flex-col gap-4'>
+          <LinkAgendamento />
           <Card>
             <CardHeader>
               <CardTitle className='flex items-center gap-2 text-base'>

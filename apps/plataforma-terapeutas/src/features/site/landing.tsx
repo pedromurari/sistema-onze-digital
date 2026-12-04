@@ -413,8 +413,7 @@ const FUNCOES = [
   {
     icone: IconCalendarEvent,
     titulo: 'Agenda com link de agendamento',
-    emBreve: true,
-    texto: 'O cliente escolhe o horário livre e marca sozinho pelo seu link. Confirmação e lembrete saem pelo WhatsApp, sem você digitar nada.',
+    texto: 'O cliente escolhe o horário livre e marca sozinho pelo seu link, já preenchendo os próprios dados. A ficha e a sessão entram na sua agenda.',
     grande: false
   },
   {
@@ -722,7 +721,7 @@ function Comparativo() {
 /* ------------------------------------------------------------------ */
 
 function Planos() {
-  const incluso = ['Agenda e ficha de cada cliente', 'Cobrança por Pix direto na sua conta', 'Link da bio com 2 layouts', 'Guardião de dados', 'Agenda do Divã IDM, para quem atende por lá', 'Novidades sem custo extra: link de agendamento, lembretes no WhatsApp, cartão e nota fiscal'];
+  const incluso = ['Agenda e ficha de cada cliente', 'Cobrança por Pix direto na sua conta', 'Link da bio com 2 layouts', 'Guardião de dados', 'Agenda do Divã IDM, para quem atende por lá', 'Link de agendamento para o cliente marcar sozinho', 'Novidades sem custo extra: lembretes no WhatsApp e nota fiscal'];
   return (
     <section id='planos' className='py-24'>
       <div className='mx-auto max-w-6xl px-5'>
