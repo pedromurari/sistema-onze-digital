@@ -244,11 +244,20 @@ export function Contador({ valor }: { valor: string }) {
   const inView = useInView(ref, { once: true })
   const [atual, setAtual] = useState(0)
   const alvo = m ? Number(m[2]) : 0
+  const temNumero = !!m
+  // Só valores primitivos nas dependências: o `m` do regex é um array novo a
+  // cada render, e com ele aqui o efeito parava e recomeçava a contagem a
+  // cada número atualizado -- travava em "+2" e "0 anos" (bug de 04/12/2026).
   useEffect(() => {
-    if (!inView || !m) return
-    const c = animate(0, alvo, { duration: 1.8, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => setAtual(Math.round(v)) })
-    return () => c.stop()
-  }, [inView, alvo, m])
+    if (!inView || !temNumero) return
+    const c = animate(0, alvo, {
+      duration: 1.8,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setAtual(Math.round(v)),
+      onComplete: () => setAtual(alvo),
+    })
+    return () => { c.stop(); setAtual(alvo) }
+  }, [inView, alvo, temNumero])
   if (!m) return <span>{valor}</span>
   return <span ref={ref}>{m[1]}{atual}{m[3]}</span>
 }
