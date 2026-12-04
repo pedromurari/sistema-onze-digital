@@ -85,7 +85,7 @@ export default async function PractitionerPnlPage() {
           { q: 'Esse certificado me permite atuar como profissional de PNL?', a: 'Sim — o certificado de Practitioner é o primeiro nível reconhecido internacionalmente na carreira de PNL, usado tanto para uso pessoal quanto para quem quer atender ou aplicar em coaching, vendas e liderança.' },
           { q: 'Preciso de formação anterior em psicologia ou terapia?', a: 'Não. A formação foi desenhada pra quem está começando do zero em PNL — profissional de saúde, coach, líder ou qualquer pessoa interessada em entender e mudar seus próprios padrões.' },
           { q: 'As aulas são ao vivo ou gravadas?', a: 'As aulas ficam gravadas na plataforma, no seu ritmo. Eventuais encontros ao vivo de prática são avisados com antecedência.' },
-          { q: 'Tem garantia de reembolso?', a: 'Garantia de 7 dias. Se não fizer sentido pra você, devolvemos o valor investido.' },
+          { q: 'Tem garantia de reembolso?', a: 'Garantia de 7 dias a partir da compra. Se não fizer sentido pra você nesse prazo, devolvemos o valor investido.' },
         ]}
       />
 

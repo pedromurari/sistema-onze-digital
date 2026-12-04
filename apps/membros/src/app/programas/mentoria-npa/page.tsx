@@ -85,7 +85,7 @@ export default async function MentoriaNpaPage() {
           { q: 'Preciso saber matemática ou ter formação anterior?', a: 'Não. O NPA ensina o cálculo passo a passo — qualquer pessoa consegue acompanhar, mesmo sem nenhuma base em numerologia.' },
           { q: 'É só pra uso pessoal ou posso atender outras pessoas?', a: 'As duas coisas. Muita gente começa aplicando em si e na família, e depois usa a mesma leitura em atendimento — a Mentoria NPS é o passo seguinte pra quem quer profissionalizar isso.' },
           { q: 'O curso gravado fica disponível pra sempre?', a: 'Sim, enquanto você tiver acesso ativo à mentoria você pode rever as aulas quantas vezes quiser.' },
-          { q: 'Tem garantia?', a: 'Garantia de 7 dias — se não fizer sentido pra você, devolvemos o valor.' },
+          { q: 'Tem garantia?', a: 'Garantia de 7 dias a partir da compra: se não fizer sentido pra você nesse prazo, devolvemos o valor.' },
         ]}
       />
 

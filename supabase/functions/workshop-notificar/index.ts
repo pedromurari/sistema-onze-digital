@@ -82,7 +82,7 @@ function emailHtml(titulo: string, paragrafos: string[], botao?: { texto: string
 <p style="margin:0 0 8px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#C8A96E">Instituto Despertamente</p>
 <h1 style="margin:0 0 24px;font-family:Georgia,serif;font-weight:normal;font-size:26px;color:#E8D29A">${titulo}</h1>
 ${ps}${btn}
-<p style="margin:24px 0 0;font-size:13px;color:#9C9284">Garantia de 7 dias: se não for para você, devolvemos o valor.</p>
+<p style="margin:24px 0 0;font-size:13px;color:#9C9284">Garantia de 7 dias a partir da data da compra: mudou de ideia nesse prazo, devolvemos o valor.</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 

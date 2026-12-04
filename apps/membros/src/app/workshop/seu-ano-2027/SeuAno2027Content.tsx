@@ -227,7 +227,7 @@ export function SeuAno2027Content() {
                 <div className="mt-7"><Cta largo /></div>
                 <div className="mt-6 flex items-start gap-3">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
-                  <p className="fds-small">Garantia de 7 dias: participou e não era para você, devolvemos.</p>
+                  <p className="fds-small">Garantia de 7 dias a partir da compra: mudou de ideia, devolvemos.</p>
                 </div>
               </div>
             </Reveal>
@@ -444,8 +444,8 @@ export function SeuAno2027Content() {
               <div className="mt-8 flex items-start gap-3" style={{ maxWidth: 440 }}>
                 <ShieldCheck className="mt-1 h-4 w-4 shrink-0" style={{ color: 'var(--fds-accent)' }} />
                 <p className="fds-small">
-                  <strong style={{ color: 'var(--fds-ink)' }}>Garantia de 7 dias.</strong> Participou e não era para você? Devolvemos
-                  o valor, sem precisar explicar.
+                  <strong style={{ color: 'var(--fds-ink)' }}>Garantia de 7 dias a partir da compra.</strong> Mudou de ideia nesse prazo?
+                  Devolvemos o valor, sem precisar explicar.
                 </p>
               </div>
               <p className="fds-meta mt-6">As inscrições fecham no sábado, 12/12, às 12h.</p>

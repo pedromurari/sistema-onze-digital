@@ -495,7 +495,7 @@ export default function WorkshopCheckout() {
             </div>
           )}
           <p style={{ marginTop: 16 }} className="wck-muted">O link da transmissão chega por e-mail e WhatsApp antes do encontro.</p>
-          <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> Garantia de {ed.garantia_dias} dias: se não for para você, devolvemos o valor.</div>
+          <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> Garantia de {ed.garantia_dias} dias a partir da compra: mudou de ideia nesse prazo, devolvemos o valor.</div>
         </div>
       </div>
       {rodape}
@@ -580,7 +580,7 @@ export default function WorkshopCheckout() {
           {bumpLigado && <div className="wck-linha"><span>{ed.bump_nome}</span><span>+ {brl(ed.bump_valor_centavos ?? 0)}</span></div>}
         </div>
         <div className="wck-total"><span className="wck-muted">Total</span><span className="serif">{brl(total)}</span></div>
-        <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> <span><b style={{ color: 'var(--ink)' }}>Garantia de {ed.garantia_dias} dias.</b> Participou e não era para você? Devolvemos o valor.</span></div>
+        <div className="wck-garantia"><ShieldCheck className="h-4 w-4" /> <span><b style={{ color: 'var(--ink)' }}>Garantia de {ed.garantia_dias} dias a partir da compra.</b> Mudou de ideia nesse prazo? Devolvemos o valor.</span></div>
         </div>
       </div>
     </aside>
