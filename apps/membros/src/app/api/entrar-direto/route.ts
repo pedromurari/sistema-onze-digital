@@ -1,14 +1,23 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 const encoder = new TextEncoder()
 
 // Link estável de acesso (sem expirar em 1h como o magic link puro do Supabase)
-// -- pedido do Pedro (30/11/2026) depois do link de acesso expirar antes do
-// aluno abrir o e-mail algumas vezes. A chave aqui nunca expira (é HMAC do
+// -- pedido do Pedro (30/11/2026). A chave aqui nunca expira (é HMAC do
 // e-mail com CRIAR_USUARIO_API_KEY, mesmo segredo que já protege
-// /api/liberar-acesso); o link curto de verdade (Supabase) só é gerado na
-// hora do clique, então o 1h dele nunca chega a correr contra o aluno.
+// /api/liberar-acesso).
+//
+// Achado 04/12/2026 com a Cristina: redirecionar o navegador pro /verify do
+// Supabase e dali pro nosso /api/auth/callback NÃO funciona pra link gerado
+// via admin.generateLink -- o Supabase devolve os tokens no fragmento da URL
+// (#access_token=...), e fragmento nunca chega no servidor (só em JS no
+// navegador). Nosso callback só sabe ler ?code=, então sempre caía em
+// link_invalido. Resolvido verificando o token_hash direto aqui no servidor
+// (verifyOtp) e setando o cookie de sessão na mão -- sem passar pelo
+// redirect do Supabase nenhuma vez.
 async function hmacHex(value: string, secret: string) {
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const bytes = await crypto.subtle.sign('HMAC', key, encoder.encode(value))
@@ -31,22 +40,39 @@ export async function GET(request: NextRequest) {
   }
 
   const admin = createAdminClient()
+  const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
 
-  // Precheck: só pra saber se a pessoa já logou de verdade alguma vez --
-  // generateLink não loga ninguém nem manda e-mail, é seguro chamar 2x.
-  const precheck = await admin.auth.admin.generateLink({ type: 'magiclink', email })
-  const primeiroAcesso = !precheck.data?.user?.last_sign_in_at
-
-  const next = primeiroAcesso ? '/reset-password' : '/mentoria-nps'
-  const { data, error } = await admin.auth.admin.generateLink({
-    type: 'magiclink',
-    email,
-    options: { redirectTo: `${origin}/api/auth/callback?next=${next}` },
-  })
-
-  if (error || !data?.properties?.action_link) {
+  if (error || !data?.properties?.hashed_token) {
     return NextResponse.redirect(`${origin}/login?error=link_invalido`)
   }
 
-  return NextResponse.redirect(data.properties.action_link)
+  const primeiroAcesso = !data.user?.last_sign_in_at
+  const destino = primeiroAcesso ? '/reset-password' : '/mentoria-nps'
+
+  const cookieStore = await cookies()
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() { return cookieStore.getAll() },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, options)
+          )
+        },
+      },
+    }
+  )
+
+  const { error: verifyError } = await supabase.auth.verifyOtp({
+    type: 'magiclink',
+    token_hash: data.properties.hashed_token,
+  })
+
+  if (verifyError) {
+    return NextResponse.redirect(`${origin}/login?error=link_invalido`)
+  }
+
+  return NextResponse.redirect(`${origin}${destino}`)
 }
