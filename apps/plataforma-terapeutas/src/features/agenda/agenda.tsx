@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import Link from 'next/link';
 import { IconCalendarCheck, IconChevronLeft, IconChevronRight, IconPlugConnected, IconPlus, IconRefresh } from '@tabler/icons-react';
 import PageContainer from '@/components/layout/page-container';
@@ -232,9 +233,12 @@ export function Agenda() {
       pageTitle='Agenda'
       pageDescription='Suas sessões e as do Divã IDM na mesma semana.'
       pageHeaderAction={
-        <Button onClick={() => setDialogo({})} disabled={!supabaseConfigurado}>
-          <IconPlus /> Nova sessão
-        </Button>
+        <>
+          <BotaoAjuda artigo='agenda' className='h-9' />
+          <Button onClick={() => setDialogo({})} disabled={!supabaseConfigurado}>
+            <IconPlus /> Nova sessão
+          </Button>
+        </>
       }
     >
       <div className='grid gap-4 xl:grid-cols-[1fr_300px]'>

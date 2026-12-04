@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -75,7 +76,7 @@ export function Conectores() {
   const mostrarForm = !conectado || editando;
 
   return (
-    <PageContainer pageTitle='Conectores' pageDescription='Ligue a sua conta para receber. O dinheiro vai direto para você, a Despertaweb não passa a mão nele.'>
+    <PageContainer pageTitle='Conectores' pageDescription='Ligue a sua conta para receber. O dinheiro vai direto para você, a Despertaweb não passa a mão nele.' pageHeaderAction={<BotaoAjuda artigo='conectores' className='h-9' />}>
       <div className='grid gap-4 lg:grid-cols-2'>
         <Card>
           <CardHeader>

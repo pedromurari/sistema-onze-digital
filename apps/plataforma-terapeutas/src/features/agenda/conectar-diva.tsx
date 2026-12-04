@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -40,6 +41,7 @@ export function DialogoConectarDiva({ aberto, aoFechar }: { aberto: boolean; aoF
             <DialogDescription>
               Use o mesmo WhatsApp e PIN do seu painel do Divã. As sessões vendidas pelo Divã passam a aparecer na sua agenda.
             </DialogDescription>
+            <BotaoAjuda artigo='diva' className='w-fit' />
           </DialogHeader>
           <div className='grid gap-1.5'>
             <Label htmlFor='d-wpp'>WhatsApp</Label>

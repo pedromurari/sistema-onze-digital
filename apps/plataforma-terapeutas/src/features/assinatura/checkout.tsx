@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { IconArrowLeft, IconBarcode, IconCheck, IconCopy, IconCreditCard, IconLock, IconQrcode } from '@tabler/icons-react';
@@ -246,6 +247,9 @@ export function Checkout() {
                 </Link>
                 <h1 className='font-titulo mt-3 text-4xl md:text-5xl'>Falta pouco.</h1>
                 <p className='mt-2 text-[#5C6B8A]'>Escolha o plano, preencha os seus dados e pague com Pix, boleto ou cartão.</p>
+                <Link href='/ajuda/assinatura' target='_blank' className='mt-2 inline-block text-sm text-[#2F4A6D] underline'>
+                  Como funciona a assinatura, a renovação e o cancelamento
+                </Link>
               </div>
 
               <div className='grid gap-3 sm:grid-cols-3'>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { IconArrowDown, IconArrowUp, IconCamera, IconCopy, IconExternalLink, IconPlus, IconTrash } from '@tabler/icons-react';
@@ -150,9 +151,12 @@ export function EditorBio() {
       pageTitle='Link da bio'
       pageDescription='Uma página com seus links para colocar na bio do Instagram.'
       pageHeaderAction={
-        <Button onClick={salvar} disabled={salvando || atual.isLoading}>
-          {salvando ? 'Salvando...' : 'Salvar'}
-        </Button>
+        <>
+          <BotaoAjuda artigo='link-da-bio' className='h-9' />
+          <Button onClick={salvar} disabled={salvando || atual.isLoading}>
+            {salvando ? 'Salvando...' : 'Salvar'}
+          </Button>
+        </>
       }
     >
       {atual.isLoading ? (

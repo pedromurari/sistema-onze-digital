@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -271,6 +272,7 @@ export function FichaCliente({ id }: { id: string }) {
             </p>
           </div>
           <div className='flex flex-wrap gap-2'>
+            <BotaoAjuda artigo='clientes' className='h-9' />
             {wa && (
               <Button variant='outline' render={<a href={wa} target='_blank' rel='noreferrer' />} nativeButton={false}>
                 <IconBrandWhatsapp /> WhatsApp

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import { IconArrowRight, IconBook2, IconCheck, IconHeartHandshake, IconMessages, IconPlayerPlay, IconSparkles } from '@tabler/icons-react';
 import PageContainer from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -73,7 +74,7 @@ export function Sociedade() {
   const venceu = socio && !socio.ativa && socio.acesso_ate;
   const link = `/assinar?plano=sociedade-idm${data?.email ? `&email=${encodeURIComponent(data.email)}` : ''}`;
   return (
-    <PageContainer>
+    <PageContainer pageHeaderAction={<BotaoAjuda artigo='assinatura' rotulo='Como funciona a assinatura' className='h-9' />}>
       <div className='grid gap-6 lg:grid-cols-[1.4fr_1fr]'>
         <section className='relative overflow-hidden rounded-3xl bg-[linear-gradient(170deg,#101B2D_0%,#1F3352_65%,#2F4A6D_100%)] p-8 text-[#FBF7F2] md:p-12'>
           <div className='absolute -right-24 -bottom-40 size-[420px] rounded-full bg-[radial-gradient(circle,#F6C667_0%,#F2A68B_35%,transparent_65%)] opacity-35 blur-2xl' />

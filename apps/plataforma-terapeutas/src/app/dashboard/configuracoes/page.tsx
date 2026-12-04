@@ -5,6 +5,7 @@ export const metadata = { title: 'Configurações' };
 export default function Page() {
   return (
     <ModuloEmBreve
+      artigo='primeiros-passos'
       titulo='Configurações'
       descricao='Seus dados, sua assinatura e as preferências do consultório num lugar só.'
       icone='settings'

@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import { toast } from 'sonner';
 import { IconCheck, IconCircleDashed, IconCopy, IconShieldCheck } from '@tabler/icons-react';
 import PageContainer from '@/components/layout/page-container';
@@ -77,7 +78,7 @@ export function Guardiao() {
   const texto = declaracao(dados.data?.nome ?? '');
 
   return (
-    <PageContainer pageTitle='Guardião' pageDescription='O que a Despertaweb faz para proteger você e os seus clientes. Só o que já funciona de verdade.'>
+    <PageContainer pageTitle='Guardião' pageDescription='O que a Despertaweb faz para proteger você e os seus clientes. Só o que já funciona de verdade.' pageHeaderAction={<BotaoAjuda artigo='guardiao' className='h-9' />}>
       <div className='grid gap-4 lg:grid-cols-3'>
         <Card className='lg:col-span-2'>
           <CardHeader>

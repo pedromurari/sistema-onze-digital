@@ -5,6 +5,7 @@ export const metadata = { title: 'Meu site' };
 export default function Page() {
   return (
     <ModuloEmBreve
+      artigo='link-da-bio'
       titulo='Meu site'
       descricao='Você responde algumas perguntas sobre o seu trabalho e recebe um site profissional pronto, com o seu endereço.'
       icone='site'

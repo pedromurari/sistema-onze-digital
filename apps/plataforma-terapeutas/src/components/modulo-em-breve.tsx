@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import { IconArrowRight, IconCheck, IconClock } from '@tabler/icons-react';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
@@ -11,11 +12,13 @@ type Props = {
   itens?: string[];
   /** O que já dá para usar enquanto isso. */
   enquanto?: { texto: string; href: string; rotulo: string };
+  /** Artigo da central de ajuda que explica o assunto. */
+  artigo?: string;
 };
 
 // Prévia de uma função que ainda está em construção: mostra o que vem, sem
 // data prometida, e aponta o que já funciona hoje.
-export function ModuloEmBreve({ titulo, descricao, icone, itens = [], enquanto }: Props) {
+export function ModuloEmBreve({ titulo, descricao, icone, itens = [], enquanto, artigo }: Props) {
   const Icone = Icons[icone];
   return (
     <PageContainer>
@@ -61,6 +64,7 @@ export function ModuloEmBreve({ titulo, descricao, icone, itens = [], enquanto }
               </Link>
             </div>
           )}
+          {artigo && <BotaoAjuda artigo={artigo} rotulo='Entenda o assunto' className='w-fit' />}
         </aside>
       </div>
     </PageContainer>

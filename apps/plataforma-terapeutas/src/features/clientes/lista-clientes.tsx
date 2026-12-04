@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import { useRouter } from 'next/navigation';
 import { IconBrandWhatsapp, IconPlus, IconSearch, IconUsers } from '@tabler/icons-react';
 import PageContainer from '@/components/layout/page-container';
@@ -54,9 +55,12 @@ export function ListaClientes() {
       pageTitle='Clientes'
       pageDescription='A ficha de cada cliente, com sessões, pagamentos e anotações.'
       pageHeaderAction={
-        <Button onClick={() => setNovo(true)} disabled={!supabaseConfigurado}>
-          <IconPlus /> Novo cliente
-        </Button>
+        <>
+          <BotaoAjuda artigo='clientes' className='h-9' />
+          <Button onClick={() => setNovo(true)} disabled={!supabaseConfigurado}>
+            <IconPlus /> Novo cliente
+          </Button>
+        </>
       }
     >
       {!supabaseConfigurado ? (

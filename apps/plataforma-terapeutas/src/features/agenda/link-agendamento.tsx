@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { IconCopy, IconExternalLink, IconLink, IconPlus, IconTrash } from '@tabler/icons-react';
@@ -164,6 +165,7 @@ export function LinkAgendamento() {
           <SheetHeader>
             <SheetTitle>Link de agendamento</SheetTitle>
             <SheetDescription>Horários de Brasília. Sessões já marcadas ficam fora dos horários livres.</SheetDescription>
+            <BotaoAjuda artigo='agenda' rotulo='Como funciona o link' className='w-fit' />
           </SheetHeader>
           <div className='grid gap-5 px-4 pb-4'>
             <label className='flex items-center gap-3 text-sm'>

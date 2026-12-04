@@ -5,6 +5,7 @@ export const metadata = { title: 'Financeiro' };
 export default function Page() {
   return (
     <ModuloEmBreve
+      artigo='pagamentos'
       titulo='Financeiro'
       descricao='Tudo o que entrou e o que está em aberto, de todos os clientes, numa tela só.'
       icone='financeiro'

@@ -5,6 +5,7 @@ export const metadata = { title: 'Nota fiscal' };
 export default function Page() {
   return (
     <ModuloEmBreve
+      artigo='nota-fiscal'
       titulo='Nota fiscal'
       descricao='Pagou, a nota sai. Você conecta o seu emissor uma vez e a nota de serviço é emitida e enviada ao cliente.'
       icone='notaFiscal'

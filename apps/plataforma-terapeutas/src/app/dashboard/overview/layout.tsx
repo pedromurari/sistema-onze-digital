@@ -1,4 +1,5 @@
 import PageContainer from '@/components/layout/page-container';
+import { BotaoAjuda } from '@/components/botao-ajuda';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardFooter } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
@@ -78,6 +79,7 @@ export default async function OverViewLayout({
             <h2 className='text-2xl font-bold tracking-tight'>{titulo}</h2>
             <p className='text-muted-foreground text-sm'>{subtitulo}</p>
           </div>
+          <BotaoAjuda artigo='primeiros-passos' rotulo='Primeiros passos' className='h-9' />
           {!resumo && (
             <Badge variant='secondary' className='h-7 px-3'>
               Dados de demonstração
