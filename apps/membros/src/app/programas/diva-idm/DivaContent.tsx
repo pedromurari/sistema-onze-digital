@@ -2,6 +2,10 @@
 
 import { LeadWhatsappCta } from '@/components/marketing/LeadWhatsappModal'
 import { PlayerVSL } from '@/app/workshop/seu-ano-2027/PlayerVSL'
+import { FaixaLetreiro } from '@/components/marketing/FaixaLetreiro'
+import {
+  AnimacoesSempre, BordaFeixe, BotaoBrilho, CartaoHolofote, Reveal, TextoDourado, TituloRevelado,
+} from '@/app/workshop/seu-ano-2027/animacoes'
 /**
  * Página institucional do Divã IDM.
  *
@@ -20,8 +24,6 @@ import { PlayerVSL } from '@/app/workshop/seu-ano-2027/PlayerVSL'
  * é especialmente grave.
  */
 
-import { useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { Check, ArrowRight } from 'lucide-react'
 import {
   Accordion,
@@ -35,6 +37,10 @@ import {
 const AGENDAR_URL = '#terapeutas'
 const WA_URL =
   'https://wa.me/5511965781940?text=Olá! Quero saber mais sobre o Divã IDM (terapia).'
+
+// Letreiro (04/12/2026): mesmo recurso da página do Seu Ano 2027.
+const FAIXA_TOPO = ['Terapia online a partir de R$ 70', 'Você escolhe quem te atende', 'Sem fila de espera', 'Sem plano de saúde', 'Sessão avulsa ou pacote']
+const FAIXA_FIM = ['Começar terapia não precisa esperar', 'Psicanalistas credenciados pelo Instituto', '100% online', 'Você escolhe o horário']
 
 const planos = [
   { nome: '1 sessão', sessoes: 'avulsa', valor: 80, porSessao: 80 },
@@ -101,22 +107,6 @@ const faqItems = [
   },
 ]
 
-function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-80px' as `${number}px` })
-  const reduce = useReducedMotion()
-  return (
-    <motion.div
-      ref={ref}
-      className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : 14 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  )
-}
 
 // Apresentação do Divã gravada pela Jocimara (03/12/2026). Servido do R2,
 // nunca do YouTube; versão comprimida (1080p, ~12 MB) do original do Drive.
@@ -124,9 +114,9 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
 const VIDEO_URL = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/site/diva/diva-idm-jocimara.mp4'
 const VIDEO_POSTER = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/site/diva/diva-idm-jocimara.jpg'
 
-function BlocoOferta() {
+function BlocoOferta({ comMoldura = true }: { comMoldura?: boolean }) {
   return (
-    <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+    <div className={comMoldura ? 'fds-card' : ''} style={{ padding: 'var(--fds-8)' }}>
       <p className="fds-eyebrow">Sessão online</p>
       <div className="mt-3 flex items-end gap-3">
         <span className="fds-h1" style={{ lineHeight: 1 }}>R$ 80</span>
@@ -136,14 +126,12 @@ function BlocoOferta() {
         ou <span style={{ color: 'var(--fds-ink)', fontWeight: 600 }}>R$ 70 por sessão</span> no pacote
       </p>
 
-      <a
-        href={AGENDAR_URL}
-        className="fds-btn fds-btn--primary mt-7 w-full"
-        style={{ paddingBlock: 'var(--fds-4)' }}
-      >
-        Ver horários disponíveis
-        <ArrowRight className="h-3.5 w-3.5" />
-      </a>
+      <div className="mt-7">
+        <BotaoBrilho href={AGENDAR_URL} largo>
+          Ver horários disponíveis
+          <ArrowRight className="h-4 w-4" />
+        </BotaoBrilho>
+      </div>
 
       <p className="text-center mt-4" style={{ fontSize: 'var(--fds-caption)', color: 'var(--fds-ink-3)' }}>
         Pix ou cartão · você escolhe o terapeuta
@@ -167,26 +155,23 @@ function BlocoOferta() {
 
 export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {}) {
   return (
+    <AnimacoesSempre>
     <div className="fds">
+      <FaixaLetreiro itens={FAIXA_TOPO} selo="DIVÃ IDM" abaixoDoMenu />
+
       {/* ── HERO + OFERTA ────────────────────────── */}
-      <section className="fds-band--deep" style={{ paddingTop: 'var(--fds-30)', paddingBottom: 'var(--fds-24)' }}>
-        <div className="fds-wrap">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center"
-          >
+      <section className="fds-band--deep relative overflow-hidden" style={{ paddingTop: 'var(--fds-16)', paddingBottom: 'var(--fds-24)' }}>
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255,184,0,0.08), transparent 70%)' }} />
+        <div className="fds-wrap relative">
+          <Reveal className="text-center">
             <p className="fds-eyebrow block">Instituto Despertamente · Terapia acessível</p>
-            <h1 className="fds-display mx-auto mt-4 max-w-4xl">
-              Divã <span className="fds-accent">IDM</span>
-            </h1>
+            <TituloRevelado texto="Divã" destaque="IDM" className="fds-display mx-auto mt-4 max-w-4xl" />
             <p className="fds-lead mx-auto mt-5 text-center">
               Sessões de psicanálise online com psicanalistas credenciados pelo Instituto.
               Sem fila de espera, sem plano de saúde, sem sair de casa.
             </p>
             <p className="fds-meta mt-5">a partir de R$70 por sessão · 100% online</p>
-          </motion.div>
+          </Reveal>
 
           <div className="mt-16 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-16">
             <div>
@@ -212,9 +197,13 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
               </ul>
             </div>
 
-            <div id="agendar">
-              <BlocoOferta />
-            </div>
+            <Reveal>
+              <div id="agendar">
+                <BordaFeixe raio={12}>
+                  <BlocoOferta comMoldura={false} />
+                </BordaFeixe>
+              </div>
+            </Reveal>
           </div>
 
           {/* Logo abaixo do primeiro bloco de agendamento (pedido do Pedro, 03/12/2026). */}
@@ -230,18 +219,18 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
           <Reveal>
             <p className="fds-eyebrow block">Como funciona</p>
             <h2 className="fds-h2 mt-3 max-w-2xl">
-              Do primeiro clique <span className="fds-accent">à primeira sessão.</span>
+              Do primeiro clique <TextoDourado>à primeira sessão.</TextoDourado>
             </h2>
           </Reveal>
 
           <div className="mt-14 grid gap-px md:grid-cols-3" style={{ background: 'var(--fds-line)' }}>
             {comoFunciona.map(c => (
-              <Reveal key={c.n}>
-                <div className="h-full" style={{ background: 'var(--fds-surface)', padding: 'var(--fds-8)' }}>
+              <Reveal key={c.n} className="h-full">
+                <CartaoHolofote className="h-full" style={{ background: 'var(--fds-surface)', padding: 'var(--fds-8)' }}>
                   <span className="fds-meta" style={{ color: 'var(--fds-accent)', opacity: 0.7 }}>{c.n}</span>
                   <h3 className="fds-h3 mt-3" style={{ fontSize: '1.375rem' }}>{c.t}</h3>
                   <p className="fds-small mt-4">{c.d}</p>
-                </div>
+                </CartaoHolofote>
               </Reveal>
             ))}
           </div>
@@ -363,13 +352,15 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
         </div>
       </section>
 
+      <FaixaLetreiro itens={FAIXA_FIM} selo="DIVÃ IDM" compacta />
+
       {/* ── CTA FINAL ─────────────────────────────── */}
       <section className="fds-band--deep" style={{ paddingBlock: 'var(--fds-30)' }}>
         <div className="fds-wrap">
           <div className="grid gap-14 lg:grid-cols-[1fr_0.8fr] lg:items-center lg:gap-20">
             <Reveal>
               <h2 className="fds-h1">
-                Começar terapia não precisa <span className="fds-accent">esperar sobrar dinheiro.</span>
+                Começar terapia não precisa <TextoDourado>esperar sobrar dinheiro.</TextoDourado>
               </h2>
               <p className="fds-body mt-6">
                 Uma sessão avulsa custa menos que um jantar fora. E não exige plano, indicação
@@ -387,5 +378,6 @@ export function DivaContent({ terapeutas }: { terapeutas?: React.ReactNode } = {
         </div>
       </section>
     </div>
+    </AnimacoesSempre>
   )
 }
