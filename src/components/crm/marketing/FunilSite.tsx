@@ -52,7 +52,9 @@ export function FunilSite() {
     const ate = new Date(new Date(`${iso(fim)}T00:00:00-03:00`).getTime() + 86400_000).toISOString();
 
     setCarregando(true); setErro('');
-    const rpc = supabase.rpc as unknown as (f: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+    // bind: solto do objeto, o rpc perde o `this` e quebra com "reading 'rest'"
+    // -- derrubava o sistema inteiro pra quem abria no Gestor de Tráfego (04/12/2026).
+    const rpc = supabase.rpc.bind(supabase) as unknown as (f: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
     Promise.all([
       rpc('site_funil', args),
       rpc('site_funil_campanhas', args),
