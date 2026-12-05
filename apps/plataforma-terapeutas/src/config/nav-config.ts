@@ -14,7 +14,7 @@ export const navGroups: NavGroup[] = [
     label: 'Dinheiro',
     items: [
       { title: 'Financeiro', url: '/dashboard/financeiro', icon: 'financeiro', shortcut: ['f', 'f'], isActive: false, items: [] },
-      { title: 'Nota fiscal', url: '/dashboard/nota-fiscal', icon: 'notaFiscal', isActive: false, items: [] },
+      { title: 'Fiscal e notas', url: '/dashboard/nota-fiscal', icon: 'notaFiscal', isActive: false, items: [] },
       { title: 'Conectores', url: '/dashboard/conectores', icon: 'conectores', isActive: false, items: [] }
     ]
   },

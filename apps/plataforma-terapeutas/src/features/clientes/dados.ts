@@ -59,6 +59,10 @@ export type Cobranca = {
   forma: keyof typeof FORMAS | null;
   pago_em: string | null;
   criado_em: string;
+  pagador?: 'pf' | 'pj';
+  documento_tipo?: 'recibo' | 'nfse' | 'receita_saude' | 'nenhum' | null;
+  documento_numero?: string | null;
+  documento_em?: string | null;
 };
 
 export type Anotacao = { id: string; conteudo: string; criado_em: string; atualizado_em: string };
