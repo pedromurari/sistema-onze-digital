@@ -67,7 +67,7 @@ export function Recibo({ id }: { id: string }) {
         </p>
         <div className='mt-14 grid gap-1 text-sm'>
           <div className='w-72 max-w-full border-t border-[#101B2D] pt-2 font-semibold'>{t?.nome || '________________'}</div>
-          {t?.abordagem && <div className='text-[#5C6B8A]'>{t.abordagem}</div>}
+          {t?.abordagem && t.abordagem !== 'Outra abordagem' && <div className='text-[#5C6B8A]'>{t.abordagem}</div>}
           {p?.documento && <div className='text-[#5C6B8A]'>CPF/CNPJ {p.documento}</div>}
           {t?.registro_profissional && <div className='text-[#5C6B8A]'>Registro {t.registro_profissional}</div>}
           <div className='mt-3 text-[#5C6B8A]'>
