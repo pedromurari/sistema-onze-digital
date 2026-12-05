@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { IconAlertCircle, IconArrowLeft, IconChevronRight, IconLifebuoy } from '@tabler/icons-react';
 import { Logotipo } from '@/components/logo';
-import { ARTIGOS, CATEGORIAS, type Artigo } from './artigos';
+import { ARTIGOS, CATEGORIAS, IMAGEM_ARTIGO, type Artigo } from './artigos';
+import { CtaArtigo } from './cta';
 
 function Moldura({ children }: { children: React.ReactNode }) {
   return (
@@ -54,6 +55,7 @@ export function IndiceAjuda() {
 
 export function PaginaArtigo({ artigo }: { artigo: Artigo }) {
   const relacionados = ARTIGOS.filter((a) => a.categoria === artigo.categoria && a.slug !== artigo.slug);
+  const print_ = IMAGEM_ARTIGO[artigo.slug];
   return (
     <Moldura>
       <Link href='/ajuda' className='inline-flex items-center gap-1 text-sm text-[#5C6B8A] hover:text-[#101B2D]'>
@@ -62,6 +64,13 @@ export function PaginaArtigo({ artigo }: { artigo: Artigo }) {
       <div className='mt-4 text-xs font-semibold tracking-[0.18em] text-[#E58F70] uppercase'>{artigo.categoria}</div>
       <h1 className='font-titulo mt-2 text-4xl md:text-5xl'>{artigo.titulo}</h1>
       <p className='mt-2 text-[#5C6B8A]'>{artigo.resumo}</p>
+      {print_ && (
+        <figure className='mt-8 max-w-3xl overflow-hidden rounded-2xl border border-[#E6E0D6] bg-white shadow-sm'>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={print_.src} alt={print_.alt} width={1568} height={705} loading='lazy' className='w-full' />
+          <figcaption className='border-t border-[#E6E0D6] px-4 py-2 text-xs text-[#5C6B8A]'>{print_.alt}</figcaption>
+        </figure>
+      )}
       <article className='mt-10 grid max-w-3xl gap-9 leading-relaxed'>
         {artigo.secoes.map((s, i) => (
           <section key={i} className='grid gap-3'>
@@ -110,6 +119,7 @@ export function PaginaArtigo({ artigo }: { artigo: Artigo }) {
         </div>
       )}
       <p className='mt-10 text-xs text-[#5C6B8A]'>Atualizado em {artigo.atualizado}.</p>
+      <CtaArtigo slug={artigo.slug} />
       {relacionados.length > 0 && (
         <div className='mt-10 border-t border-[#E6E0D6] pt-8'>
           <div className='text-sm font-semibold'>Leia também</div>

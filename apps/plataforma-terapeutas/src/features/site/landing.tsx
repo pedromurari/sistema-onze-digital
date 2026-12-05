@@ -66,7 +66,7 @@ function BotaoPrincipal({ children, className = '' }: { children: ReactNode; cla
   return (
     <button
       type='button'
-      onClick={() => irPara('lista')}
+      onClick={() => irPara('planos')}
       className={`group bg-primary text-primary-foreground shadow-primary/25 inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 text-base font-semibold shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl ${className}`}
     >
       {children}
@@ -92,6 +92,7 @@ function Topo() {
     ['Diferenciais', 'diferenciais'],
     ['Segurança', 'seguranca'],
     ['Planos', 'planos'],
+    ['Ajuda', 'ajuda'],
     ['Dúvidas', 'duvidas']
   ];
   return (
@@ -115,7 +116,7 @@ function Topo() {
           </a>
           <button
             type='button'
-            onClick={() => irPara('lista')}
+            onClick={() => irPara('planos')}
             className='rounded-full bg-[#F6C667] px-4 py-2 text-sm font-semibold text-[#101B2D] transition hover:bg-[#F8D284]'
           >
             Quero acesso
@@ -243,10 +244,10 @@ function Hero() {
           <Revela atraso={240} className='mt-9 flex flex-wrap items-center gap-4'>
             <button
               type='button'
-              onClick={() => irPara('lista')}
+              onClick={() => irPara('planos')}
               className='group inline-flex items-center justify-center gap-2 rounded-full bg-[#F6C667] px-7 py-4 text-base font-semibold text-[#101B2D] shadow-lg shadow-[#F6C667]/20 transition hover:-translate-y-0.5 hover:bg-[#F8D284]'
             >
-              Quero acesso antecipado <IconArrowRight className='size-4 transition group-hover:translate-x-0.5' />
+              Quero começar agora <IconArrowRight className='size-4 transition group-hover:translate-x-0.5' />
             </button>
             <button type='button' onClick={() => irPara('funcoes')} className='px-2 text-sm font-semibold text-[#FBF7F2]/80 hover:text-[#FBF7F2]'>
               Ver o que tem dentro
@@ -733,7 +734,7 @@ function Planos() {
             <h2 className='mt-5 font-titulo text-3xl md:text-5xl'>Um plano. Tudo liberado.</h2>
           </Revela>
           <Revela atraso={140}>
-            <p className='text-muted-foreground mt-5 text-lg'>Quem entra na lista de espera garante o preço de lançamento.</p>
+            <p className='text-muted-foreground mt-5 text-lg'>Pague por Pix, boleto ou cartão. Pode cancelar quando quiser.</p>
           </Revela>
         </div>
         <div className='mt-14 grid gap-6 lg:grid-cols-3'>
@@ -752,9 +753,9 @@ function Planos() {
                   </li>
                 ))}
               </ul>
-              <button type='button' onClick={() => irPara('lista')} className='hover:bg-muted mt-8 rounded-full border py-3.5 font-semibold transition'>
-                Entrar na lista
-              </button>
+              <a href='/assinar?plano=despertaweb-mensal' className='hover:bg-muted mt-8 rounded-full border py-3.5 text-center font-semibold transition'>
+                Assinar o mensal
+              </a>
             </div>
           </Revela>
           <Revela atraso={90}>
@@ -773,9 +774,9 @@ function Planos() {
                   </li>
                 ))}
               </ul>
-              <button type='button' onClick={() => irPara('lista')} className='bg-background text-foreground mt-8 rounded-full py-3.5 font-semibold transition hover:opacity-90'>
+              <a href='/assinar?plano=despertaweb-anual' className='bg-background text-foreground mt-8 rounded-full py-3.5 text-center font-semibold transition hover:opacity-90'>
                 Quero o anual
-              </button>
+              </a>
             </div>
           </Revela>
           <Revela atraso={180}>
@@ -795,9 +796,9 @@ function Planos() {
                   </li>
                 ))}
               </ul>
-              <button type='button' onClick={() => irPara('lista')} className='hover:bg-muted mt-8 rounded-full border py-3.5 font-semibold transition'>
+              <a href='/assinar?plano=sociedade-idm' className='hover:bg-muted mt-8 rounded-full border py-3.5 text-center font-semibold transition'>
                 Quero a Sociedade
-              </button>
+              </a>
             </div>
           </Revela>
         </div>
@@ -821,6 +822,58 @@ const DUVIDAS = [
   ['Funciona no celular?', 'Sim. O painel, a agenda, a ficha e o link da bio foram feitos para funcionar bem na tela do celular.'],
   ['Qual a diferença entre o plano e a Sociedade IDM?', 'O plano é o sistema completo. A Sociedade IDM inclui o sistema e soma supervisão, aulas, rede de colegas e a possibilidade de atender pelo Divã IDM.']
 ];
+
+/* ------------------------------------------------------------------ */
+/* central de ajuda aberta                                             */
+/* ------------------------------------------------------------------ */
+
+const GUIAS: [string, string, string][] = [
+  ['Carnê-Leão sem CNPJ', 'carne-leao', 'O imposto mensal de quem recebe de pessoa física, o que dá para deduzir e o prazo do DARF.'],
+  ['Preciso emitir nota fiscal?', 'nota-fiscal', 'O que a lei pede em cada caso: sem CNPJ, MEI ou microempresa no Simples.'],
+  ['Receita Saúde', 'receita-saude', 'Vale para seis profissões. Psicanalista e terapeuta holístico ficam de fora — e isso muda o IR do cliente.'],
+  ['Terapia cabe no MEI?', 'mei-e-cnpj', 'A lista de ocupações do MEI e o que fazer quando a sua terapia não está nela.'],
+  ['Abrir CNPJ', 'abrir-cnpj', 'Viabilidade, Redesim, Junta ou Cartório, e o prazo para entrar no Simples.'],
+  ['O que você pode e não pode fazer', 'psicanalise-e-terapias', 'Sem conselho e sem lei própria, o limite está no que é privativo de outras profissões.'],
+  ['LGPD no consultório', 'lgpd', 'Dado de saúde é dado sensível. O que isso exige de quem atende sozinho.'],
+  ['Contrato terapêutico', 'contrato-terapeutico', 'Falta, cancelamento, sigilo, online e os 7 dias de arrependimento do CDC.']
+];
+
+function Biblioteca() {
+  return (
+    <section id='ajuda' className='py-24'>
+      <div className='mx-auto max-w-6xl px-5'>
+        <Revela className='max-w-3xl'>
+          <Selo>Aberto para todo mundo</Selo>
+          <h2 className='font-titulo mt-5 text-3xl md:text-5xl'>
+            A parte burocrática, <em className='text-[#C8763F] not-italic'>explicada</em>.
+          </h2>
+          <p className='text-muted-foreground mt-4 text-lg'>
+            Reunimos num lugar só o que todo terapeuta pergunta sobre imposto, nota fiscal, CNPJ, LGPD e contrato — em linguagem simples e com o link
+            da fonte oficial em cada afirmação. É de graça e você não precisa ter conta para ler.
+          </p>
+        </Revela>
+        <div className='mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
+          {GUIAS.map(([titulo, slug, resumo], i) => (
+            <Revela key={slug} atraso={i * 40}>
+              <a href={`/ajuda/${slug}`} className='bg-card group flex h-full flex-col rounded-2xl border p-6 transition hover:-translate-y-0.5 hover:shadow-lg'>
+                <div className='font-semibold'>{titulo}</div>
+                <p className='text-muted-foreground mt-2 flex-1 text-sm leading-relaxed'>{resumo}</p>
+                <span className='mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#C8763F]'>
+                  Ler <IconChevronDown className='size-4 -rotate-90 transition group-hover:translate-x-0.5' />
+                </span>
+              </a>
+            </Revela>
+          ))}
+        </div>
+        <Revela atraso={200} className='mt-10 text-center'>
+          <a href='/ajuda' className='bg-foreground text-background inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition hover:opacity-90'>
+            Ver a central de ajuda inteira
+          </a>
+        </Revela>
+      </div>
+    </section>
+  );
+}
 
 function Duvidas() {
   const [aberta, setAberta] = useState(0);
@@ -911,9 +964,9 @@ function ListaEspera() {
           <div className='bg-card grid overflow-hidden rounded-[2rem] border shadow-2xl shadow-black/10 lg:grid-cols-2'>
             <div className='bg-primary text-primary-foreground relative p-10'>
               <div className='absolute -right-20 -bottom-20 size-64 rounded-full bg-white/10 blur-2xl' />
-              <h2 className='relative font-titulo text-3xl leading-tight md:text-4xl'>Entre na lista e garanta o preço de lançamento</h2>
+              <h2 className='relative font-titulo text-3xl leading-tight md:text-4xl'>Quer avisos das novidades da plataforma?</h2>
               <p className='relative mt-5 leading-relaxed opacity-85'>
-                Os primeiros terapeutas da lista recebem acesso antes de todo mundo e ajudam a definir as próximas funções.
+                Quem entra na lista recebe as novidades em primeira mão e ajuda a definir as próximas funções. Para assinar, é só escolher um plano acima.
               </p>
               <ul className='relative mt-8 space-y-3 text-sm'>
                 {['Acesso antecipado', 'Preço de lançamento garantido', 'Ajuda para configurar tudo'].map((t) => (
@@ -1009,6 +1062,7 @@ function Rodape() {
           <span className='text-muted-foreground'>{MARCA.assinatura} · Instituto Despertamente</span>
         </div>
         <div className='text-muted-foreground flex flex-wrap items-center gap-4'>
+          <a href='/ajuda' className='hover:text-foreground'>Central de ajuda</a>
           <a href='/termos' className='hover:text-foreground'>Termos de uso</a>
           <a href='/privacidade' className='hover:text-foreground'>Privacidade</a>
           <span>© {new Date().getFullYear()} · Feito para quem cuida de pessoas</span>
@@ -1032,6 +1086,7 @@ export function Landing() {
         <Ecossistema />
         <Guardiao />
         <Comparativo />
+        <Biblioteca />
         <Planos />
         <Duvidas />
         <ListaEspera />
