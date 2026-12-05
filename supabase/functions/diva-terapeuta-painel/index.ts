@@ -85,10 +85,17 @@ Deno.serve(async (req) => {
 
     const { data: terapeuta, error: terapeutaError } = await supabase
       .from('diva_terapeutas')
-      .select('id, nome, foto_url, status')
+      .select('id, nome, foto_url, status, parceiro_id')
       .eq('id', terapeutaId)
       .maybeSingle();
     if (terapeutaError || !terapeuta) return respond(404, { error: 'Terapeuta não encontrado.' });
+
+    // Só o status da conexão do Mercado Pago (nunca o token): a Despertaweb mostra "conectado".
+    let mpConectado = false;
+    if (terapeuta.parceiro_id) {
+      const { data: parceiro } = await supabase.from('parceiros').select('mp_connected_at').eq('id', terapeuta.parceiro_id).maybeSingle();
+      mpConectado = Boolean(parceiro?.mp_connected_at);
+    }
 
     const hoje = hojeBrasilia();
     const limite = somarDias(hoje, 30);
@@ -171,7 +178,7 @@ Deno.serve(async (req) => {
     });
 
     return respond(200, {
-      terapeuta: { nome: terapeuta.nome, foto_url: terapeuta.foto_url, status: terapeuta.status },
+      terapeuta: { nome: terapeuta.nome, foto_url: terapeuta.foto_url, status: terapeuta.status, mp_conectado: mpConectado },
       sessoes: todasAsLinhas,
       disponibilidade: disponibilidadeRes.data ?? [],
       janela: { hoje, limite },

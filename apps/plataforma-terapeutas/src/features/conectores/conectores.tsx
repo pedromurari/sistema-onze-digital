@@ -17,6 +17,8 @@ import { selectClasse } from '@/features/clientes/formulario-cliente';
 import { supabaseConfigurado } from '@/lib/supabase/config';
 import { criarClienteNavegador } from '@/lib/supabase/client';
 import { TIPOS_CHAVE, normalizarChave, textoPix, validarChave, type TipoChave } from '@/lib/pix';
+import { DialogoConectarDiva } from '@/features/agenda/conectar-diva';
+import { useConexaoDiva, usePainelDiva } from '@/features/agenda/diva';
 
 type Pix = { tipo_chave: TipoChave; chave: string; nome_recebedor: string; cidade: string };
 
@@ -173,22 +175,7 @@ export function Conectores() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className='flex items-center gap-2 text-base'>
-              <IconCreditCard className='size-5' /> Mercado Pago <Badge variant='secondary'>Em breve</Badge>
-            </CardTitle>
-            <CardDescription>
-              Para cobrar no cartão e dar baixa sozinho quando o cliente paga. Você entra na sua conta do Mercado Pago e autoriza; a Despertaweb não vê a
-              sua senha e o dinheiro cai na sua conta do Mercado Pago.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant='outline' disabled>
-              Conectar Mercado Pago
-            </Button>
-          </CardContent>
-        </Card>
+        <CartaoMercadoPago />
 
         <Card className='lg:col-span-2'>
           <CardHeader>
@@ -206,5 +193,43 @@ export function Conectores() {
         </Card>
       </div>
     </PageContainer>
+  );
+}
+
+/** Mercado Pago: quem já conectou a conta no Divã IDM vê aqui que está conectado. */
+function CartaoMercadoPago() {
+  const conexao = useConexaoDiva();
+  const painel = usePainelDiva(conexao.data);
+  const [aberto, setAberto] = useState(false);
+  const conectado = Boolean(painel.data?.terapeuta.mp_conectado);
+  const carregando = conexao.isLoading || (Boolean(conexao.data) && painel.isLoading);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className='flex items-center gap-2 text-base'>
+          <IconCreditCard className='size-5' /> Mercado Pago
+          {carregando ? null : conectado ? <Badge>Conectado</Badge> : <Badge variant='outline'>Não conectado</Badge>}
+        </CardTitle>
+        <CardDescription>
+          {conectado
+            ? 'A sua conta do Mercado Pago está conectada pelo Divã IDM: as sessões vendidas pelo Divã caem direto nela. A Despertaweb só vê que está conectada, nunca a sua senha ou o seu saldo.'
+            : 'Para receber no cartão, direto na sua conta. Se você atende pelo Divã IDM e já conectou o Mercado Pago lá, ligue o Divã aqui e a conexão aparece sozinha.'}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className='space-y-3'>
+        {carregando ? (
+          <Skeleton className='h-9 w-48' />
+        ) : conectado ? (
+          <p className='text-muted-foreground text-sm'>Cobrar no cartão pela Despertaweb, com baixa automática, chega em breve usando esta mesma conexão.</p>
+        ) : conexao.data ? (
+          <p className='text-muted-foreground text-sm'>O Divã está ligado, mas o Mercado Pago ainda não foi conectado lá. Fale com a equipe do IDM para conectar.</p>
+        ) : (
+          <Button variant='outline' onClick={() => setAberto(true)} disabled={!supabaseConfigurado}>
+            Ligar o Divã IDM
+          </Button>
+        )}
+      </CardContent>
+      <DialogoConectarDiva aberto={aberto} aoFechar={() => setAberto(false)} />
+    </Card>
   );
 }

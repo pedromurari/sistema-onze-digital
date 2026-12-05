@@ -17,11 +17,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { supabaseConfigurado } from '@/lib/supabase/config';
 import { criarClienteNavegador } from '@/lib/supabase/client';
-import { LAYOUTS, PaginaBio, type DadosBio, type LinkBio } from './pagina-bio';
+import { LAYOUTS, PaginaBio, TEMAS, type DadosBio, type LinkBio, type TemaId } from './pagina-bio';
 
 type Bio = DadosBio & { slug: string; publicado: boolean };
 
-const vazio: Bio = { slug: '', nome: '', descricao: '', foto_url: null, layout: 'classico', links: [], whatsapp: '', publicado: false };
+const vazio: Bio = { slug: '', nome: '', descricao: '', foto_url: null, layout: 'acolhedor', tema: 'dourado', subtitulo: '', links: [], whatsapp: '', publicado: false };
 
 function paraSlug(texto: string) {
   return texto
@@ -60,7 +60,7 @@ export function EditorBio() {
     if (!atual.data) return;
     const { pagina, perfil } = atual.data;
     if (pagina) {
-      setBio({ ...vazio, ...pagina, descricao: pagina.descricao ?? '', whatsapp: pagina.whatsapp ?? '', links: pagina.links ?? [] });
+      setBio({ ...vazio, ...pagina, descricao: pagina.descricao ?? '', subtitulo: pagina.subtitulo ?? '', whatsapp: pagina.whatsapp ?? '', links: pagina.links ?? [] });
     } else {
       setBio({
         ...vazio,
@@ -121,7 +121,16 @@ export function EditorBio() {
       descricao: bio.descricao?.trim() || null,
       foto_url: bio.foto_url,
       layout: bio.layout,
-      links: bio.links.filter((l) => l.titulo.trim() || l.url.trim()).map((l) => ({ titulo: l.titulo.trim(), url: l.url.trim() })),
+      tema: bio.tema ?? 'dourado',
+      subtitulo: bio.subtitulo?.trim() || null,
+      links: bio.links
+        .filter((l) => l.titulo.trim() || l.url.trim())
+        .map((l) => ({
+          titulo: l.titulo.trim(),
+          url: l.url.trim(),
+          ...(l.subtitulo?.trim() ? { subtitulo: l.subtitulo.trim() } : {}),
+          ...(l.etiqueta?.trim() ? { etiqueta: l.etiqueta.trim() } : {})
+        })),
       whatsapp: bio.whatsapp?.trim() || null,
       publicado: bio.publicado
     });
@@ -215,8 +224,14 @@ export function EditorBio() {
                       bio.layout === k ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground/30'
                     )}
                   >
-                    <div className={cn('mb-3 flex h-20 items-center justify-center gap-2 rounded-lg', k === 'classico' ? 'bg-[#101B2D]' : 'bg-[#FBF7F2]')}>
-                      {k === 'classico' ? (
+                    <div className={cn('mb-3 flex h-20 items-center justify-center gap-2 rounded-lg', k === 'classico' ? 'bg-[#101B2D]' : k === 'acolhedor' ? 'bg-[#FAF3E8]' : 'bg-[#FBF7F2]')}>
+                      {k === 'acolhedor' ? (
+                        <div className='flex w-24 flex-col items-center gap-1.5'>
+                          <span className='size-5 rounded-full bg-gradient-to-br from-[#E2B866] to-[#C8963A]' />
+                          <span className='h-2.5 w-full rounded-md bg-gradient-to-r from-[#E2B866] to-[#C8963A]' />
+                          <span className='h-2.5 w-full rounded-md bg-white shadow-sm' />
+                        </div>
+                      ) : k === 'classico' ? (
                         <div className='flex w-24 flex-col items-center gap-1.5'>
                           <span className='size-5 rounded-full bg-[#F2A68B]' />
                           <span className='h-2 w-full rounded-full bg-[#FBF7F2]' />
@@ -236,6 +251,27 @@ export function EditorBio() {
                 ))}
               </CardContent>
             </Card>
+
+            {bio.layout === 'acolhedor' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className='text-base'>Cor</CardTitle>
+                </CardHeader>
+                <CardContent className='flex flex-wrap gap-3'>
+                  {(Object.keys(TEMAS) as TemaId[]).map((k) => (
+                    <button
+                      key={k}
+                      type='button'
+                      onClick={() => muda('tema', k)}
+                      className={cn('flex items-center gap-2 rounded-full border-2 py-1 pr-3 pl-1 text-sm transition', (bio.tema ?? 'dourado') === k ? 'border-primary' : 'border-transparent hover:border-muted-foreground/30')}
+                    >
+                      <span className='size-7 rounded-full' style={{ background: `linear-gradient(135deg, ${TEMAS[k].de}, ${TEMAS[k].ate})` }} />
+                      {TEMAS[k].nome}
+                    </button>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
 
             <Card>
               <CardHeader>
@@ -274,11 +310,17 @@ export function EditorBio() {
                   <Label htmlFor='b-nome'>Nome</Label>
                   <Input id='b-nome' value={bio.nome} onChange={(e) => muda('nome', e.target.value)} placeholder='Como você quer aparecer' />
                 </div>
+                {bio.layout === 'acolhedor' && (
+                  <div className='grid gap-1.5'>
+                    <Label htmlFor='b-sub'>Subtítulo</Label>
+                    <Input id='b-sub' maxLength={80} value={bio.subtitulo ?? ''} onChange={(e) => muda('subtitulo', e.target.value)} placeholder='Ex.: Terapeuta · Psicanálise Integrativa' />
+                  </div>
+                )}
                 <div className='grid gap-1.5'>
                   <Label htmlFor='b-desc'>Frase curta</Label>
                   <Textarea
                     id='b-desc'
-                    maxLength={160}
+                    maxLength={280}
                     value={bio.descricao ?? ''}
                     onChange={(e) => muda('descricao', e.target.value)}
                     placeholder='Ex.: Psicanalista · atendimento online e presencial em São Paulo'
@@ -302,6 +344,12 @@ export function EditorBio() {
                     <div className='grid flex-1 gap-2 sm:grid-cols-2'>
                       <Input value={l.titulo} onChange={(e) => mudaLink(i, 'titulo', e.target.value)} placeholder='Nome do botão' />
                       <Input value={l.url} onChange={(e) => mudaLink(i, 'url', e.target.value)} placeholder='https://...' inputMode='url' />
+                      {bio.layout === 'acolhedor' && (
+                        <>
+                          <Input value={l.subtitulo ?? ''} maxLength={60} onChange={(e) => mudaLink(i, 'subtitulo', e.target.value)} placeholder='Linha de baixo (opcional)' />
+                          <Input value={l.etiqueta ?? ''} maxLength={14} onChange={(e) => mudaLink(i, 'etiqueta', e.target.value)} placeholder='Etiqueta, ex.: R$ 47,90' />
+                        </>
+                      )}
                     </div>
                     <div className='flex'>
                       <Button variant='ghost' size='icon-sm' aria-label='Subir' onClick={() => moveLink(i, -1)} disabled={i === 0}>

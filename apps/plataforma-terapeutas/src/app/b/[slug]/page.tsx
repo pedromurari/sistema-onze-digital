@@ -10,7 +10,7 @@ async function carregar(slug: string): Promise<DadosBio | null> {
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
   const { data } = await sb
     .from('paginas_bio')
-    .select('nome, descricao, foto_url, layout, links, whatsapp')
+    .select('nome, descricao, foto_url, layout, links, whatsapp, tema, subtitulo')
     .eq('slug', slug.toLowerCase())
     .eq('publicado', true)
     .maybeSingle();

@@ -25,7 +25,7 @@ export type SessaoDiva = {
 export type HorarioDiva = { data: string; horario_inicio: string; horario_fim: string; status: 'livre' | 'ocupado' };
 
 export type PainelDiva = {
-  terapeuta: { nome: string; foto_url: string | null; status: string };
+  terapeuta: { nome: string; foto_url: string | null; status: string; mp_conectado?: boolean };
   sessoes: SessaoDiva[];
   disponibilidade: HorarioDiva[];
   janela: { hoje: string; limite: string };
