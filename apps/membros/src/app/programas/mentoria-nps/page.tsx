@@ -55,16 +55,17 @@ export default async function MentoriaNpsPage() {
 
       <ProgramaContent
         product={product}
+        visual2027
         // Assinatura não passa pela vendedora: vai direto pra ficha do NPS
         // (PIX SyncPay -> acesso à área de membros + boas-vindas com o grupo).
         checkoutUrlFixo="https://sistema.idmpsi.com.br/matricula/nps"
         // Black IDM (24/11/2026): 1ª mensalidade pela metade, o IDM paga a
         // outra metade. O valor de verdade é cobrado pelo nps-matricula-criar
         // (BLACK_NPS_ATE) -- se mudar aqui, mudar lá.
-        oferta={{ rotulo: 'Black IDM · 1º mês pela metade', primeira: 50, nota: 'Na Black Friday, o IDM paga metade da sua primeira mensalidade. Condição válida só até 30 de novembro; depois, a primeira mensalidade volta a ser R$ 100.' }}
+        oferta={{ rotulo: 'Black IDM · 1º mês pela metade', primeira: 50, nota: 'Na Black Friday, o IDM paga metade da sua primeira mensalidade. Condição válida só até 7 de dezembro; depois, a primeira mensalidade volta a ser R$ 100.' }}
         faixas={[
-          ['Black Friday na Mentoria NPS', '1º mês por R$ 50', 'Só até 30 de novembro', 'O IDM paga metade pra você', 'Bônus: Practitioner em PNL', 'Bônus: curso NPA gravado'],
-          ['Toda segunda, 20h, ao vivo com Rodrygo Murari', 'Software do Mapa das Sete Esferas', 'Um tema novo a cada encontro', 'Gravações na área de membros', 'Grupo VIP no WhatsApp', '1º mês por R$ 50 até 30/11'],
+          ['Black Friday na Mentoria NPS', '1º mês por R$ 50', 'Só até 7 de dezembro', 'O IDM paga metade pra você', 'Bônus: Practitioner em PNL', 'Bônus: curso NPA gravado'],
+          ['Toda segunda, 20h, ao vivo com Rodrygo Murari', 'Software do Mapa das Sete Esferas', 'Um tema novo a cada encontro', 'Gravações na área de membros', 'Grupo VIP no WhatsApp', '1º mês por R$ 50 até 07/12'],
         ]}
         waMessage="Olá! Tenho interesse na Mentoria NPS (Numerologia Pitagórica Sistêmica)."
         eyebrow="Instituto Despertamente · Aperfeiçoamento contínuo"
@@ -98,7 +99,7 @@ export default async function MentoriaNpsPage() {
         ]}
         faqItems={[
           { q: 'Preciso ter feito o NPA antes?', a: 'Não. A Mentoria NPS é aberta pra todos: quem já fez o NPA aprofunda, e quem está começando aprende nos encontros ao vivo e nas gravações.' },
-          { q: 'Como funciona a promoção de Black Friday?', a: 'Quem entra durante a Black IDM paga só R$ 50 na primeira mensalidade, porque o IDM paga a outra metade. A partir do segundo mês, a mensalidade é R$ 100, sem fidelidade. A condição vale até 30 de novembro; depois disso, volta ao valor normal.' },
+          { q: 'Como funciona a promoção de Black Friday?', a: 'Quem entra durante a Black IDM paga só R$ 50 na primeira mensalidade, porque o IDM paga a outra metade. A partir do segundo mês, a mensalidade é R$ 100, sem fidelidade. A condição vale até 7 de dezembro; depois disso, volta ao valor normal.' },
           { q: 'Como funciona o software do Mapa das Sete Esferas?', a: 'Você digita o nome completo, o nome de batismo e a data de nascimento, e o sistema faz os cálculos e organiza o mapa. Dá pra usar no seu estudo ou baixar em PDF e entregar a um cliente. A interpretação aprofundada vem dos estudos e da mentoria.' },
           { q: 'Quando são os encontros? E se eu não puder ir?', a: 'Toda segunda-feira, às 20h, ao vivo pelo Meet com Rodrygo Murari. Todos os encontros são gravados e ficam na área de membros, então dá pra assistir depois, no seu ritmo.' },
           { q: 'O que é o bônus de PNL?', a: 'Quem entra no NPS ganha o curso Practitioner em Programação Neurolinguística: três meses, encontros quinzenais e certificado.' },

@@ -3,9 +3,13 @@
 import { LeadWhatsappCta } from '@/components/marketing/LeadWhatsappModal'
 import { FaixaLetreiro } from '@/components/marketing/FaixaLetreiro'
 import { CertificadoAnimado } from '@/components/marketing/CertificadoAnimado'
-import { useRef, type ReactNode } from 'react'
+import { Fragment, useRef, type ReactNode } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Check, MessageCircle } from 'lucide-react'
+// Visual do Seu Ano 2027, ligado por página com `visual2027` (05/12/2026).
+import {
+  AnimacoesSempre, BordaFeixe, BotaoBrilho, CartaoHolofote, Contador, TextoDourado, TituloRevelado,
+} from '@/app/workshop/seu-ano-2027/animacoes'
 import {
   Accordion,
   AccordionContent,
@@ -85,14 +89,21 @@ export type ProximaTurma = {
 /** Promoção na mensalidade: só a 1ª sai pelo `primeira`, depois volta ao preço normal. */
 export type OfertaAssinatura = { rotulo: string; primeira: number; nota: string }
 
+/** Dentro da BordaFeixe a moldura já vem dela: o fds-card faria borda dupla. */
+function Moldura({ semMoldura, children, destaque }: { semMoldura?: boolean; destaque?: boolean; children: ReactNode }) {
+  const estilo = { padding: 'var(--fds-8)', ...(destaque && !semMoldura ? { borderColor: 'var(--fds-accent)' } : {}) }
+  const bloco = <div className={semMoldura ? '' : 'fds-card'} style={estilo}>{children}</div>
+  return semMoldura ? <BordaFeixe raio={12}>{bloco}</BordaFeixe> : bloco
+}
+
 function PriceBlock({
-  product, waUrl, proximaTurma, checkoutUrlFixo, oferta,
-}: { product: ProductData | null; waUrl: string; proximaTurma?: ProximaTurma; checkoutUrlFixo?: string; oferta?: OfertaAssinatura }) {
+  product, waUrl, proximaTurma, checkoutUrlFixo, oferta, semMoldura,
+}: { product: ProductData | null; waUrl: string; proximaTurma?: ProximaTurma; checkoutUrlFixo?: string; oferta?: OfertaAssinatura; semMoldura?: boolean }) {
   // Turma fechada manda sobre o preço: sem turma aberta não existe checkout,
   // mesmo que o produto tenha preço cadastrado.
   if (proximaTurma) {
     return (
-      <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+      <Moldura semMoldura={semMoldura}>
         <p className="fds-eyebrow">Próxima turma</p>
         <p className="fds-small mt-3" style={{ color: 'var(--fds-ink-3)' }}>Previsão de início</p>
         <p className="fds-h2 mt-1" style={{ lineHeight: 1.1 }}>{proximaTurma.previsao}</p>
@@ -113,13 +124,13 @@ function PriceBlock({
           textoBotao="Entrar na lista"
         />
         <p className="fds-small mt-4 text-center">Quem está na lista é avisado antes e garante condição especial.</p>
-      </div>
+      </Moldura>
     )
   }
 
   if (!product?.price) {
     return (
-      <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+      <Moldura semMoldura={semMoldura}>
         <p className="fds-eyebrow">Próxima turma</p>
         <p className="fds-body mt-3">Vagas para a próxima turma em breve.</p>
         <a
@@ -131,7 +142,7 @@ function PriceBlock({
           <MessageCircle className="h-4 w-4" />
           Entrar na lista de espera
         </a>
-      </div>
+      </Moldura>
     )
   }
 
@@ -140,7 +151,7 @@ function PriceBlock({
 
   if (isSubscription && oferta) {
     return (
-      <div className="fds-card" style={{ padding: 'var(--fds-8)', borderColor: 'var(--fds-accent)' }}>
+      <Moldura semMoldura={semMoldura} destaque>
         <p className="fds-eyebrow" style={{ color: 'var(--fds-accent)' }}>{oferta.rotulo}</p>
         <p className="fds-small mt-3" style={{ color: 'var(--fds-ink-4)' }}>
           1ª mensalidade <span style={{ textDecoration: 'line-through' }}>R$ {product.price.toLocaleString('pt-BR')}</span>
@@ -155,10 +166,14 @@ function PriceBlock({
         <p className="fds-small mt-2" style={{ color: 'var(--fds-ink-4)' }}>
           Depois, R$ {product.price.toLocaleString('pt-BR')}/mês. Sem fidelidade: parou de pagar, o acesso é suspenso.
         </p>
-        <a href={checkoutUrl} className="fds-btn fds-btn--primary mt-7 w-full" style={{ paddingBlock: 'var(--fds-4)' }}>
-          Garantir pela metade
-          <ArrowRight className="h-3.5 w-3.5" />
-        </a>
+        {semMoldura
+          ? <div className="mt-7"><BotaoBrilho href={checkoutUrl} largo>Garantir pela metade <ArrowRight className="h-3.5 w-3.5" /></BotaoBrilho></div>
+          : (
+            <a href={checkoutUrl} className="fds-btn fds-btn--primary mt-7 w-full" style={{ paddingBlock: 'var(--fds-4)' }}>
+              Garantir pela metade
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+          )}
         <a
           href={waUrl}
           target="_blank"
@@ -169,13 +184,13 @@ function PriceBlock({
           <MessageCircle className="h-3.5 w-3.5" />
           Prefiro tirar uma dúvida antes
         </a>
-      </div>
+      </Moldura>
     )
   }
 
   if (isSubscription) {
     return (
-      <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+      <Moldura semMoldura={semMoldura}>
         <p className="fds-eyebrow">Mensalidade</p>
         <div className="mt-3 flex items-end gap-2">
           <span className="fds-h1" style={{ lineHeight: 1 }}>
@@ -198,7 +213,7 @@ function PriceBlock({
           <MessageCircle className="h-3.5 w-3.5" />
           Prefiro tirar uma dúvida antes
         </a>
-      </div>
+      </Moldura>
     )
   }
 
@@ -206,7 +221,7 @@ function PriceBlock({
   const pixPrice = Math.floor(product.price * 0.9)
 
   return (
-    <div className="fds-card" style={{ padding: 'var(--fds-8)' }}>
+    <Moldura semMoldura={semMoldura}>
       <p className="fds-eyebrow">Investimento</p>
 
       {product.original_price && (
@@ -242,14 +257,16 @@ function PriceBlock({
         <MessageCircle className="h-3.5 w-3.5" />
         Prefiro tirar uma dúvida antes
       </a>
-    </div>
+    </Moldura>
   )
 }
 
 export function ProgramaContent({
   product, waMessage, eyebrow, titulo, tagline, statsLine, manifesto, incluso, modulos, faqItems, proximaTurma, checkoutUrlFixo,
-  oferta, faixas, certificado,
+  oferta, faixas, certificado, visual2027,
 }: {
+  /** Liga o visual do Seu Ano 2027 (título animado, borda de luz, holofote, números contando). */
+  visual2027?: boolean
   oferta?: OfertaAssinatura
   /** Imagens do certificado (frente e, opcional, verso) com um texto curto ao lado. */
   certificado?: { frente: string; verso?: string; titulo: string; texto: string; itens: string[] }
@@ -270,13 +287,21 @@ export function ProgramaContent({
   faqItems: FaqPrograma[]
 }) {
   const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMessage)}`
+  const Palco = visual2027 ? AnimacoesSempre : Fragment
+  // Dourado com brilho passando no visual novo; dourado chapado no antigo.
+  const Destaque = ({ children }: { children: ReactNode }) =>
+    visual2027 ? <TextoDourado>{children}</TextoDourado> : <span className="fds-accent">{children}</span>
 
   return (
+    <Palco>
     <div className="fds">
       {faixas && <FaixaLetreiro itens={faixas[0]} abaixoDoMenu />}
       {/* ── HERO + OFERTA ────────────────────────── */}
-      <section className="fds-band--deep" style={{ paddingTop: faixas ? 'var(--fds-12)' : 'var(--fds-30)', paddingBottom: 'var(--fds-24)' }}>
-        <div className="fds-wrap">
+      <section className="fds-band--deep relative overflow-hidden" style={{ paddingTop: faixas ? 'var(--fds-12)' : 'var(--fds-30)', paddingBottom: 'var(--fds-24)' }}>
+        {visual2027 && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255,184,0,0.08), transparent 70%)' }} />
+        )}
+        <div className="fds-wrap relative">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -284,14 +309,22 @@ export function ProgramaContent({
             className="text-center"
           >
             <p className="fds-eyebrow block">{eyebrow}</p>
-            <h1 className="fds-display mx-auto mt-4 max-w-4xl">
-              {titulo.map((linha, i) => (
-                <span key={i} className={i === titulo.length - 1 && titulo.length > 1 ? 'fds-accent' : undefined}>
-                  {linha}
-                  {i < titulo.length - 1 && <br />}
-                </span>
-              ))}
-            </h1>
+            {visual2027 ? (
+              <TituloRevelado
+                texto={titulo.slice(0, -1).join(' ') || titulo[0]}
+                destaque={titulo.length > 1 ? titulo[titulo.length - 1] : undefined}
+                className="fds-display mx-auto mt-4 max-w-4xl"
+              />
+            ) : (
+              <h1 className="fds-display mx-auto mt-4 max-w-4xl">
+                {titulo.map((linha, i) => (
+                  <span key={i} className={i === titulo.length - 1 && titulo.length > 1 ? 'fds-accent' : undefined}>
+                    {linha}
+                    {i < titulo.length - 1 && <br />}
+                  </span>
+                ))}
+              </h1>
+            )}
             <p className="fds-lead mx-auto mt-5 text-center">{tagline}</p>
             <p className="fds-meta mt-5">{statsLine}</p>
           </motion.div>
@@ -315,7 +348,7 @@ export function ProgramaContent({
             </div>
 
             <div id="investimento">
-              <PriceBlock product={product} waUrl={waUrl} proximaTurma={proximaTurma} checkoutUrlFixo={checkoutUrlFixo} oferta={oferta} />
+              <PriceBlock product={product} waUrl={waUrl} proximaTurma={proximaTurma} checkoutUrlFixo={checkoutUrlFixo} oferta={oferta} semMoldura={visual2027} />
             </div>
           </div>
         </div>
@@ -326,7 +359,7 @@ export function ProgramaContent({
         <div className="fds-wrap">
           <Reveal>
             <h2 className="fds-h2">
-              O que está <span className="fds-accent">incluso.</span>
+              O que está <Destaque>incluso.</Destaque>
             </h2>
             <ul className="mt-12 grid gap-x-10 gap-y-4 sm:grid-cols-2">
               {incluso.map(item => (
@@ -419,14 +452,16 @@ export function ProgramaContent({
                 { n: '20 anos', l: 'De experiência' },
                 { n: 'Nacional', l: 'Alunos em todo o Brasil' },
               ].map((item, i) => (
-                <div
+                <CartaoHolofote
                   key={item.l}
                   className="py-8 text-center sm:px-10 sm:py-0"
                   style={i > 0 ? { borderTop: '1px solid var(--fds-line)' } : undefined}
                 >
-                  <p className="fds-h3" style={{ fontSize: '2.25rem' }}>{item.n}</p>
+                  <p className="fds-h3" style={{ fontSize: '2.25rem' }}>
+                    {visual2027 ? <Contador valor={item.n} /> : item.n}
+                  </p>
                   <p className="fds-meta mt-2">{item.l}</p>
-                </div>
+                </CartaoHolofote>
               ))}
             </div>
           </Reveal>
@@ -481,7 +516,7 @@ export function ProgramaContent({
           <div className="grid gap-14 lg:grid-cols-[1fr_0.8fr] lg:items-center lg:gap-20">
             <Reveal>
               <h2 className="fds-h1">
-                Comece quando <span className="fds-accent">você decidir.</span>
+                Comece quando <Destaque>você decidir.</Destaque>
               </h2>
               <p className="fds-body mt-6">{tagline}</p>
               <p className="fds-meta mt-8 flex items-center gap-2">
@@ -490,11 +525,12 @@ export function ProgramaContent({
               </p>
             </Reveal>
             <Reveal>
-              <PriceBlock product={product} waUrl={waUrl} proximaTurma={proximaTurma} checkoutUrlFixo={checkoutUrlFixo} oferta={oferta} />
+              <PriceBlock product={product} waUrl={waUrl} proximaTurma={proximaTurma} checkoutUrlFixo={checkoutUrlFixo} oferta={oferta} semMoldura={visual2027} />
             </Reveal>
           </div>
         </div>
       </section>
     </div>
+    </Palco>
   )
 }
