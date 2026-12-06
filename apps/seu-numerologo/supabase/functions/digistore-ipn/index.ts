@@ -4,8 +4,7 @@
  *
  * Secrets (Supabase → Edge Functions → Secrets):
  *   DIGISTORE_IPN_PASSPHRASE  mesma senha da conexão IPN na Digistore (obrigatória)
- *   RESEND_API_KEY            chave do Resend
- *   EMAIL_FROM                ex.: hola@seunumerologo.com.br (domínio verificado no Resend)
+ *   RESEND_API_KEY / EMAIL_FROM  opcionais: sem eles usa a conta Resend ativa da tabela email_config (CRM)
  *   EMAIL_FROM_NAME           ex.: Rodrygo Murari · Año Maestro 2027
  *   SITE_URL                  default https://mapa.seunumerologo.com.br/2027
  * Deploy sem verificação de JWT (a Digistore não manda token; a segurança é o sha_sign).
@@ -62,6 +61,17 @@ function html(name: string, p: P, url: string, orderId: string) {
 </div></body></html>`;
 }
 
+/** Reaproveita a conta Resend do CRM (tabela email_config) quando não há secret próprio. */
+async function emailConfig(): Promise<{ api_key: string; from_email: string } | null> {
+  const url = Deno.env.get("SUPABASE_URL"), sk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !sk) return null;
+  const r = await fetch(`${url}/rest/v1/email_config?select=api_key,from_email&ativo=eq.true&provider=eq.resend&limit=1`, {
+    headers: { apikey: sk, Authorization: `Bearer ${sk}` },
+  });
+  if (!r.ok) return null;
+  return (await r.json())[0] ?? null;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("OK");
   const pass = Deno.env.get("DIGISTORE_IPN_PASSPHRASE");
@@ -93,9 +103,11 @@ Deno.serve(async (req) => {
   const url = `${SITE}${p.path}?${qs}`;
   const name = (new URLSearchParams(custom).get("n") || params.address_first_name || params.buyer_first_name || "").slice(0, 40);
 
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) return new Response("ERROR: RESEND_API_KEY missing", { status: 500 });
-  const from = `${Deno.env.get("EMAIL_FROM_NAME") ?? "Rodrygo Murari"} <${Deno.env.get("EMAIL_FROM") ?? "hola@seunumerologo.com.br"}>`;
+  const cfg = await emailConfig();
+  const key = Deno.env.get("RESEND_API_KEY") ?? cfg?.api_key;
+  if (!key) return new Response("ERROR: no Resend key", { status: 500 });
+  const fromEmail = Deno.env.get("EMAIL_FROM") ?? cfg?.from_email ?? "hola@seunumerologo.com.br";
+  const from = `${Deno.env.get("EMAIL_FROM_NAME") ?? "Rodrygo Murari · Instituto Despertamente"} <${fromEmail}>`;
 
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
