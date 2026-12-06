@@ -5,6 +5,7 @@ import { COPY, MONTHS, type Lang } from "@/lib/copy";
 import { readingFor } from "@/lib/content";
 import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 import PrintButton from "@/components/PrintButton";
+import Imprint from "@/components/Imprint";
 
 
 
@@ -12,7 +13,10 @@ import PrintButton from "@/components/PrintButton";
 
 export default function MapView({ lang }: { lang: Lang }) {
   const q = useSearchParams();
-  const sp = { n: q.get("n") ?? undefined, d: q.get("d") ?? undefined, demo: q.get("demo") ?? undefined };
+  // Digistore24 devolve no thank-you URL o "custom" que o funil mandou (n, d, f).
+  const c = new URLSearchParams(q.get("custom") ?? "");
+  const pick = (k: string) => q.get(k) ?? c.get(k) ?? undefined;
+  const sp = { n: pick("n"), d: pick("d"), demo: q.get("demo") ?? undefined };
   const t = COPY[lang];
   const r = readingFor(lang);
 
@@ -96,6 +100,8 @@ export default function MapView({ lang }: { lang: Lang }) {
       </section>
 
       <p className="mt-12 text-center text-xs text-muted">{t.legal}</p>
+      <p className="mt-2 text-center text-xs text-muted">El cobro lo realiza Digistore24.com · The debit will be performed by Digistore24.com</p>
+      <Imprint />
     </main>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Copy, Lang } from "@/lib/copy";
 import { COPY, MONTHS, PRICE } from "@/lib/copy";
+import Imprint from "@/components/Imprint";
 import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 
 export type Teaser = {
@@ -259,6 +260,7 @@ function Reveal({
       <Offer t={t} buyHref={buyHref} />
       <Faq t={t} />
       <p className="mt-10 text-center text-xs leading-relaxed text-muted">{t.legal}</p>
+      <Imprint />
     </section>
   );
 }
