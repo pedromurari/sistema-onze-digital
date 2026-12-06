@@ -72,6 +72,58 @@ async function emailConfig(): Promise<{ api_key: string; from_email: string } | 
   return (await r.json())[0] ?? null;
 }
 
+// ---------- Financeiro do CRM (tabela pagamentos) ----------
+const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const sb = (path: string, init: RequestInit = {}) =>
+  fetch(`${SB_URL}/rest/v1/${path}`, { ...init, headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", ...(init.headers ?? {}) } });
+
+async function eurBrl(cur: string): Promise<number> {
+  if (cur === "BRL") return 1;
+  try {
+    const r = await fetch(`https://economia.awesomeapi.com.br/json/last/${cur}-BRL`);
+    const j = await r.json();
+    const v = Number(j[`${cur}BRL`]?.bid);
+    if (v > 0) return v;
+  } catch (_) { /* usa fallback */ }
+  return Number(Deno.env.get("CAMBIO_FALLBACK") ?? "6.2");
+}
+
+async function registrarVenda(params: Record<string, string>, title: string) {
+  if (!SB_URL || !SB_KEY) return;
+  const ref = `${params.order_id}-${params.product_id}`;
+  const cur = (params.currency ?? "EUR").toUpperCase();
+  const bruto = Number(params.amount ?? params.transaction_amount ?? "0");
+  const rate = await eurBrl(cur);
+  const hoje = new Date().toISOString().slice(0, 10);
+  const r = await sb("pagamentos", {
+    method: "POST",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      produto: "ano-maestro-2027-es",
+      valor: Math.round(bruto * rate * 100) / 100,
+      valor_original: bruto, moeda_original: cur, cambio: rate,
+      status: "pago", numero_parcela: 1,
+      mes_referencia: hoje.slice(0, 8) + "01", data_vencimento: hoje, data_pagamento: hoje,
+      forma_pagamento: (params.pay_method ?? "digistore").slice(0, 30),
+      conta_recebimento: "digistore", categoria_contabil: "receita_curso",
+      digistore_ref: ref,
+      observacoes: `Digistore24 · ${title} · pedido ${params.order_id} · ${params.email ?? ""} · ${bruto} ${cur} x ${rate}`,
+    }),
+  });
+  if (!r.ok && r.status !== 409) console.error("pagamentos insert", r.status, await r.text());
+}
+
+async function estornarVenda(params: Record<string, string>) {
+  if (!SB_URL || !SB_KEY) return;
+  const ref = encodeURIComponent(`${params.order_id}-${params.product_id}`);
+  const r = await sb(`pagamentos?digistore_ref=eq.${ref}`, {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ status: "estornado", observacoes: `Estorno Digistore24 (${params.event}) em ${new Date().toISOString().slice(0, 10)}` }),
+  });
+  if (!r.ok) console.error("pagamentos estorno", r.status, await r.text());
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("OK");
   const pass = Deno.env.get("DIGISTORE_IPN_PASSPHRASE");
@@ -87,14 +139,17 @@ Deno.serve(async (req) => {
 
   const event = params.event ?? "";
   if (event === "connection_test") return new Response("OK");
-  if (event !== "on_payment") return new Response("OK"); // refund/chargeback: Digistore já cuida
+  if (event === "on_refund" || event === "on_chargeback") { await estornarVenda(params); return new Response("OK"); }
+  if (event !== "on_payment") return new Response("OK");
 
   // Só a primeira parcela/pagamento manda e-mail (pagamento único aqui).
   if (params.pay_sequence_no && params.pay_sequence_no !== "1" && params.pay_sequence_no !== "0") return new Response("OK");
 
   const p = PRODUCTS[params.product_id ?? ""];
   const to = params.email ?? params.buyer_email ?? "";
-  if (!p?.path || !to) return new Response("OK");
+  if (!p?.path) return new Response("OK");
+  await registrarVenda(params, p.title);
+  if (!to) return new Response("OK");
 
   const custom = params.custom ?? "";
   const orderId = params.order_id ?? "";
