@@ -29,17 +29,29 @@ async function sha512Upper(s: string) {
 const decode = (s: string) =>
   s.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
-/** Algoritmo oficial da Digistore: chaves ordenadas (maiúsculas), ignora vazias, concatena key=value+passphrase, SHA-512. */
-export async function signature(params: Record<string, string>, pass: string) {
-  const keys = Object.keys(params).filter((k) => k !== "sha_sign")
-    .sort((a, b) => (a.toUpperCase() < b.toUpperCase() ? -1 : a.toUpperCase() > b.toUpperCase() ? 1 : 0));
+/** Algoritmo oficial da Digistore (digistore_signature): ignora sha_sign/SHASIGN e valores vazios,
+ * ordena as chaves, concatena key=value+passphrase e faz SHA-512 em maiúsculas.
+ * O padrão do IPN é ordenação case-sensitive e sem html-decode; as outras variantes ficam como fallback. */
+export async function signature(params: Record<string, string>, pass: string, opts = { upper: false, html: false }) {
+  const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const keys = Object.keys(params).filter((k) => k !== "sha_sign" && k !== "SHASIGN")
+    .sort((a, b) => (opts.upper ? cmp(a.toUpperCase(), b.toUpperCase()) : cmp(a, b)));
   let s = "";
   for (const k of keys) {
-    const v = decode(params[k]);
+    const v = opts.html ? decode(params[k]) : params[k];
     if (v === "") continue;
-    s += `${k}=${v}${pass}`;
+    s += `${opts.upper ? k.toUpperCase() : k}=${v}${pass}`;
   }
   return sha512Upper(s);
+}
+
+async function validSignature(params: Record<string, string>, pass: string) {
+  const got = (params.sha_sign ?? params.SHASIGN ?? "").toUpperCase();
+  if (!got) return false;
+  for (const upper of [false, true]) for (const html of [false, true]) {
+    if ((await signature(params, pass, { upper, html })) === got) return true;
+  }
+  return false;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -133,7 +145,8 @@ Deno.serve(async (req) => {
   const params: Record<string, string> = {};
   for (const [k, v] of form) params[k] = v;
 
-  if (!params.sha_sign || (await signature(params, pass)) !== params.sha_sign.toUpperCase()) {
+  if (!(await validSignature(params, pass))) {
+    console.error("sha_sign invalido", params.event, Object.keys(params).join(","));
     return new Response("ERROR: invalid sha signature", { status: 403 });
   }
 
