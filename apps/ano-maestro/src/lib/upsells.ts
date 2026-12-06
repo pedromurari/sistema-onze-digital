@@ -1,4 +1,4 @@
-export type UpsellKey = "pareja" | "mapa-de-vida" | "mapa-de-vida-esencial" | "mentoria" | "acompanamiento";
+export type UpsellKey = "pareja" | "mapa-de-vida" | "mapa-de-vida-esencial" | "prosperidad" | "dinero";
 
 export type Upsell = {
   step: string;
@@ -63,36 +63,40 @@ export const UPSELLS: Record<UpsellKey, Upsell> = {
     note: "Pago único con un clic, sin volver a introducir tus datos.",
     deliveryTitle: "Tus 3 Esferas Esenciales",
   },
-  mentoria: {
+  prosperidad: {
     step: "Oferta exclusiva para ti",
     eyebrow: "Solo para quien acaba de recibir su Mapa",
-    title: "Un mes con Rodrygo Murari, en tu WhatsApp",
-    lead: "Tu Mapa te dice qué año vives. Rodrygo te ayuda a usarlo. Durante 30 días tienes acceso directo al creador del método NPS para resolver tus dudas sobre tu Mapa, tus 7 Esferas y las decisiones que tienes delante en 2027.",
+    title: "Tu Mapa de Prosperidad 2027",
+    lead: "Tu Mapa te dice qué año vives. Este te dice qué hacer con el dinero en él. Con tu nombre completo y tu fecha de nacimiento calculamos tu relación con el dinero según el método NPS de Rodrygo Murari: qué te mueve, cómo lo ganas y dónde te bloqueas.",
     items: [
-      "30 días de acompañamiento por WhatsApp con Rodrygo Murari",
-      "Envía tus preguntas cuando quieras, por texto o audio",
-      "Lectura de tu Mapa y tus 7 Esferas aplicada a tu momento real",
-      "Ayuda para elegir tus fechas clave de 2027",
-      "Plazas limitadas: Rodrygo acompaña personalmente a cada persona",
+      "Tu Número Personal del Dinero: positivo, neutro o desafiante, y tus 3 prácticas",
+      "La Tríada de la Prosperidad de tu mapa: Motivo, Actitud y Permiso",
+      "Tu perfil: Hacedor, Controlador o Disfrutador, con su lectura sistémica y un test",
+      "Tu Camino de Destino y los 3 desafíos de tu caminata",
+      "Tu Número de Imagen: cómo te ven y cómo proyectarte para vender",
+      "Tu calendario del dinero 2027: cuándo cobrar, invertir, ordenar y cerrar",
+      "El Manifiesto del Talento: ritual de 7 días",
+      "En tu panel y en PDF para guardar e imprimir",
     ],
-    price: "€38",
-    value: 38,
+    price: "€27",
+    value: 27,
     note: "Pago único con un clic, sin volver a introducir tus datos.",
-    deliveryTitle: "Tu mes con Rodrygo Murari",
+    deliveryTitle: "Tu Mapa de Prosperidad 2027",
   },
-  acompanamiento: {
+  dinero: {
     step: "Una opción más sencilla",
-    eyebrow: "Versión reducida",
-    title: "¿Un mes es mucho? Empieza con 2 semanas",
-    lead: "Entendido. Te dejamos una versión más corta: 2 semanas de acompañamiento por WhatsApp con el equipo de numerólogos formados por Rodrygo en el método NPS.",
+    eyebrow: "Versión esencial",
+    title: "¿Solo lo esencial? Tu Número del Dinero 2027",
+    lead: "Entendido. Te dejamos la parte que más pesa del Mapa de Prosperidad por menos de la mitad: tu número del dinero, tu perfil y tus meses de dinero en 2027.",
     items: [
-      "14 días de acompañamiento por WhatsApp",
-      "Numerólogos formados por Rodrygo Murari en el método NPS",
-      "Resuelve tus dudas sobre tu Mapa y tus 7 Esferas",
+      "Tu Número Personal del Dinero y tus 3 prácticas",
+      "Tu perfil: Hacedor, Controlador o Disfrutador, con test",
+      "Tu calendario del dinero 2027, mes a mes",
+      "En tu panel y en PDF",
     ],
-    price: "€10",
-    value: 10,
+    price: "€12",
+    value: 12,
     note: "Pago único con un clic, sin volver a introducir tus datos.",
-    deliveryTitle: "Tus 2 semanas de acompañamiento NPS",
+    deliveryTitle: "Tu Número del Dinero 2027",
   },
 };
