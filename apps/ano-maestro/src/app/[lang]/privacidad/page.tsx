@@ -35,7 +35,7 @@ export default function Privacy() {
         <p>Puedes solicitar acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a onzedigitalstrategy@gmail.com. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
       </S>
       <S t="Garantía y desistimiento">
-        <p>Al tratarse de contenido digital entregado al instante, aceptas el inicio inmediato de la entrega. Aun así, ofrecemos una garantía de 14 días: solicita el reembolso a Digistore24 desde el email de tu pedido.</p>
+        <p>Al tratarse de contenido digital entregado al instante, aceptas el inicio inmediato de la entrega. Aun así, ofrecemos una garantía de 30 días: solicita el reembolso a Digistore24 desde el email de tu pedido.</p>
       </S>
       <Imprint />
     </main>

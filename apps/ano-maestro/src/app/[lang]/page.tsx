@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Funnel, { type Teaser } from "@/components/Funnel";
+import type { Teaser } from "@/components/Funnel";
+import Landing from "@/components/Landing";
 import { COPY, LANGS, type Lang } from "@/lib/copy";
 import { readingFor } from "@/lib/content";
 
@@ -33,11 +34,9 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
     ),
   };
 
-  const checkoutUrl = lang === "es" ? process.env.NEXT_PUBLIC_CHECKOUT_URL_ES : process.env.NEXT_PUBLIC_CHECKOUT_URL_EN;
-
   return (
     <div lang={lang}>
-      <Funnel lang={lang} teaser={teaser} checkoutUrl={checkoutUrl} />
+      <Landing teaser={teaser} />
     </div>
   );
 }

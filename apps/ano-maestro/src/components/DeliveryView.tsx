@@ -10,7 +10,6 @@ import { VIDA } from "@/lib/vida";
 import { UPSELLS, type UpsellKey } from "@/lib/upsells";
 import { trackPurchase } from "@/lib/track";
 import PrintButton from "@/components/PrintButton";
-import Planner from "@/components/Planner";
 import Imprint from "@/components/Imprint";
 
 const parseDate = (v: string) => {
@@ -20,7 +19,7 @@ const parseDate = (v: string) => {
 
 type Kind = UpsellKey | "planner" | "bonus";
 const EXTRA: Record<string, { deliveryTitle: string; value: number }> = {
-  planner: { deliveryTitle: "Tu Planner Mensual 2027", value: 9 },
+  planner: { deliveryTitle: "Vuestra compatibilidad 2027", value: 9 },
   bonus: { deliveryTitle: "Bonus: tu Mapa de las 7 Esferas", value: 0 },
 };
 
@@ -38,7 +37,8 @@ export default function DeliveryView({ kind }: { kind: Kind }) {
     if (u.value) trackPurchase(u.value, q.get("order_id") ?? undefined, kind);
   }, [q, u.value, kind]);
 
-  const ok = kind === "pareja" ? !!birth && !!partner : !!birth && name.trim().length > 1;
+  const couple = kind === "pareja" || kind === "planner"; // 784421: bump de compatibilidad (ruta histórica /planner/)
+  const ok = couple ? !!birth && !!partner : !!birth && name.trim().length > 1;
 
   return (
     <main lang="es" className="mx-auto max-w-2xl px-5 py-10">
@@ -53,14 +53,14 @@ export default function DeliveryView({ kind }: { kind: Kind }) {
           onSubmit={(e) => { e.preventDefault(); if (ok) setDone(true); }}
         >
           <label className="block text-sm">
-            {kind === "pareja" ? "Tu nombre" : "Tu nombre completo de nacimiento (tal como aparece en tu partida de nacimiento)"}
+            {couple ? "Tu nombre" : "Tu nombre completo de nacimiento (tal como aparece en tu partida de nacimiento)"}
             <input className="field mt-1" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="block text-sm">
             Tu fecha de nacimiento
             <input type="date" className="field mt-1" value={birth} onChange={(e) => setBirth(e.target.value)} />
           </label>
-          {kind === "pareja" && (
+          {couple && (
             <>
               <label className="block text-sm">
                 Nombre de la otra persona
@@ -76,9 +76,8 @@ export default function DeliveryView({ kind }: { kind: Kind }) {
         </form>
       )}
 
-      {done && kind === "pareja" && <Couple a={parseDate(birth)} b={parseDate(partner)} names={[name || "Tú", partnerName || "tu pareja"]} />}
-      {done && kind === "planner" && <Planner name={name} birth={parseDate(birth)} />}
-      {done && kind !== "pareja" && kind !== "planner" && <Life name={name} birth={parseDate(birth)} full={kind !== "mapa-de-vida-esencial"} />}
+      {done && couple && <Couple a={parseDate(birth)} b={parseDate(partner)} names={[name || "Tú", partnerName || "tu pareja"]} />}
+      {done && !couple && <Life name={name} birth={parseDate(birth)} full={kind !== "mapa-de-vida-esencial"} />}
 
       {done && <div className="no-print mt-8 text-center"><PrintButton label="Guardar en PDF" /></div>}
       <p className="mt-12 text-center text-xs text-muted">Contenido de autoconocimiento y entretenimiento. No sustituye asesoramiento profesional.</p>

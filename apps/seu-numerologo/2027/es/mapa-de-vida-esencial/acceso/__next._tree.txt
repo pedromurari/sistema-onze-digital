@@ -1,4 +1,4 @@
-:HL["/2027/_next/static/chunks/34y4ica3w-46z.css","style"]
+:HL["/2027/_next/static/chunks/15yj1f9ofn2gz.css","style"]
 :HL["/2027/_next/static/media/01d6212a423b17a1-s.p.1pvupmngxrt5z.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/2027/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/2027/_next/static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -6,4 +6,4 @@
 3:[["children",{"s":"acceso","h":96,"c":"$Q4"}]]
 2:[["children",{"s":"mapa-de-vida-esencial","h":96,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"lang","t":"d","k":"es","s":[]},"h":65632,"c":"$Q2"}]]
-0:{"b":"5RNnUsXgMKpP4DJT4VoB7","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"TWHMlcQWBPBQILgL5FKBu","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}

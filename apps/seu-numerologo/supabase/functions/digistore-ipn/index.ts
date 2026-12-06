@@ -14,8 +14,8 @@ const SITE = Deno.env.get("SITE_URL") ?? "https://mapa.seunumerologo.com.br/2027
 
 type P = { title: string; path: string; intro: string; wa?: boolean };
 const PRODUCTS: Record<string, P> = {
-  "784418": { title: "Tu Mapa del Año Maestro 2027", path: "/es/mapa/", intro: "Tu Mapa ya está calculado con tu fecha de nacimiento. Dentro encontrarás también tu bonus: el Mapa de las 7 Esferas." },
-  "784421": { title: "Tu Planner Mensual 2027", path: "/es/planner/acceso/", intro: "Tu planner mes a mes, con tus Días de Oro y lo que pide cada mes. Puedes imprimirlo o guardarlo en PDF." },
+  "784418": { title: "Tu Mapa del Año Maestro 2027", path: "/es/mapa/", intro: "Tu panel 2027 ya está listo, calculado con tu fecha de nacimiento: tu Año Personal y, según tu plan, tus meses, tus Días de Oro y tus extras. Guarda este email para volver cuando quieras." },
+  "784421": { title: "Vuestra compatibilidad 2027", path: "/es/planner/acceso/", intro: "Añade la fecha de tu pareja (o de quien quieras) y descubre la energía que compartiréis en 2027." },
   "784423": { title: "Tu Mentoría de un mes en WhatsApp", path: "/es/mentoria/acceso/", intro: "Pulsa el botón para abrir el WhatsApp y empezar tu mentoría. Guarda este email: es tu acceso.", wa: true },
   "784427": { title: "Tu Acompañamiento de 14 días", path: "/es/acompanamiento/acceso/", intro: "Pulsa el botón para abrir el WhatsApp del equipo y empezar tu acompañamiento.", wa: true },
   "784425": { title: "Tu Mapa de las 7 Esferas", path: "/es/mapa-de-vida/acceso/", intro: "Tu lectura completa de las 7 Esferas te espera." },
@@ -66,7 +66,7 @@ function html(name: string, p: P, url: string, orderId: string) {
 <p style="font-size:16px;line-height:1.6">Gracias por tu compra. ${esc(p.intro)}</p>
 <p style="margin:32px 0"><a href="${url}" style="background:#c9a45c;color:#0f0d0b;padding:14px 28px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold">${p.wa ? "Abrir mi acceso" : "Abrir mi contenido"}</a></p>
 <p style="font-size:13px;line-height:1.6;color:#a89f90">Si el botón no funciona, copia este enlace en tu navegador:<br><a href="${url}" style="color:#c9a45c;word-break:break-all">${url}</a></p>
-<p style="font-size:13px;line-height:1.6;color:#a89f90">Pedido ${esc(orderId)}. Tienes 14 días de garantía: si no te aporta claridad, responde a este email y te devolvemos el dinero.</p>
+<p style="font-size:13px;line-height:1.6;color:#a89f90">Pedido ${esc(orderId)}. Tienes 30 días de garantía: si no te aporta claridad, responde a este email y te devolvemos el dinero.</p>
 <p style="font-size:15px;line-height:1.6;margin-top:32px">Un abrazo,<br>Rodrygo Murari</p>
 <hr style="border:none;border-top:1px solid #2a2520;margin:32px 0">
 <p style="font-size:11px;line-height:1.6;color:#7d7466">GRUPO DESPERTAMENTE · Av. Paulista 1636, sala 1105, São Paulo, Brasil. El cobro lo realizó Digistore24.com.</p>
@@ -168,6 +168,8 @@ Deno.serve(async (req) => {
   const orderId = params.order_id ?? "";
   const qs = new URLSearchParams({ order_id: orderId });
   if (custom) qs.set("custom", custom);
+  const plan = params.payplan_id ?? params.pay_plan_id ?? "";
+  if (plan) qs.set("payplan_id", plan); // o painel usa o plano para liberar Esencial/Completo/Premium
   const url = `${SITE}${p.path}?${qs}`;
   const name = (new URLSearchParams(custom).get("n") || params.address_first_name || params.buyer_first_name || "").slice(0, 40);
 

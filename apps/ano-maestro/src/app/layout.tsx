@@ -13,13 +13,13 @@ const cormorant = Cormorant_Garamond({
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 
 export const metadata: Metadata = {
-  title: "Master Year 2027",
+  title: "Año Maestro 2027 · Numerología",
   robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html className={`${cormorant.variable} ${manrope.variable}`}>
+    <html lang="es" className={`${cormorant.variable} ${manrope.variable}`}>
       <head>{TRACKING_ON && <script dangerouslySetInnerHTML={{ __html: headScript() }} />}</head>
       <body className="min-h-dvh">
         {children}

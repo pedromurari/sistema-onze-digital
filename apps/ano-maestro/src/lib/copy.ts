@@ -55,7 +55,7 @@ const es = {
     ],
     cta: "Quiero mi Mapa 2027 por 17 €",
     secure: "Pago único · sin suscripción · acceso inmediato",
-    guarantee: "Garantía de 14 días: si tu Mapa no te aporta claridad, escribe y te devolvemos el dinero. Sin preguntas.",
+    guarantee: "Garantía de 30 días: si tu Mapa no te aporta claridad, escribe y te devolvemos el dinero. Sin preguntas.",
   },
   faq: {
     title: "Preguntas frecuentes",
