@@ -10,15 +10,21 @@ export function reduceMaster(n: number): number {
   return x;
 }
 
-/** Life Path = reduceMaster(reduceMaster(day) + reduceMaster(month) + reduceMaster(year)). */
+/** Esfera do Destino (Caminho de Vida): soma dos dígitos de dia + mês + ano, mantendo 11/22/33. */
 export function lifePath(day: number, month: number, year: number): number {
-  return reduceMaster(reduceMaster(day) + reduceMaster(month) + reduceMaster(year));
+  return reduceMaster(digitSum(day) + digitSum(month) + digitSum(year));
 }
+
+/** Esfera Psíquica: o dia de nascimento reduzido a 1-9. */
+export const psychic = (day: number) => reduce(day);
 
 const letterValue = (ch: string) => ((ch.charCodeAt(0) - 97) % 9) + 1; // a=1 … i=9, j=1 …
 const VOWELS = new Set(["a", "e", "i", "o", "u"]);
 
-/** Pythagorean name numbers: Expression (all letters), Soul (vowels), Personality (consonants). */
+/**
+ * Tabela pitagórica, Y como consoante. Expressão mantém mestres; Alma (vogais) e Imagem (consoantes)
+ * reduzem até 1-9; Talento Oculto = Alma + Expressão, mantendo mestres. Igual ao Mapa 7 Esferas.
+ */
 export function nameNumbers(fullName: string) {
   const letters = fullName
     .normalize("NFD")
@@ -29,9 +35,14 @@ export function nameNumbers(fullName: string) {
   const sum = (f: (c: string) => boolean) => letters.filter(f).reduce((s, c) => s + letterValue(c), 0);
   return {
     expression: reduceMaster(sum(() => true)),
-    soul: reduceMaster(sum((c) => VOWELS.has(c))),
-    personality: reduceMaster(sum((c) => !VOWELS.has(c))),
+    soul: reduce(sum((c) => VOWELS.has(c))),
+    personality: reduce(sum((c) => !VOWELS.has(c))),
   };
+}
+
+export function hiddenTalent(fullName: string) {
+  const n = nameNumbers(fullName);
+  return reduceMaster(n.soul + n.expression);
 }
 
 /** Couple dynamic for 2027 = reduce(personal year A + personal year B). */

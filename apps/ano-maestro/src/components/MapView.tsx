@@ -7,6 +7,7 @@ import { COPY, MONTHS, type Lang } from "@/lib/copy";
 import { readingFor } from "@/lib/content";
 import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 import PrintButton from "@/components/PrintButton";
+import { ESF } from "@/lib/esferas";
 import Imprint from "@/components/Imprint";
 
 export default function MapView({ lang }: { lang: Lang }) {
@@ -26,7 +27,7 @@ export default function MapView({ lang }: { lang: Lang }) {
 
   const py = personalYear(birth);
   const y = r.years[String(py.number)];
-  const months = personalMonths(py.number);
+  const months = personalMonths(birth);
 
   return (
     <main lang={lang} className="mx-auto max-w-2xl px-5 py-10">
@@ -38,7 +39,6 @@ export default function MapView({ lang }: { lang: Lang }) {
         <p className="display mt-6 text-8xl leading-none text-gold-2">{py.number}</p>
         <p className="display text-3xl">{y.name}</p>
         <p className="mt-1 text-sm uppercase tracking-[0.2em] text-muted">{y.keyword}</p>
-        {py.masterPath && <p className="mt-4 text-sm text-gold-2">✦ {t.reveal.master}</p>}
         <div className="no-print mt-6"><PrintButton label={t.map.print} /></div>
       </header>
 
@@ -46,6 +46,13 @@ export default function MapView({ lang }: { lang: Lang }) {
         <h2 className="display text-2xl">{r.universal.title}</h2>
         <p className="text-muted">{r.universal.text}</p>
         <p className="text-lg">{y.summary}</p>
+      </section>
+
+      <section className="card mt-10 p-6">
+        <p className="label">Lectura NPS · {ESF.titulos[String(py.number)]}</p>
+        <h2 className="display mt-1 text-2xl">{ESF.ano[String(py.number)].nome}</h2>
+        <div className="reading mt-4" dangerouslySetInnerHTML={{ __html: ESF.leituras[String(py.number)].ano }} />
+        <p className="mt-4 text-sm text-muted">Tu año personal cambia el día de tu cumpleaños: hasta entonces aún vives la energía de 2026. Por eso tus meses están calculados con esa regla.</p>
       </section>
 
       <section className="mt-10 grid gap-4">

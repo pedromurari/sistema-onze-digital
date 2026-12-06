@@ -33,7 +33,7 @@ export default function UpsellOffer({ u }: { u: Upsell }) {
         </div>
         <p className="mt-3 text-center text-xs text-muted">{u.note}</p>
       </div>
-      <p className="mt-10 text-center text-xs text-muted">El cobro lo realiza Digistore24.com · Garantía de 30 días.</p>
+      <p className="mt-10 text-center text-xs text-muted">El cobro lo realiza Digistore24.com · Garantía de 14 días.</p>
       <Imprint />
       <Script
         src="https://www.digistore24-scripts.com/service/digistore.js"

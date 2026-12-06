@@ -25,22 +25,27 @@ export function isValidBirth({ day, month, year }: BirthDate): boolean {
 }
 
 /**
- * Personal Year = reduce(reduce(day) + reduce(month) + reduce(year)).
- * `masterPath` is true when the sum before the last reduction is 11 or 22,
- * so the year carries a master-number undertone.
+ * Personal Year (método NPS do Rodrygo): soma dos dígitos de dia + mês + ano de referência,
+ * reduzida até 1-9, sem número mestre. O ano pessoal vira no aniversário, não em 1º de janeiro.
  */
 export function personalYear(birth: BirthDate, year = TARGET_YEAR) {
-  const raw = reduce(birth.day) + reduce(birth.month) + reduce(year);
-  return { number: reduce(raw), raw, masterPath: raw === 11 || raw === 22 };
+  const raw = digitSum(birth.day) + digitSum(birth.month) + digitSum(year);
+  return { number: reduce(raw), raw };
 }
 
-/** Personal Month = reduce(personal year + calendar month). */
+/** Personal Month = reduce(ano pessoal vigente naquele mês + mês do calendário). */
 export function personalMonth(py: number, calendarMonth: number): number {
   return reduce(py + calendarMonth);
 }
 
-export function personalMonths(py: number): number[] {
-  return Array.from({ length: 12 }, (_, i) => personalMonth(py, i + 1));
+/**
+ * Os 12 meses de 2027. Antes do mês do aniversário a pessoa ainda vive o ano pessoal de 2026;
+ * a partir do mês do aniversário entra no ano pessoal de 2027.
+ */
+export function personalMonths(birth: BirthDate, year = TARGET_YEAR): number[] {
+  const before = personalYear(birth, year - 1).number;
+  const after = personalYear(birth, year).number;
+  return Array.from({ length: 12 }, (_, i) => personalMonth(i + 1 < birth.month ? before : after, i + 1));
 }
 
 /** Universal year of the target year, keeping the master number (2027 → 11). */

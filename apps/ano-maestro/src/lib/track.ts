@@ -23,8 +23,8 @@ export function trackPurchase(value: number, orderId: string | undefined, key: s
   localStorage.setItem(flag, "1");
   const eventID = `${key}-${orderId}`;
   dl("purchase", { transaction_id: eventID, value, currency: "EUR", items: [{ item_id: key, item_name: key, price: value, quantity: 1 }] });
-  if (GADS_ID && GADS_LABEL) window.gtag?.("event", "conversion", { send_to: `${GADS_ID}/${GADS_LABEL}`, value, currency: "EUR", transaction_id: eventID });
-  window.fbq?.("track", "Purchase", { value, currency: "EUR", content_name: key }, { eventID });
+  // Google Ads and Meta purchases are fired by Digistore24 (order confirmation pixel + Meta CAPI),
+  // so the site only feeds the dataLayer to avoid double counting.
 }
 
 export function trackCheckout(value: number) {

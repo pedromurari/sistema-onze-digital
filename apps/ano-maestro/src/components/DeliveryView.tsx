@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { personalYear } from "@/lib/numerology";
-import { coupleNumber, lifePath, nameNumbers } from "@/lib/life";
-import { VIDA, type Aspect } from "@/lib/vida";
+import { coupleNumber } from "@/lib/life";
+import { esferas, ESENCIALES } from "@/lib/esferas";
+import EsferaCard from "@/components/EsferaCard";
+import { VIDA } from "@/lib/vida";
 import { UPSELLS, type UpsellKey } from "@/lib/upsells";
 import { trackPurchase } from "@/lib/track";
 import PrintButton from "@/components/PrintButton";
@@ -44,7 +46,7 @@ export default function DeliveryView({ kind }: { kind: UpsellKey }) {
           onSubmit={(e) => { e.preventDefault(); if (ok) setDone(true); }}
         >
           <label className="block text-sm">
-            {kind === "pareja" ? "Tu nombre" : "Tu nombre completo (como en tu partida de nacimiento)"}
+            {kind === "pareja" ? "Tu nombre" : "Tu nombre completo de nacimiento (tal como aparece en tu partida de nacimiento)"}
             <input className="field mt-1" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="block text-sm">
@@ -99,43 +101,24 @@ function Couple({ a, b, names }: { a: D; b: D; names: [string, string] }) {
 }
 
 function Life({ name, birth, full }: { name: string; birth: D; full: boolean }) {
-  const nn = nameNumbers(name);
-  type Row = [Aspect, number, "path" | "essence" | "soul" | "outer"];
-  const extra: Row[] = full ? [["soul", nn.soul, "soul"], ["personality", nn.personality, "outer"]] : [];
-  const rows: Row[] = [
-    ["lifePath", lifePath(birth.day, birth.month, birth.year), "path"],
-    ["expression", nn.expression, "essence"],
-    ...extra,
-  ];
-  const main = VIDA.numbers[String(rows[0][1])];
+  const all = esferas(name, birth);
+  const list = full ? all : all.filter((e) => ESENCIALES.includes(e.key));
   return (
     <section className="rise mt-10 space-y-6">
-      {rows.map(([aspect, num, field]) => {
-        const t = VIDA.numbers[String(num)];
-        const a = VIDA.aspects[aspect];
-        return (
-          <article key={aspect} className="card p-6">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="display text-2xl">{a.title}</h2>
-              <span className="display text-5xl text-gold-2">{num}</span>
-            </div>
-            <p className="text-sm text-muted">{t.name} · {t.keyword}</p>
-            <p className="mt-3 text-sm italic text-muted">{a.intro}</p>
-            <p className="mt-3 leading-relaxed">{t[field]}</p>
-            {aspect === "lifePath" && (
-              <>
-                <p className="mt-3 leading-relaxed">{t.essence}</p>
-                <p className="label mt-4">Tus dones</p>
-                <ul className="mt-1 space-y-1">{t.gifts.map((g) => <li key={g}>✦ {g}</li>)}</ul>
-                <p className="label mt-4">Tu sombra</p>
-                <p className="mt-1">{t.shadow}</p>
-              </>
-            )}
-          </article>
-        );
-      })}
-      <article className="card p-6"><p className="label">Amor</p><p className="mt-2">{main.love}</p></article>
-      <article className="card p-6"><p className="label">Trabajo</p><p className="mt-2">{main.work}</p></article>
+      <p className="text-center text-sm text-muted">
+        {name} · {String(birth.day).padStart(2, "0")}/{String(birth.month).padStart(2, "0")}/{birth.year} ·{" "}
+        {full ? "Mapa completo · 7 Esferas NPS" : "Mapa esencial · 3 Esferas NPS"}
+      </p>
+      <div className="grid grid-cols-4 gap-2 text-center sm:grid-cols-7">
+        {list.map((e) => (
+          <div key={e.key} className="card px-1 py-3">
+            <p className="display text-3xl text-gold-2">{e.n}</p>
+            <p className="text-[10px] uppercase tracking-wider text-muted">{e.title.replace("Esfera del ", "").replace("Esfera de la ", "")}</p>
+          </div>
+        ))}
+      </div>
+      {list.map((e) => <EsferaCard key={e.key} e={e} />)}
+      <p className="text-center text-xs text-muted">Método NPS · Numerología Pitagórica Sistémica</p>
     </section>
   );
 }

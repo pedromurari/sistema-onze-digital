@@ -37,7 +37,7 @@ export default function Funnel({
   const birth = { day: Number(day), month: Number(month), year: year ? Number(year) : undefined };
   const birthOk = day !== "" && month !== "" && isValidBirth(birth);
   const py = useMemo(() => (birthOk ? personalYear(birth) : null), [birthOk, day, month]); // eslint-disable-line react-hooks/exhaustive-deps
-  const months = py ? personalMonths(py.number) : [];
+  const months = py && birthOk ? personalMonths({ day: Number(day), month: Number(month) }) : [];
 
   useEffect(() => {
     if (step !== "calc") return;
@@ -214,7 +214,7 @@ function Reveal({
   t: Copy;
   teaser: Teaser;
   firstName: string;
-  py: { number: number; masterPath: boolean };
+  py: { number: number };
   months: number[];
   buyHref: string;
 }) {
@@ -231,9 +231,6 @@ function Reveal({
         <p className="mt-1 text-sm uppercase tracking-[0.2em] text-muted">{year.keyword} · {t.reveal.universal}</p>
       </div>
 
-      {py.masterPath && (
-        <p className="card mt-6 border-gold/50 px-4 py-3 text-center text-sm text-gold-2">✦ {t.reveal.master}</p>
-      )}
 
       <p className="mt-8 text-lg leading-relaxed">{year.teaser}</p>
 
@@ -261,6 +258,8 @@ function Reveal({
       <p className="mt-3 text-center text-sm text-muted">{t.reveal.lockedHint}</p>
 
       <Offer t={t} buyHref={buyHref} />
+      <div className="mt-12"><Sales t={t} /></div>
+      <Offer t={t} buyHref={buyHref} />
       <Faq t={t} />
       <p className="mt-10 text-center text-xs leading-relaxed text-muted">{t.legal}</p>
       <Imprint />
@@ -270,7 +269,7 @@ function Reveal({
 
 function Offer({ t, buyHref }: { t: Copy; buyHref: string }) {
   return (
-    <div id="offer" className="card mt-12 border-gold/50 p-6">
+    <div className="card mt-12 border-gold/50 p-6">
       <p className="label">{t.offer.title}</p>
       <p className="mt-2 text-lg">{t.offer.lead}</p>
       <ul className="mt-5 space-y-3">
@@ -307,18 +306,36 @@ function Faq({ t }: { t: Copy }) {
   );
 }
 
+function Sales({ t }: { t: Copy }) {
+  const s = t.sales;
+  return (
+    <div className="space-y-10">
+      <div>
+        <h2 className="display text-3xl">{s.painTitle}</h2>
+        <div className="mt-3 space-y-3 text-muted">{s.pain.map((p) => <p key={p}>{p}</p>)}</div>
+      </div>
+      <div className="card p-6">
+        <h2 className="display text-3xl">{s.mechTitle}</h2>
+        <p className="mt-3 text-muted">{s.mech}</p>
+      </div>
+      <div>
+        <h2 className="display text-3xl">{s.forTitle}</h2>
+        <ul className="mt-3 space-y-2">{s.forItems.map((i) => <li key={i} className="flex gap-3"><span className="text-gold">✦</span><span>{i}</span></li>)}</ul>
+        <p className="mt-4 text-sm text-muted">{s.notFor}</p>
+      </div>
+      <div className="card p-6">
+        <p className="label">{s.authorTitle}</p>
+        <p className="mt-2">{s.author}</p>
+      </div>
+    </div>
+  );
+}
+
 /** Visible content for Google/Meta ad review: what it is, what's included, price, FAQ, company. */
 function About({ t, onStart }: { t: Copy; onStart: () => void }) {
   return (
     <section className="mt-4 space-y-10">
-      <div>
-        <h2 className="display text-3xl">Qué es el Año Maestro 2027</h2>
-        <p className="mt-3 text-muted">
-          2027 suma 11 (2+0+2+7), un número maestro en numerología. Tu Año Personal combina esa energía con tu día y mes
-          de nacimiento y marca el tema de tus próximos 12 meses. Calcúlalo gratis en un minuto y descubre tu primer mes.
-          Si quieres la lectura completa, tu Mapa 2027 cuesta {PRICE.now} en pago único, sin suscripción.
-        </p>
-      </div>
+      <Sales t={t} />
       <div className="card border-gold/50 p-6">
         <p className="label">{t.offer.title}</p>
         <ul className="mt-4 space-y-3">
@@ -326,7 +343,8 @@ function About({ t, onStart }: { t: Copy; onStart: () => void }) {
             <li key={item} className="flex gap-3"><span className="text-gold">✦</span><span>{item}</span></li>
           ))}
         </ul>
-        <p className="mt-5 text-muted">Precio: <span className="display text-3xl text-gold-2">{PRICE.now}</span> · pago único · acceso inmediato</p>
+        <p className="mt-5 text-muted">Precio: <span className="display text-3xl text-gold-2">{PRICE.now}</span> · {t.offer.secure}</p>
+        <p className="mt-2 text-sm text-muted">Primero calculas gratis tu número y ves tu primer mes. Solo pagas si quieres el Mapa completo.</p>
         <button className="btn mt-5 w-full" onClick={onStart}>{t.hero.cta}</button>
         <p className="mt-4 border-t border-line pt-4 text-sm text-muted">{t.offer.guarantee}</p>
       </div>
