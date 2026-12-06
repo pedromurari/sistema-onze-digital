@@ -47,3 +47,20 @@ test("birth validation", () => {
   assert.equal(isValidBirth({ day: 0, month: 1 }), false);
   assert.equal(isValidBirth({ day: 12, month: 13 }), false);
 });
+
+import { lifePath, nameNumbers, reduceMaster, coupleNumber } from "./life.ts";
+
+test("reduceMaster keeps 11/22/33", () => {
+  assert.equal(reduceMaster(29), 11);
+  assert.equal(reduceMaster(38), 11);
+  assert.equal(reduceMaster(44), 8);
+  assert.equal(reduceMaster(33), 33);
+});
+
+test("life path and name numbers", () => {
+  assert.equal(lifePath(7, 2, 1985), reduceMaster(7 + 2 + reduceMaster(23)));
+  const n = nameNumbers("Lucía Gómez");
+  assert.equal(n.expression, reduceMaster(3 + 3 + 3 + 9 + 1 + 7 + 6 + 4 + 5 + 8));
+  assert.equal(n.soul, reduceMaster(3 + 9 + 1 + 6 + 5));
+  assert.equal(coupleNumber(5, 7), 3);
+});

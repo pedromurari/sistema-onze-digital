@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Copy, Lang } from "@/lib/copy";
 import { COPY, MONTHS, PRICE } from "@/lib/copy";
 import Imprint from "@/components/Imprint";
+import { trackCheckout, trackLead } from "@/lib/track";
 import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 
 export type Teaser = {
@@ -41,7 +42,7 @@ export default function Funnel({
   useEffect(() => {
     if (step !== "calc") return;
     const timers = t.calculating.map((_, i) => setTimeout(() => setCalcLine(i + 1), 850 * (i + 1)));
-    const done = setTimeout(() => setStep("reveal"), 850 * (t.calculating.length + 1));
+    const done = setTimeout(() => { setStep("reveal"); trackLead(); }, 850 * (t.calculating.length + 1));
     return () => [...timers, done].forEach(clearTimeout);
   }, [step, t.calculating]);
 
@@ -89,6 +90,8 @@ export default function Funnel({
           </div>
         </section>
       )}
+
+      {step === "hero" && <About t={t} onStart={() => { setStep("name"); window.scrollTo(0, 0); }} />}
 
       {step === "name" && (
         <Question title={t.steps.name.q} hint={t.steps.name.hint}>
@@ -281,7 +284,7 @@ function Offer({ t, buyHref }: { t: Copy; buyHref: string }) {
       <div className="mt-6 flex items-baseline gap-3">
         <span className="display text-5xl text-gold-2">{PRICE.now}</span>
       </div>
-      <a href={buyHref} className="btn mt-5 w-full">{t.offer.cta}</a>
+      <a href={buyHref} onClick={() => trackCheckout(17)} className="btn mt-5 w-full">{t.offer.cta}</a>
       <p className="mt-3 text-center text-xs text-muted">{t.offer.secure}</p>
       <p className="mt-4 border-t border-line pt-4 text-sm text-muted">{t.offer.guarantee}</p>
     </div>
@@ -301,5 +304,35 @@ function Faq({ t }: { t: Copy }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Visible content for Google/Meta ad review: what it is, what's included, price, FAQ, company. */
+function About({ t, onStart }: { t: Copy; onStart: () => void }) {
+  return (
+    <section className="mt-4 space-y-10">
+      <div>
+        <h2 className="display text-3xl">Qué es el Año Maestro 2027</h2>
+        <p className="mt-3 text-muted">
+          2027 suma 11 (2+0+2+7), un número maestro en numerología. Tu Año Personal combina esa energía con tu día y mes
+          de nacimiento y marca el tema de tus próximos 12 meses. Calcúlalo gratis en un minuto y descubre tu primer mes.
+          Si quieres la lectura completa, tu Mapa 2027 cuesta {PRICE.now} en pago único, sin suscripción.
+        </p>
+      </div>
+      <div className="card border-gold/50 p-6">
+        <p className="label">{t.offer.title}</p>
+        <ul className="mt-4 space-y-3">
+          {t.offer.items.map((item) => (
+            <li key={item} className="flex gap-3"><span className="text-gold">✦</span><span>{item}</span></li>
+          ))}
+        </ul>
+        <p className="mt-5 text-muted">Precio: <span className="display text-3xl text-gold-2">{PRICE.now}</span> · pago único · acceso inmediato</p>
+        <button className="btn mt-5 w-full" onClick={onStart}>{t.hero.cta}</button>
+        <p className="mt-4 border-t border-line pt-4 text-sm text-muted">{t.offer.guarantee}</p>
+      </div>
+      <Faq t={t} />
+      <p className="text-center text-xs leading-relaxed text-muted">{t.legal}</p>
+      <Imprint />
+    </section>
   );
 }
