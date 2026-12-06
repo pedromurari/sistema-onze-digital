@@ -1,0 +1,110 @@
+/**
+ * digistore-ipn — IPN da Digistore24 (Ano Maestro 2027, Espanha).
+ * on_payment → e-mail de acesso em espanhol via Resend, com o link certo de cada produto.
+ *
+ * Secrets (Supabase → Edge Functions → Secrets):
+ *   DIGISTORE_IPN_PASSPHRASE  mesma senha da conexão IPN na Digistore (obrigatória)
+ *   RESEND_API_KEY            chave do Resend
+ *   EMAIL_FROM                ex.: hola@seunumerologo.com.br (domínio verificado no Resend)
+ *   EMAIL_FROM_NAME           ex.: Rodrygo Murari · Año Maestro 2027
+ *   SITE_URL                  default https://mapa.seunumerologo.com.br/2027
+ * Deploy sem verificação de JWT (a Digistore não manda token; a segurança é o sha_sign).
+ */
+
+const SITE = Deno.env.get("SITE_URL") ?? "https://mapa.seunumerologo.com.br/2027";
+
+type P = { title: string; path: string; intro: string; wa?: boolean };
+const PRODUCTS: Record<string, P> = {
+  "784418": { title: "Tu Mapa del Año Maestro 2027", path: "/es/mapa/", intro: "Tu Mapa ya está calculado con tu fecha de nacimiento. Dentro encontrarás también tu bonus: el Mapa de las 7 Esferas." },
+  "784421": { title: "Tu Planner Mensual 2027", path: "/es/planner/acceso/", intro: "Tu planner mes a mes, con tus Días de Oro y lo que pide cada mes. Puedes imprimirlo o guardarlo en PDF." },
+  "784423": { title: "Tu Mentoría de un mes en WhatsApp", path: "/es/mentoria/acceso/", intro: "Pulsa el botón para abrir el WhatsApp y empezar tu mentoría. Guarda este email: es tu acceso.", wa: true },
+  "784427": { title: "Tu Acompañamiento de 14 días", path: "/es/acompanamiento/acceso/", intro: "Pulsa el botón para abrir el WhatsApp del equipo y empezar tu acompañamiento.", wa: true },
+  "784425": { title: "Tu Mapa de las 7 Esferas", path: "/es/mapa-de-vida/acceso/", intro: "Tu lectura completa de las 7 Esferas te espera." },
+};
+
+async function sha512Upper(s: string) {
+  const buf = await crypto.subtle.digest("SHA-512", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+const decode = (s: string) =>
+  s.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+/** Algoritmo oficial da Digistore: chaves ordenadas (maiúsculas), ignora vazias, concatena key=value+passphrase, SHA-512. */
+export async function signature(params: Record<string, string>, pass: string) {
+  const keys = Object.keys(params).filter((k) => k !== "sha_sign")
+    .sort((a, b) => (a.toUpperCase() < b.toUpperCase() ? -1 : a.toUpperCase() > b.toUpperCase() ? 1 : 0));
+  let s = "";
+  for (const k of keys) {
+    const v = decode(params[k]);
+    if (v === "") continue;
+    s += `${k}=${v}${pass}`;
+  }
+  return sha512Upper(s);
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
+function html(name: string, p: P, url: string, orderId: string) {
+  const hi = name ? `Hola, ${esc(name)}:` : "Hola:";
+  return `<!doctype html><html lang="es"><body style="margin:0;background:#0f0d0b;font-family:Georgia,serif;color:#efe6d6">
+<div style="max-width:560px;margin:0 auto;padding:40px 24px">
+<p style="letter-spacing:.2em;font-size:11px;color:#c9a45c;text-transform:uppercase;margin:0">Año Maestro 2027 · Instituto Despertamente</p>
+<h1 style="font-weight:normal;font-size:28px;margin:16px 0">${esc(p.title)}</h1>
+<p style="font-size:16px;line-height:1.6">${hi}</p>
+<p style="font-size:16px;line-height:1.6">Gracias por tu compra. ${esc(p.intro)}</p>
+<p style="margin:32px 0"><a href="${url}" style="background:#c9a45c;color:#0f0d0b;padding:14px 28px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold">${p.wa ? "Abrir mi acceso" : "Abrir mi contenido"}</a></p>
+<p style="font-size:13px;line-height:1.6;color:#a89f90">Si el botón no funciona, copia este enlace en tu navegador:<br><a href="${url}" style="color:#c9a45c;word-break:break-all">${url}</a></p>
+<p style="font-size:13px;line-height:1.6;color:#a89f90">Pedido ${esc(orderId)}. Tienes 14 días de garantía: si no te aporta claridad, responde a este email y te devolvemos el dinero.</p>
+<p style="font-size:15px;line-height:1.6;margin-top:32px">Un abrazo,<br>Rodrygo Murari</p>
+<hr style="border:none;border-top:1px solid #2a2520;margin:32px 0">
+<p style="font-size:11px;line-height:1.6;color:#7d7466">GRUPO DESPERTAMENTE · Av. Paulista 1636, sala 1105, São Paulo, Brasil. El cobro lo realizó Digistore24.com.</p>
+</div></body></html>`;
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("OK");
+  const pass = Deno.env.get("DIGISTORE_IPN_PASSPHRASE");
+  if (!pass) return new Response("ERROR: passphrase not configured", { status: 500 });
+
+  const form = new URLSearchParams(await req.text());
+  const params: Record<string, string> = {};
+  for (const [k, v] of form) params[k] = v;
+
+  if (!params.sha_sign || (await signature(params, pass)) !== params.sha_sign.toUpperCase()) {
+    return new Response("ERROR: invalid sha signature", { status: 403 });
+  }
+
+  const event = params.event ?? "";
+  if (event === "connection_test") return new Response("OK");
+  if (event !== "on_payment") return new Response("OK"); // refund/chargeback: Digistore já cuida
+
+  // Só a primeira parcela/pagamento manda e-mail (pagamento único aqui).
+  if (params.pay_sequence_no && params.pay_sequence_no !== "1" && params.pay_sequence_no !== "0") return new Response("OK");
+
+  const p = PRODUCTS[params.product_id ?? ""];
+  const to = params.email ?? params.buyer_email ?? "";
+  if (!p?.path || !to) return new Response("OK");
+
+  const custom = params.custom ?? "";
+  const orderId = params.order_id ?? "";
+  const qs = new URLSearchParams({ order_id: orderId });
+  if (custom) qs.set("custom", custom);
+  const url = `${SITE}${p.path}?${qs}`;
+  const name = (new URLSearchParams(custom).get("n") || params.address_first_name || params.buyer_first_name || "").slice(0, 40);
+
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) return new Response("ERROR: RESEND_API_KEY missing", { status: 500 });
+  const from = `${Deno.env.get("EMAIL_FROM_NAME") ?? "Rodrygo Murari"} <${Deno.env.get("EMAIL_FROM") ?? "hola@seunumerologo.com.br"}>`;
+
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `ds-${orderId}-${params.product_id}` },
+    body: JSON.stringify({ from, to: [to], subject: `${p.title} · acceso`, html: html(name, p, url, orderId) }),
+  });
+  if (!r.ok) {
+    console.error("resend", r.status, await r.text());
+    return new Response("ERROR: email failed", { status: 502 }); // Digistore tenta de novo
+  }
+  return new Response("OK");
+});
