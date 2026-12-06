@@ -1,10 +1,11 @@
 import { Suspense } from "react";
-import DeliveryView from "@/components/DeliveryView";
+import GiftView from "@/components/GiftView";
 
 export const generateStaticParams = () => [{ lang: "es" }];
 export const dynamicParams = false;
 export const metadata = { robots: { index: false, follow: false } };
 
+/** 784421 order bump "Regala un Mapa 2027" (ruta histórica /planner/). */
 export default function Page() {
-  return <Suspense><DeliveryView kind="planner" /></Suspense>;
+  return <Suspense><GiftView /></Suspense>;
 }

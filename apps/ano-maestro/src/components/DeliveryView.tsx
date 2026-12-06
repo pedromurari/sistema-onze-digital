@@ -17,9 +17,8 @@ const parseDate = (v: string) => {
   return { year: y, month: m, day: d };
 };
 
-type Kind = UpsellKey | "planner" | "bonus";
+type Kind = UpsellKey | "bonus";
 const EXTRA: Record<string, { deliveryTitle: string; value: number }> = {
-  planner: { deliveryTitle: "Vuestra compatibilidad 2027", value: 9 },
   bonus: { deliveryTitle: "Bonus: tu Mapa de las 7 Esferas", value: 0 },
 };
 
@@ -37,7 +36,7 @@ export default function DeliveryView({ kind }: { kind: Kind }) {
     if (u.value) trackPurchase(u.value, q.get("order_id") ?? undefined, kind);
   }, [q, u.value, kind]);
 
-  const couple = kind === "pareja" || kind === "planner"; // 784421: bump de compatibilidad (ruta histórica /planner/)
+  const couple = kind === "pareja";
   const ok = couple ? !!birth && !!partner : !!birth && name.trim().length > 1;
 
   return (

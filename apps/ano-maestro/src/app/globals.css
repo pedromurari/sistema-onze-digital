@@ -38,6 +38,7 @@ body {
     font-family: var(--font-cormorant), Georgia, serif;
     font-weight: 500;
     letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums;
   }
   .label {
     font-size: 0.72rem;
@@ -106,6 +107,37 @@ body {
 
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 .orbit { animation: spin-slow 6s linear infinite; }
+.orbit-slow { animation: spin-slow 40s linear infinite; }
+.orbit-rev { animation: spin-slow 22s linear infinite reverse; }
+
+/* "11" dourado com brilho passando */
+.shimmer {
+  background: linear-gradient(110deg, #b88a3e 20%, #f6e7bf 40%, #e2c88f 50%, #b88a3e 70%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 4.5s linear infinite;
+}
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+.glow {
+  background: radial-gradient(circle, rgba(226, 200, 143, 0.35), transparent 70%);
+  animation: pulse 3.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.12); } }
+
+@keyframes pop { from { opacity: 0.2; transform: scale(0.55); } to { opacity: 1; transform: scale(1); } }
+.pop { animation: pop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+
+/* revelação ao rolar */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .orbit-slow, .orbit-rev, .shimmer, .glow, .pop, .rise { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
 
 @media print {
   html, body { background: #fff; color: #1b1a17; }

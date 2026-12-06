@@ -15,7 +15,7 @@ const SITE = Deno.env.get("SITE_URL") ?? "https://mapa.seunumerologo.com.br/2027
 type P = { title: string; path: string; intro: string; wa?: boolean };
 const PRODUCTS: Record<string, P> = {
   "784418": { title: "Tu Mapa del Año Maestro 2027", path: "/es/mapa/", intro: "Tu panel 2027 ya está listo, calculado con tu fecha de nacimiento: tu Año Personal y, según tu plan, tus meses, tus Días de Oro y tus extras. Guarda este email para volver cuando quieras." },
-  "784421": { title: "Vuestra compatibilidad 2027", path: "/es/planner/acceso/", intro: "Añade la fecha de tu pareja (o de quien quieras) y descubre la energía que compartiréis en 2027." },
+  "784421": { title: "Tu regalo: un Mapa 2027 para quien quieras", path: "/es/planner/acceso/", intro: "Escribe el nombre y la fecha de nacimiento de la persona, creamos su panel 2027 Completo y te damos el enlace para enviárselo por WhatsApp." },
   "784423": { title: "Tu Mentoría de un mes en WhatsApp", path: "/es/mentoria/acceso/", intro: "Pulsa el botón para abrir el WhatsApp y empezar tu mentoría. Guarda este email: es tu acceso.", wa: true },
   "784427": { title: "Tu Acompañamiento de 14 días", path: "/es/acompanamiento/acceso/", intro: "Pulsa el botón para abrir el WhatsApp del equipo y empezar tu acompañamiento.", wa: true },
   "784425": { title: "Tu Mapa de las 7 Esferas", path: "/es/mapa-de-vida/acceso/", intro: "Tu lectura completa de las 7 Esferas te espera." },

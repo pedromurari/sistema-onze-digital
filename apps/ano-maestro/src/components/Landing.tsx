@@ -61,12 +61,14 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       </header>
 
       {/* HERO + CALCULADORA */}
-      <section className="rise pt-8 text-center">
-        <p className="label">Numerología 2027 · gratis en 30 segundos</p>
+      <section className="rise pt-6 text-center">
+        <HeroSeal />
+        <p className="label mt-2">Numerología 2027 · gratis en 30 segundos</p>
         <h1 className="display mt-4 text-5xl leading-[1.05]">2027 es un Año Maestro 11. <span className="text-gold-2">¿Qué te pide a ti?</span></h1>
         <p className="mx-auto mt-4 max-w-md text-lg text-muted">
           Con tu nombre y tu fecha de nacimiento calculamos tu Año Personal 2027: qué energía trae, cuál será tu mejor mes y por qué tu año no empieza el 1 de enero, sino el día de tu cumpleaños.
         </p>
+        <Countdown />
       </section>
 
       <div id="calc" ref={calcRef} className="card mt-8 scroll-mt-6 border-gold/40 p-5 shadow-[0_0_60px_-20px_rgba(201,164,92,.45)]">
@@ -116,23 +118,29 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       )}
 
       {/* OFERTA */}
-      <section id="planes" className="mt-14">
-        <p className="label text-center">Tu Mapa 2027 completo</p>
-        <h2 className="display mt-2 text-center text-4xl">Elige cómo quieres vivir tu 2027</h2>
-        <p className="mt-2 text-center text-sm text-muted">Pago único · Acceso inmediato · {GUARANTEE_DAYS} días de garantía</p>
+      <section id="planes" className="mt-14 scroll-mt-4">
+        <Reveal>
+          <p className="label text-center">Tu Mapa 2027 completo</p>
+          <h2 className="display mt-2 text-center text-4xl">Elige cómo quieres vivir tu 2027</h2>
+          <p className="mt-2 text-center text-sm text-muted">Pago único · Acceso inmediato · {GUARANTEE_DAYS} días de garantía</p>
+        </Reveal>
         <div className="mt-8 grid gap-4">
-          {[TIERS[1], TIERS[2], TIERS[0]].map((t) => <Plan key={t.key} t={t} onBuy={() => buy(t)} ready={phase === "done"} />)}
+          {[TIERS[1], TIERS[2], TIERS[0]].map((t, i) => (
+            <Reveal key={t.key} delay={i * 120}><Plan t={t} onBuy={() => buy(t)} ready={phase === "done"} /></Reveal>
+          ))}
         </div>
       </section>
 
-      <PanelPreview />
+      <Reveal><Compare onBuy={(t) => buy(t)} ready={phase === "done"} /></Reveal>
 
-      <section className="card mt-12 p-6 text-center">
+      <Reveal><PanelPreview /></Reveal>
+
+      <Reveal><section className="card mt-12 p-6 text-center">
         <p className="display text-2xl">{GUARANTEE_DAYS} días para decidir</p>
         <p className="mt-2 text-sm text-muted">Si tu Mapa no te aporta, pides el reembolso desde el email de tu pedido en los {GUARANTEE_DAYS} días siguientes a la compra y Digistore24 te devuelve el dinero. Sin preguntas.</p>
-      </section>
+      </section></Reveal>
 
-      <Faq />
+      <Reveal><Faq /></Reveal>
 
       <p className="mt-10 text-center text-xs leading-relaxed text-muted">
         Contenido de autoconocimiento y entretenimiento. No sustituye asesoramiento profesional. Al comprar aceptas la entrega inmediata del contenido digital.
@@ -168,14 +176,25 @@ function Result({ teaser, firstName, birth }: { teaser: Teaser; firstName: strin
   const months = personalMonths(birth);
   const best = bestMonth(birth);
   const jan = teaser.months[String(months[0])];
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    let i = 0;
+    const t = setInterval(() => {
+      i++;
+      if (i > 16) { clearInterval(t); setShown(py); } else setShown(1 + Math.floor(Math.random() * 9));
+    }, 65);
+    return () => clearInterval(t);
+  }, [py]);
+  const landed = shown === py;
 
   return (
     <section className="rise mt-12">
       <p className="text-center text-muted">{firstName ? `${firstName}, 2027` : "2027"} es tu Año Personal</p>
       <div className="relative mx-auto mt-4 grid size-52 place-items-center">
+        <div className={`glow absolute -inset-6 rounded-full transition-opacity duration-700 ${landed ? "opacity-100" : "opacity-0"}`} />
         <div className="orbit absolute inset-0 rounded-full border border-dashed border-gold/50" />
         <div className="absolute inset-5 rounded-full border border-gold/20 bg-gold/5" />
-        <span className="display text-[8rem] leading-none text-gold-2">{py}</span>
+        <span key={landed ? "final" : "spin"} className={`display text-[8rem] leading-none lining-nums tabular-nums ${landed ? "pop shimmer" : "text-gold-2/60"}`}>{shown ?? "·"}</span>
       </div>
       <h2 className="display mt-4 text-center text-4xl">{y.name}</h2>
       <p className="mt-1 text-center text-xs uppercase tracking-[0.25em] text-muted">{y.keyword} · en el Año Universal 11</p>
@@ -269,7 +288,7 @@ function PanelPreview() {
         </div>
       </div>
       <ul className="mt-5 grid grid-cols-2 gap-3 text-sm">
-        {["Funciona en tu móvil", "Tus metas se guardan", "Check-in de cada mes", "Descargable en PDF"].map((x) => (
+        {["Funciona en tu móvil", "Tus metas se guardan", "Check-in de cada mes", "Guárdalo en PDF"].map((x) => (
           <li key={x} className="card px-4 py-3">✦ {x}</li>
         ))}
       </ul>
@@ -296,6 +315,127 @@ function Faq() {
             <p className="mt-2 text-muted">{a}</p>
           </details>
         ))}
+      </div>
+    </section>
+  );
+}
+
+function HeroSeal() {
+  return (
+    <div className="relative mx-auto grid size-40 place-items-center" aria-hidden>
+      <div className="glow absolute inset-4 rounded-full" />
+      <div className="orbit-slow absolute inset-0 rounded-full border border-dashed border-gold/40">
+        {Array.from({ length: 11 }, (_, i) => (
+          <span
+            key={i}
+            className="absolute left-1/2 top-1/2 size-1.5 rounded-full bg-gold-2"
+            style={{ transform: `rotate(${(i * 360) / 11}deg) translateY(-80px)`, opacity: 0.4 + (i % 3) * 0.25 }}
+          />
+        ))}
+      </div>
+      <div className="orbit-rev absolute inset-5 rounded-full border border-gold/20" />
+      <span className="display shimmer relative text-[5.5rem] font-semibold leading-none">11</span>
+    </div>
+  );
+}
+
+const NEW_YEAR = new Date(2027, 0, 1).getTime();
+
+function Countdown() {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (now !== null && now >= NEW_YEAR) return null;
+  const s = now === null ? null : Math.floor((NEW_YEAR - now) / 1000);
+  const parts: [number | null, string][] = [
+    [s === null ? null : Math.floor(s / 86400), "días"],
+    [s === null ? null : Math.floor((s % 86400) / 3600), "horas"],
+    [s === null ? null : Math.floor((s % 3600) / 60), "min"],
+    [s === null ? null : s % 60, "seg"],
+  ];
+  return (
+    <div className="mt-6">
+      <p className="text-xs uppercase tracking-[0.2em] text-muted">Empieza el Año Maestro 11 en</p>
+      <div className="mt-2 flex justify-center gap-2">
+        {parts.map(([v, l]) => (
+          <div key={l} className="card w-16 py-2 text-center">
+            <p className="display text-3xl lining-nums tabular-nums text-gold-2">{v === null ? "--" : String(v).padStart(2, "0")}</p>
+            <p className="text-[10px] uppercase tracking-wider text-muted">{l}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className={`reveal ${on ? "in" : ""}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+}
+
+const ROWS: [string, number][] = [
+  ["Tu Año Personal 2027 a fondo", 0],
+  ["Amor, trabajo, dinero y mundo interior", 0],
+  ["Tu gran reto + afirmación del año", 0],
+  ["Panel mes a mes con tus metas", 1],
+  ["Tus 11 Días de Oro", 1],
+  ["Bonus: Mapa de las 7 Esferas", 1],
+  ["Compatibilidad 2027 sin límite", 2],
+  ["Tu ciclo de 9 años (2026–2034)", 2],
+];
+
+function Compare({ onBuy, ready }: { onBuy: (t: TierInfo) => void; ready: boolean }) {
+  return (
+    <section className="mt-12">
+      <p className="label text-center">Compara</p>
+      <h2 className="display mt-2 text-center text-3xl">¿Qué incluye cada plan?</h2>
+      <div className="card mt-6 overflow-hidden p-0">
+        <table className="w-full table-fixed text-sm">
+          <thead>
+            <tr className="border-b border-line">
+              <th className="w-[38%] p-2 text-left font-normal text-muted" />
+              {TIERS.map((t, i) => (
+                <th key={t.key} className={`px-1 py-3 text-center ${i === 1 ? "bg-gold/10" : ""}`}>
+                  <span className="display block text-base leading-tight">{t.name}</span>
+                  <span className="display text-xl text-gold-2">€{t.price}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map(([label, from]) => (
+              <tr key={label} className="border-b border-line/60 last:border-0">
+                <td className="p-2 pl-3 text-[12.5px] leading-snug">{label}</td>
+                {TIERS.map((t, i) => (
+                  <td key={t.key} className={`px-1 py-2 text-center ${i === 1 ? "bg-gold/10" : ""}`}>
+                    {i >= from ? <span className="text-gold-2">✦</span> : <span className="text-muted/40">—</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <td />
+              {TIERS.map((t, i) => (
+                <td key={t.key} className={`px-1 py-2 text-center ${i === 1 ? "bg-gold/10" : ""}`}>
+                  <button onClick={() => onBuy(t)} className={`w-full rounded-full px-1 py-2 text-[11px] font-semibold ${i === 1 ? "bg-gold text-night" : "text-gold-2 ring-1 ring-gold/50"}`}>
+                    {ready ? "Elegir" : "Calcular"}
+                  </button>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   );

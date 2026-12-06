@@ -49,7 +49,7 @@ export default function Panel() {
   }, [q, tier]);
 
   if (!valid) return <BirthGate />;
-  return <Dashboard name={name || "ti"} birth={birth} year={yy} tier={tier} demo={demo} rawN={pick("n")} rawD={pick("d")} />;
+  return <Dashboard name={name || "ti"} birth={birth} year={yy} tier={tier} demo={demo} rawN={pick("n")} rawD={pick("d")} from={q.get("de")?.slice(0, 30) ?? ""} />;
 }
 
 /** Fallback when the link lost the birth date: ask it again and reload with it. */
@@ -87,8 +87,8 @@ function BirthGate() {
   );
 }
 
-function Dashboard({ name, birth, year, tier, demo, rawN, rawD }: {
-  name: string; birth: { day: number; month: number }; year?: number; tier: Tier; demo: boolean; rawN: string; rawD: string;
+function Dashboard({ name, birth, year, tier, demo, rawN, rawD, from }: {
+  name: string; birth: { day: number; month: number }; year?: number; tier: Tier; demo: boolean; rawN: string; rawD: string; from: string;
 }) {
   const r = readingFor("es");
   const py = personalYear(birth).number;
@@ -112,6 +112,7 @@ function Dashboard({ name, birth, year, tier, demo, rawN, rawD }: {
 
   return (
     <main lang="es" className="mx-auto max-w-2xl px-4 pb-16 pt-6">
+      {from && <p className="no-print card mb-6 border-gold/40 px-4 py-3 text-center text-sm text-gold-2">🎁 Un regalo de {from} para ti</p>}
       {demo && <p className="no-print card mb-6 border-gold/40 px-4 py-3 text-center text-sm text-gold-2">Vista de demostración (sin pago).</p>}
 
       <header className="card relative overflow-hidden p-5">
