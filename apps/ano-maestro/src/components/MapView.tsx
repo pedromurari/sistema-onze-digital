@@ -112,7 +112,7 @@ export default function MapView({ lang }: { lang: Lang }) {
       </section>
 
       <p className="mt-12 text-center text-xs text-muted">{t.legal}</p>
-      <p className="mt-2 text-center text-xs text-muted">El cobro lo realiza Digistore24.com · The debit will be performed by Digistore24.com</p>
+      <p className="mt-2 text-center text-xs text-muted">El cobro lo realiza Digistore24.com</p>
       <Imprint />
     </main>
   );

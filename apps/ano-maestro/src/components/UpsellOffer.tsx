@@ -12,10 +12,8 @@ declare global {
 export default function UpsellOffer({ u }: { u: Upsell }) {
   return (
     <main className="stars mx-auto max-w-xl px-5 py-10">
-      <p className="text-center text-xs uppercase tracking-[0.2em] text-muted">{u.step}</p>
-      <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-line">
-        <div className="h-full w-2/3 bg-gold" />
-      </div>
+      <p className="text-center text-sm text-gold-2">✓ Tu pedido está confirmado. Te hemos enviado el acceso por email.</p>
+      <p className="mt-1 text-center text-xs uppercase tracking-[0.2em] text-muted">{u.step}</p>
       <section className="rise mt-10 text-center">
         <p className="label">{u.eyebrow}</p>
         <h1 className="display mt-3 text-4xl leading-tight sm:text-5xl">{u.title}</h1>

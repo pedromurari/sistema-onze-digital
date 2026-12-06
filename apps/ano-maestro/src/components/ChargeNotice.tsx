@@ -4,7 +4,7 @@ export default function ChargeNotice() {
     <p lang="es" className="mx-auto max-w-xl px-5 pt-6 text-center text-xs text-muted">
       La cobranza se realiza a través de Digistore24. En tu extracto aparecerá «Digistore24».
       <br />
-      El cobro lo realiza Digistore24.com · The debit will be performed by Digistore24.com
+      El cobro lo realiza Digistore24.com
     </p>
   );
 }

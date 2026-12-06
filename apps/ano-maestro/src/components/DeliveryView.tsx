@@ -80,7 +80,7 @@ export default function DeliveryView({ kind }: { kind: Kind }) {
 
       {done && <div className="no-print mt-8 text-center"><PrintButton label="Guardar en PDF" /></div>}
       <p className="mt-12 text-center text-xs text-muted">Contenido de autoconocimiento y entretenimiento. No sustituye asesoramiento profesional.</p>
-      <p className="mt-2 text-center text-xs text-muted">El cobro lo realiza Digistore24.com · The debit will be performed by Digistore24.com</p>
+      <p className="mt-2 text-center text-xs text-muted">El cobro lo realiza Digistore24.com</p>
       <Imprint />
     </main>
   );

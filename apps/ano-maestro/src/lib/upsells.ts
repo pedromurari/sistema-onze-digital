@@ -14,7 +14,7 @@ export type Upsell = {
 
 export const UPSELLS: Record<UpsellKey, Upsell> = {
   pareja: {
-    step: "Paso 2 de 3 · Tu pedido aún no ha terminado",
+    step: "Oferta exclusiva para ti",
     eyebrow: "Solo en esta página",
     title: "¿Y si 2027 también se lee en pareja?",
     lead: "Tu Año Personal ya está calculado. Añade la fecha de tu pareja (o de quien quieras) y descubre la energía que compartiréis en 2027: dónde fluís, dónde chocáis y qué ritual os une.",
@@ -30,7 +30,7 @@ export const UPSELLS: Record<UpsellKey, Upsell> = {
     deliveryTitle: "Vuestro Mapa de Pareja 2027",
   },
   "mapa-de-vida": {
-    step: "Paso 3 de 3 · Última oferta",
+    step: "Oferta exclusiva para ti",
     eyebrow: "Método NPS · Numerología Pitagórica Sistémica",
     title: "Tu Mapa de las 7 Esferas",
     lead: "Tu Año Personal es solo una de tus 7 esferas. Las otras seis están escritas en tu nombre de nacimiento y tu fecha desde el día en que naciste, y explican por qué repites ciertos patrones en el amor, el dinero y tus decisiones.",
@@ -49,7 +49,7 @@ export const UPSELLS: Record<UpsellKey, Upsell> = {
     deliveryTitle: "Tu Mapa de las 7 Esferas",
   },
   "mapa-de-vida-esencial": {
-    step: "Antes de irte",
+    step: "Una opción más sencilla",
     eyebrow: "Versión esencial",
     title: "Empieza por tus 3 esferas principales",
     lead: "Entendido, no es el momento del mapa completo. Te dejamos las 3 esferas que más pesan en tu vida, calculadas con el mismo método, por casi la mitad.",
@@ -64,7 +64,7 @@ export const UPSELLS: Record<UpsellKey, Upsell> = {
     deliveryTitle: "Tus 3 Esferas Esenciales",
   },
   mentoria: {
-    step: "Paso 2 de 2 · Tu pedido aún no ha terminado",
+    step: "Oferta exclusiva para ti",
     eyebrow: "Solo para quien acaba de recibir su Mapa",
     title: "Un mes con Rodrygo Murari, en tu WhatsApp",
     lead: "Tu Mapa te dice qué año vives. Rodrygo te ayuda a usarlo. Durante 30 días tienes acceso directo al creador del método NPS para resolver tus dudas sobre tu Mapa, tus 7 Esferas y las decisiones que tienes delante en 2027.",
@@ -81,7 +81,7 @@ export const UPSELLS: Record<UpsellKey, Upsell> = {
     deliveryTitle: "Tu mes con Rodrygo Murari",
   },
   acompanamiento: {
-    step: "Antes de irte",
+    step: "Una opción más sencilla",
     eyebrow: "Versión reducida",
     title: "¿Un mes es mucho? Empieza con 2 semanas",
     lead: "Entendido. Te dejamos una versión más corta: 2 semanas de acompañamiento por WhatsApp con el equipo de numerólogos formados por Rodrygo en el método NPS.",
