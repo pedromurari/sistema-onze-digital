@@ -1,11 +1,19 @@
 declare global {
-  interface Window { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void }
+  interface Window { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void; dataLayer?: unknown[] }
 }
 
 export const GADS_ID = process.env.NEXT_PUBLIC_GADS_ID; // AW-XXXXXXXXX
 export const GADS_LABEL = process.env.NEXT_PUBLIC_GADS_PURCHASE_LABEL;
 export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-export const TRACKING_ON = !!(GADS_ID || PIXEL_ID);
+export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID; // GTM-XXXXXXX
+export const TRACKING_ON = !!(GADS_ID || PIXEL_ID || GTM_ID);
+
+/** GTM-style dataLayer event, so tags/conversions can be wired inside Tag Manager. */
+const dl = (event: string, ecommerce?: Record<string, unknown>) => {
+  window.dataLayer = window.dataLayer || [];
+  if (ecommerce) window.dataLayer.push({ ecommerce: null });
+  window.dataLayer.push(ecommerce ? { event, ecommerce } : { event });
+};
 
 /** Fires once per Digistore order (only when Digistore sent an order_id back). */
 export function trackPurchase(value: number, orderId: string | undefined, key: string) {
@@ -14,16 +22,19 @@ export function trackPurchase(value: number, orderId: string | undefined, key: s
   if (localStorage.getItem(flag)) return;
   localStorage.setItem(flag, "1");
   const eventID = `${key}-${orderId}`;
+  dl("purchase", { transaction_id: eventID, value, currency: "EUR", items: [{ item_id: key, item_name: key, price: value, quantity: 1 }] });
   if (GADS_ID && GADS_LABEL) window.gtag?.("event", "conversion", { send_to: `${GADS_ID}/${GADS_LABEL}`, value, currency: "EUR", transaction_id: eventID });
   window.fbq?.("track", "Purchase", { value, currency: "EUR", content_name: key }, { eventID });
 }
 
 export function trackCheckout(value: number) {
+  dl("begin_checkout", { value, currency: "EUR" });
   window.gtag?.("event", "begin_checkout", { value, currency: "EUR" });
   window.fbq?.("track", "InitiateCheckout", { value, currency: "EUR" });
 }
 
 export function trackLead() {
+  dl("generate_lead");
   window.fbq?.("track", "Lead");
 }
 
@@ -39,11 +50,18 @@ export function setConsent(granted: boolean) {
 export function headScript(): string {
   const s: string[] = [];
   s.push(`var sc=null;try{sc=localStorage.getItem('sn_consent')}catch(e){}`);
-  if (GADS_ID) {
+  if (GADS_ID || GTM_ID) {
     s.push(`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};window.gtag=gtag;`);
     s.push(`gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});`);
     s.push(`if(sc==='granted')gtag('consent','update',${JSON.stringify(GRANT)});`);
-    s.push(`gtag('js',new Date());gtag('config','${GADS_ID}');`);
+    s.push(`gtag('js',new Date());`);
+  }
+  if (GTM_ID) {
+    s.push(`dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`);
+    s.push(`var t=document.createElement('script');t.async=1;t.src='https://www.googletagmanager.com/gtm.js?id=${GTM_ID}';document.head.appendChild(t);`);
+  }
+  if (GADS_ID) {
+    s.push(`gtag('config','${GADS_ID}');`);
     s.push(`var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id=${GADS_ID}';document.head.appendChild(g);`);
   }
   if (PIXEL_ID) {
