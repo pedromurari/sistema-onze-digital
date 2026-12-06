@@ -29,7 +29,6 @@ export default function WhatsAppAccess({ kind }: { kind: Extract<UpsellKey, "men
         <p className="card mt-8 p-4">Te escribiremos en menos de 24 h al email de tu pedido para activar tu WhatsApp.</p>
       )}
       <p className="mt-4 text-sm text-muted">Guarda tu número de pedido: {order || "lo encontrarás en el email de Digistore24"}.</p>
-      <p className="mt-10 text-xs text-muted">El cobro lo realiza Digistore24.com · The debit will be performed by Digistore24.com</p>
       <Imprint />
     </main>
   );
