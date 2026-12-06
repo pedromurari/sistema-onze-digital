@@ -10,6 +10,7 @@ import { VIDA } from "@/lib/vida";
 import { UPSELLS, type UpsellKey } from "@/lib/upsells";
 import { trackPurchase } from "@/lib/track";
 import PrintButton from "@/components/PrintButton";
+import Planner from "@/components/Planner";
 import Imprint from "@/components/Imprint";
 
 const parseDate = (v: string) => {
@@ -17,10 +18,16 @@ const parseDate = (v: string) => {
   return { year: y, month: m, day: d };
 };
 
-export default function DeliveryView({ kind }: { kind: UpsellKey }) {
+type Kind = UpsellKey | "planner" | "bonus";
+const EXTRA: Record<string, { deliveryTitle: string; value: number }> = {
+  planner: { deliveryTitle: "Tu Planner Mensual 2027", value: 9 },
+  bonus: { deliveryTitle: "Bonus: tu Mapa de las 7 Esferas", value: 0 },
+};
+
+export default function DeliveryView({ kind }: { kind: Kind }) {
   const q = useSearchParams();
   const c = new URLSearchParams(q.get("custom") ?? "");
-  const u = UPSELLS[kind];
+  const u = EXTRA[kind] ?? UPSELLS[kind as UpsellKey];
   const [name, setName] = useState((q.get("n") ?? c.get("n") ?? "").slice(0, 60));
   const [birth, setBirth] = useState("");
   const [partner, setPartner] = useState("");
@@ -28,7 +35,7 @@ export default function DeliveryView({ kind }: { kind: UpsellKey }) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    trackPurchase(u.value, q.get("order_id") ?? undefined, kind);
+    if (u.value) trackPurchase(u.value, q.get("order_id") ?? undefined, kind);
   }, [q, u.value, kind]);
 
   const ok = kind === "pareja" ? !!birth && !!partner : !!birth && name.trim().length > 1;
@@ -70,7 +77,8 @@ export default function DeliveryView({ kind }: { kind: UpsellKey }) {
       )}
 
       {done && kind === "pareja" && <Couple a={parseDate(birth)} b={parseDate(partner)} names={[name || "Tú", partnerName || "tu pareja"]} />}
-      {done && kind !== "pareja" && <Life name={name} birth={parseDate(birth)} full={kind === "mapa-de-vida"} />}
+      {done && kind === "planner" && <Planner name={name} birth={parseDate(birth)} />}
+      {done && kind !== "pareja" && kind !== "planner" && <Life name={name} birth={parseDate(birth)} full={kind !== "mapa-de-vida-esencial"} />}
 
       {done && <div className="no-print mt-8 text-center"><PrintButton label="Guardar en PDF" /></div>}
       <p className="mt-12 text-center text-xs text-muted">Contenido de autoconocimiento y entretenimiento. No sustituye asesoramiento profesional.</p>

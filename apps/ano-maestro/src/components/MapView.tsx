@@ -9,6 +9,7 @@ import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 import PrintButton from "@/components/PrintButton";
 import { ESF } from "@/lib/esferas";
 import Imprint from "@/components/Imprint";
+import Link from "next/link";
 
 export default function MapView({ lang }: { lang: Lang }) {
   const q = useSearchParams();
@@ -40,6 +41,11 @@ export default function MapView({ lang }: { lang: Lang }) {
         <p className="display text-3xl">{y.name}</p>
         <p className="mt-1 text-sm uppercase tracking-[0.2em] text-muted">{y.keyword}</p>
         <div className="no-print mt-6"><PrintButton label={t.map.print} /></div>
+        {lang === "es" && (
+          <Link href={`/es/mapa/esferas/?n=${encodeURIComponent(sp.n ?? "")}&d=${sp.d ?? ""}`} className="no-print card mt-6 block px-4 py-3 text-sm text-gold-2">
+            🎁 Tu bonus incluido: abre tu Mapa de las 7 Esferas →
+          </Link>
+        )}
       </header>
 
       <section className="mt-10 space-y-4 leading-relaxed">

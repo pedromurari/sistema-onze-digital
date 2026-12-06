@@ -53,3 +53,43 @@ export function universalYear(year = TARGET_YEAR) {
   const raw = digitSum(year);
   return { raw, number: reduce(raw) };
 }
+
+/** Ano pessoal vigente numa data exata (vira no aniversário). Igual ao anoPessoalNaData do Mapa 7 Esferas. */
+export function personalYearAt(birth: BirthDate, day: number, month: number, year = TARGET_YEAR): number {
+  const before = month < birth.month || (month === birth.month && day < birth.day);
+  return personalYear(birth, before ? year - 1 : year).number;
+}
+
+export type GoldenDate = { day: number; month: number; pMonth: number; pDay: number };
+
+/**
+ * Días de Oro (regra do Mapa 7 Esferas do Rodrygo): dia pessoal 1 (começar) ou 8 (assinar, negociar)
+ * dentro de um mês pessoal de avanço (1, 3 ou 8). Ficam 11, espalhadas pelo ano em rodízio entre os meses.
+ */
+export function goldenDates(birth: BirthDate, year = TARGET_YEAR, max = 11): GoldenDate[] {
+  const all: GoldenDate[] = [];
+  for (let m = 1; m <= 12; m++) {
+    const last = new Date(Date.UTC(year, m, 0)).getUTCDate();
+    for (let d = 1; d <= last; d++) {
+      const pMonth = reduce(personalYearAt(birth, d, m, year) + m);
+      const pDay = reduce(pMonth + digitSum(d));
+      if ([1, 3, 8].includes(pMonth) && (pDay === 1 || pDay === 8)) all.push({ day: d, month: m, pMonth, pDay });
+    }
+  }
+  if (all.length <= max) return all;
+  const byMonth = new Map<number, GoldenDate[]>();
+  for (const c of all) byMonth.set(c.month, [...(byMonth.get(c.month) ?? []), c]);
+  const months = [...byMonth.keys()].sort((a, b) => a - b);
+  const picked: GoldenDate[] = [];
+  for (let round = 0; picked.length < max; round++) {
+    let found = false;
+    for (const m of months) {
+      if (picked.length >= max) break;
+      const list = byMonth.get(m)!;
+      const idx = round % 2 === 0 ? Math.floor(round / 2) : list.length - 1 - Math.floor(round / 2);
+      if (idx >= 0 && idx < list.length && !picked.includes(list[idx])) { picked.push(list[idx]); found = true; }
+    }
+    if (!found) break;
+  }
+  return picked.sort((a, b) => a.month - b.month || a.day - b.day);
+}

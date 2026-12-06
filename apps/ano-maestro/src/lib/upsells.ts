@@ -1,4 +1,4 @@
-export type UpsellKey = "pareja" | "mapa-de-vida" | "mapa-de-vida-esencial";
+export type UpsellKey = "pareja" | "mapa-de-vida" | "mapa-de-vida-esencial" | "mentoria" | "acompanamiento";
 
 export type Upsell = {
   step: string;
@@ -62,5 +62,37 @@ export const UPSELLS: Record<UpsellKey, Upsell> = {
     value: 19,
     note: "Pago único con un clic, sin volver a introducir tus datos.",
     deliveryTitle: "Tus 3 Esferas Esenciales",
+  },
+  mentoria: {
+    step: "Paso 2 de 2 · Tu pedido aún no ha terminado",
+    eyebrow: "Solo para quien acaba de recibir su Mapa",
+    title: "Un mes con Rodrygo Murari, en tu WhatsApp",
+    lead: "Tu Mapa te dice qué año vives. Rodrygo te ayuda a usarlo. Durante 30 días tienes acceso directo al creador del método NPS para resolver tus dudas sobre tu Mapa, tus 7 Esferas y las decisiones que tienes delante en 2027.",
+    items: [
+      "30 días de acompañamiento por WhatsApp con Rodrygo Murari",
+      "Envía tus preguntas cuando quieras, por texto o audio",
+      "Lectura de tu Mapa y tus 7 Esferas aplicada a tu momento real",
+      "Ayuda para elegir tus fechas clave de 2027",
+      "Plazas limitadas: Rodrygo acompaña personalmente a cada persona",
+    ],
+    price: "€38",
+    value: 38,
+    note: "Pago único con un clic, sin volver a introducir tus datos.",
+    deliveryTitle: "Tu mes con Rodrygo Murari",
+  },
+  acompanamiento: {
+    step: "Antes de irte",
+    eyebrow: "Versión reducida",
+    title: "¿Un mes es mucho? Empieza con 2 semanas",
+    lead: "Entendido. Te dejamos una versión más corta: 2 semanas de acompañamiento por WhatsApp con el equipo de numerólogos formados por Rodrygo en el método NPS.",
+    items: [
+      "14 días de acompañamiento por WhatsApp",
+      "Numerólogos formados por Rodrygo Murari en el método NPS",
+      "Resuelve tus dudas sobre tu Mapa y tus 7 Esferas",
+    ],
+    price: "€10",
+    value: 10,
+    note: "Pago único con un clic, sin volver a introducir tus datos.",
+    deliveryTitle: "Tus 2 semanas de acompañamiento NPS",
   },
 };

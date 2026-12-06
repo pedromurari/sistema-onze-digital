@@ -62,3 +62,14 @@ test("life path and name numbers", () => {
   assert.equal(n.soul, 6);
   assert.equal(coupleNumber(5, 7), 3);
 });
+
+import { goldenDates, personalYearAt } from "./numerology.ts";
+
+test("golden dates follow Rodrygo's rule", () => {
+  const b = { day: 7, month: 10 };
+  assert.equal(personalYearAt(b, 1, 3), personalYear(b, 2026).number);
+  assert.equal(personalYearAt(b, 8, 10), personalYear(b, 2027).number);
+  const g = goldenDates(b);
+  assert.ok(g.length > 0 && g.length <= 11);
+  for (const x of g) assert.ok([1, 3, 8].includes(x.pMonth) && [1, 8].includes(x.pDay));
+});
