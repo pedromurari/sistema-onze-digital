@@ -44,6 +44,7 @@ interface Dados {
   erro?: string;
   erro_pix?: string;
   erro_boleto?: string;
+  aguardando_voomp?: boolean;
 }
 
 /**
@@ -354,7 +355,17 @@ export default function PagarParcela() {
               </div>
             )}
 
-            {!dados.pix_code && !dados.boleto_url && (
+            {dados.aguardando_voomp && (
+              <div className="pg-card pg-centro">
+                <h2 className="pg-h2">Seu boleto ainda não foi gerado</h2>
+                <p className="pg-muted">
+                  O boleto desta parcela é emitido pela Voomp e ainda não está disponível. Assim que
+                  ele for gerado, o Financeiro envia o link para você no WhatsApp.
+                </p>
+              </div>
+            )}
+
+            {!dados.pix_code && !dados.boleto_url && !dados.aguardando_voomp && (
               <div className="pg-card pg-centro">
                 <div className="pg-icone pg-icone-erro">!</div>
                 <h2 className="pg-h2">Não consegui gerar o PIX agora</h2>

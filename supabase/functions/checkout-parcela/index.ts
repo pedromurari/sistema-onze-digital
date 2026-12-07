@@ -73,7 +73,7 @@ serve(async (req) => {
 
     const { data: p } = await sb
       .from('pagamentos')
-      .select('id, numero_parcela, valor, status, data_vencimento, produto, syncpay_identifier, link_pagamento_syncpay, link_pagamento_voomp, mp_payment_id, link_pagamento_mp, aluno_id, link_boleto_efi, efi_expira_em, link_pagamento_efi')
+      .select('id, numero_parcela, valor, status, data_vencimento, produto, syncpay_identifier, link_pagamento_syncpay, link_pagamento_voomp, mp_payment_id, link_pagamento_mp, aluno_id, link_boleto_efi, efi_expira_em, efi_boleto_expira_em, link_pagamento_efi')
       .eq('checkout_token', token)
       .maybeSingle();
 
@@ -105,7 +105,8 @@ serve(async (req) => {
       produto: p.produto,
       pago: p.status === 'pago',
       // Boleto já emitido antes, se ainda valer.
-      boleto_efi: (p.link_boleto_efi && (!p.efi_expira_em || new Date(p.efi_expira_em) > new Date()))
+      // Validade propria do boleto (03/12/2026) -- efi_expira_em agora e so do Pix.
+      boleto_efi: (p.link_boleto_efi && p.efi_boleto_expira_em && new Date(p.efi_boleto_expira_em) > new Date())
         ? p.link_boleto_efi : null,
       // A página só mostra "prefere boleto?" quando dá pra emitir de verdade.
       boleto_disponivel: boletoEfiLigado && cpfOk,
@@ -113,6 +114,23 @@ serve(async (req) => {
 
     if (acao === 'status' || p.status === 'pago') {
       return json({ ...base, pix_code: null });
+    }
+
+    // Turma da Keila paga SÓ pela Voomp (07/12/2026, Pedro: "não pode" ter
+    // checkout nosso na ficha). Substitui a decisão de 26/11 de cair na Efí
+    // quando faltava o boleto: Pix/boleto nosso quebra o repasse da Keila.
+    // Sem boleto da Voomp ainda (ela só gera o próximo depois que o anterior
+    // é pago), a página avisa que o boleto vem pelo Financeiro -- e nada é
+    // gerado aqui, nem pela ação 'boleto'.
+    if (aluno?.turma_id) {
+      const { data: turma } = await sb.from('turmas').select('nome').eq('id', aluno.turma_id).maybeSingle();
+      if (turma?.nome && /keila/i.test(turma.nome)) {
+        return json({
+          ...base, boleto_efi: null, boleto_disponivel: false, gateway: 'voomp',
+          boleto_url: p.link_pagamento_voomp ?? null, pix_code: null,
+          aguardando_voomp: !p.link_pagamento_voomp,
+        });
+      }
     }
 
     // Aluno pediu o boleto na tela. Gera sob demanda, nunca antes: boleto
@@ -126,6 +144,9 @@ serve(async (req) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          // Sem Authorization o gateway recusa antes da funcao rodar (02/12/2026).
+          Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+          apikey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
           'x-financeiro-key': Deno.env.get('FINANCEIRO_INSTANCE_KEY') ?? 'financeiro-only-idm-2026',
         },
         body: JSON.stringify({ pagamento_id: p.id, tipo: 'boleto', ambiente: 'producao' }),
@@ -136,14 +157,6 @@ serve(async (req) => {
       const url = d?.boleto ?? d?.pix ?? null;
       if (!url) return json({ ...base, erro_boleto: 'não consegui emitir o boleto agora' }, 502);
       return json({ ...base, boleto_url: url, boleto_efi: url });
-    }
-
-    // Turma da Keila cobra pela Voomp -- não gerar PIX, mostrar o boleto.
-    if (aluno?.turma_id) {
-      const { data: turma } = await sb.from('turmas').select('nome').eq('id', aluno.turma_id).maybeSingle();
-      if (turma?.nome && /keila/i.test(turma.nome)) {
-        return json({ ...base, gateway: 'voomp', boleto_url: p.link_pagamento_voomp, pix_code: null });
-      }
     }
 
     // PIX já gerado antes: reusa.
@@ -177,6 +190,11 @@ serve(async (req) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          // 02/12/2026: sem Authorization o gateway do Supabase recusa a chamada
+          // (UNAUTHORIZED_NO_AUTH_HEADER) antes da funcao rodar -- a Efi nunca era
+          // usada e todo Pix novo caia na SyncPay, cujo codigo morre dias depois.
+          Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+          apikey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
           'x-financeiro-key': Deno.env.get('FINANCEIRO_INSTANCE_KEY') ?? 'financeiro-only-idm-2026',
         },
         body: JSON.stringify({ pagamento_id: p.id, tipo: 'pix', ambiente: 'producao' }),
