@@ -144,6 +144,7 @@ export function trackPixel(evento: string, params?: Record<string, unknown>, pes
   const passo = evento === 'AddPaymentInfo' ? 'checkout_submit' : evento === 'Purchase' ? 'purchase' : null;
   if (passo) {
     const valor = typeof params?.value === 'number' ? params.value : undefined;
-    rastrear(passo, { pessoa, valor, rotulo: String(params?.content_name ?? '') || undefined, meta: params });
+    // pedidoId = id fixo da compra: vira transaction_id no Google (não conta duas vezes).
+    rastrear(passo, { pessoa, valor, pedidoId: eventIdFixo, rotulo: String(params?.content_name ?? '') || undefined, meta: params });
   }
 }

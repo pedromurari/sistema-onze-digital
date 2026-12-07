@@ -22,6 +22,16 @@
 
 const ENDPOINT = 'https://usqiyekfmwwnvkmkdlej.supabase.co/functions/v1/site-evento';
 
+// Google Ads: conta Grupo Despertamente (918-406-7733). Rótulos em Metas >
+// Conversões ("IDM BR - ..."). Mudou a ação lá, muda o rótulo aqui.
+const GOOGLE_ADS_ID = 'AW-18617178326';
+const GOOGLE_CONVERSAO = {
+  lead: `${GOOGLE_ADS_ID}/S6zeCL646sYdENaxrq1F`,
+  contato: `${GOOGLE_ADS_ID}/29yaCMG46sYdENaxrq1F`,
+  checkout: `${GOOGLE_ADS_ID}/MHQXCMe46sYdENaxrq1F`,
+  compra: `${GOOGLE_ADS_ID}/6MKbCMS46sYdENaxrq1F`,
+} as const;
+
 type Utm = { source?: string; medium?: string; campaign?: string; content?: string; term?: string };
 export type Pessoa = { nome?: string; email?: string; whatsapp?: string };
 export type OpcoesEvento = {
@@ -36,7 +46,11 @@ export type OpcoesEvento = {
 };
 
 declare global {
-  interface Window { fbq?: (...args: unknown[]) => void }
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+    gtag?: (...args: unknown[]) => void;
+    dataLayer?: unknown[];
+  }
 }
 
 const ehNavegador = () => typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -97,6 +111,8 @@ function capturarOrigem() {
       }
     } catch { /* referrer inválido */ }
   }
+  // gclid amarra o lead/compra no CRM ao clique do Google (importação off-line).
+  if (gclid) gravarCookie('idm_gclid', gclid, 60 * 60 * 24 * 90);
   if (fbclid) {
     gravarCookie('idm_fbclid', fbclid, 60 * 60 * 24 * 90);
     // _fbc no formato da Meta, válido no domínio inteiro (site + checkout),
@@ -124,6 +140,54 @@ function referrerExterno(): string | undefined {
     const h = new URL(document.referrer).hostname;
     return h.endsWith('idmpsi.com.br') ? undefined : document.referrer.slice(0, 400);
   } catch { return undefined; }
+}
+
+// --------------------------------------------------------------- google ads
+
+function carregarGoogle() {
+  if (window.gtag) return;
+  window.dataLayer = window.dataLayer || [];
+  // O gtag.js só entende o objeto `arguments`, não um array.
+  window.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments);
+  };
+  window.gtag('js', new Date());
+  window.gtag('config', GOOGLE_ADS_ID, {
+    send_page_view: false,
+    allow_enhanced_conversions: true,
+    linker: { domains: ['idmpsi.com.br', 'institutodespertamente.com.br'] },
+  });
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`;
+  document.head.appendChild(s);
+}
+
+/** Mesmos pontos do Meta: Lead, Contato (WhatsApp), Iniciar checkout, Compra. */
+function enviarGoogle(evento: string, o: OpcoesEvento) {
+  if (!window.gtag) return;
+  const destino =
+    evento === 'purchase' ? GOOGLE_CONVERSAO.compra
+    : evento === 'checkout_view' ? GOOGLE_CONVERSAO.checkout
+    : evento === 'whatsapp_click' ? GOOGLE_CONVERSAO.contato
+    : evento === 'form_submit' && o.metaEvento === 'Lead' ? GOOGLE_CONVERSAO.lead
+    : null;
+  if (!destino) return;
+  // Conversão otimizada: o gtag faz o hash do e-mail/telefone antes de enviar.
+  const p = o.pessoa;
+  const dados: Record<string, string> = {};
+  if (p?.email?.includes('@')) dados.email = p.email.trim().toLowerCase();
+  const tel = p?.whatsapp?.replace(/\D/g, '') ?? '';
+  if (tel.length === 10 || tel.length === 11) dados.phone_number = `+55${tel}`;
+  else if (tel.length === 12 || tel.length === 13) dados.phone_number = `+${tel}`;
+  if (Object.keys(dados).length) window.gtag('set', 'user_data', dados);
+  window.gtag('event', 'conversion', {
+    send_to: destino,
+    value: o.valor ?? 1,
+    currency: 'BRL',
+    ...(o.pedidoId ? { transaction_id: o.pedidoId } : {}),
+  });
 }
 
 // ---------------------------------------------------------------- envio
@@ -155,6 +219,7 @@ export function rastrear(evento: string, o: OpcoesEvento = {}) {
       const params = { ...(o.metaParams ?? {}) };
       window.fbq(padrao.includes(o.metaEvento) ? 'track' : 'trackCustom', o.metaEvento, params, { eventID: eventId });
     }
+    enviarGoogle(evento, o);
     const ut = lerJsonCookie<Utm>('idm_ut') ?? {};
     fila.push({
       evento,
@@ -168,6 +233,7 @@ export function rastrear(evento: string, o: OpcoesEvento = {}) {
       utm: { source: ut.source, medium: ut.medium, campaign: ut.campaign, content: ut.content, term: ut.term },
       primeiro_toque: lerJsonCookie('idm_ft'),
       fbclid: lerCookie('idm_fbclid'),
+      gclid: lerCookie('idm_gclid'),
       fbp: lerCookie('_fbp'),
       fbc: lerCookie('_fbc'),
       event_id: eventId,
@@ -232,6 +298,8 @@ export function paginaVista() {
     }
   } catch { /* opcional */ }
 
+  // page_view no Google alimenta os públicos de remarketing (visitantes do site).
+  window.gtag?.('event', 'page_view', { send_to: GOOGLE_ADS_ID, page_location: location.href, page_path: caminho });
   rastrear('page_view', { metaEvento: pageViewNoMeta ? 'PageView' : undefined });
   if (ehPaginaDeCheckout()) {
     // InitiateCheckout no Meta só pra páginas que não disparam o próprio
@@ -342,6 +410,7 @@ function aoVideo(ev: Event) {
 export function iniciarRastreio() {
   if (!ehNavegador() || instalado) return;
   instalado = true;
+  carregarGoogle();
   document.addEventListener('click', aoClicar, true);
   document.addEventListener('submit', aoEnviarFormulario, true);
   document.addEventListener('focusin', aoFocar, true);

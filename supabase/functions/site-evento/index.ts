@@ -15,7 +15,7 @@
  * Corpo enviado como text/plain (sendBeacon não faz preflight de CORS):
  *   { eventos: [ { evento, visitante_id, sessao_id, pagina, host?, rotulo?, destino?,
  *       referrer?, dispositivo?, utm?: {source,medium,campaign,content,term},
- *       primeiro_toque?, fbclid?, fbp?, fbc?, event_id?, meta_evento?, meta_params?,
+ *       primeiro_toque?, fbclid?, gclid?, fbp?, fbc?, event_id?, meta_evento?, meta_params?,
  *       pessoa?: {nome,email,whatsapp}, valor?, pedido_id?, meta? } ] }
  *
  * Público (verify_jwt = false). Só aceita origem dos nossos domínios.
@@ -45,7 +45,8 @@ function origemPermitida(origin: string | null): boolean {
   try {
     const h = new URL(origin).hostname;
     return h === 'idmpsi.com.br' || h.endsWith('.idmpsi.com.br') || h === 'localhost' ||
-      h === '127.0.0.1' || h.endsWith('.vercel.app') || h.endsWith('.institutodespertamente.com.br');
+      h === '127.0.0.1' || h.endsWith('.vercel.app') ||
+      h === 'institutodespertamente.com.br' || h.endsWith('.institutodespertamente.com.br');
   } catch { return false; }
 }
 
@@ -119,7 +120,7 @@ Deno.serve(async (req) => {
       referrer: txt(e.referrer, 500), dispositivo: txt(e.dispositivo, 20),
       utm_source: txt(utm.source, 120), utm_medium: txt(utm.medium, 120), utm_campaign: txt(utm.campaign, 200),
       utm_content: txt(utm.content, 200), utm_term: txt(utm.term, 200),
-      fbclid: txt(e.fbclid, 300), fbp: txt(e.fbp, 120), fbc: txt(e.fbc, 400),
+      fbclid: txt(e.fbclid, 300), gclid: txt(e.gclid, 300), fbp: txt(e.fbp, 120), fbc: txt(e.fbc, 400),
       event_id: eventId, meta_evento: metaEvento,
       contato_email: email && email.includes('@') ? email : null, contato_whatsapp: whatsapp,
       valor, pedido_id: txt(e.pedido_id, 80),
