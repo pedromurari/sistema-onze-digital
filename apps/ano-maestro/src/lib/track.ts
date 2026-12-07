@@ -33,6 +33,11 @@ export function trackCheckout(value: number) {
   window.fbq?.("track", "InitiateCheckout", { value, currency: "EUR" });
 }
 
+export function trackEmail() {
+  dl("sign_up", { method: "email" });
+  window.fbq?.("track", "CompleteRegistration");
+}
+
 export function trackLead() {
   dl("generate_lead");
   window.fbq?.("track", "Lead");

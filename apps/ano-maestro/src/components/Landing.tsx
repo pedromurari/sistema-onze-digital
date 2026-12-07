@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MONTHS } from "@/lib/copy";
 import Imprint from "@/components/Imprint";
-import { trackCheckout, trackLead } from "@/lib/track";
+import { trackCheckout, trackEmail, trackLead } from "@/lib/track";
 import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 import { bestMonth, GUARANTEE_DAYS, TIERS, type TierInfo } from "@/lib/offer";
 import type { Teaser } from "@/components/Funnel";
@@ -22,6 +22,17 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const birth = { day: Number(day), month: Number(month), year: year.length === 4 ? Number(year) : undefined };
   const ok = day !== "" && month !== "" && isValidBirth(birth) && (year === "" || year.length === 4);
   const firstName = name.trim().split(/\s+/)[0] || "";
+
+  // Volta do e-mail de recuperação: ?n=Lucía&r=14-6 abre o resultado direto.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const [d, m] = (q.get("r") ?? "").split("-");
+    if (!d || !m || !isValidBirth({ day: Number(d), month: Number(m) })) return;
+    setName((q.get("n") ?? "").slice(0, 40));
+    setDay(String(Number(d)));
+    setMonth(String(Number(m)));
+    setPhase("done");
+  }, []);
 
   useEffect(() => {
     if (phase !== "calc") return;
@@ -114,6 +125,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       {phase === "done" && (
         <div ref={resultRef} className="scroll-mt-4">
           <Result teaser={teaser} firstName={firstName} birth={{ day: birth.day, month: birth.month }} />
+          <EmailCapture name={name.trim()} birth={birth} />
         </div>
       )}
 
@@ -149,6 +161,71 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       <Imprint />
       <StickyCta done={phase === "done"} />
     </main>
+  );
+}
+
+const LEAD_URL = "https://usqiyekfmwwnvkmkdlej.supabase.co/functions/v1/lead-2027";
+
+function EmailCapture({ name, birth }: { name: string; birth: { day: number; month: number; year?: number } }) {
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "ok" | "err">("idle");
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) && consent;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!valid || state === "sending") return;
+    setState("sending");
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const utm = Object.fromEntries([...q].filter(([k]) => k.startsWith("utm_") || k === "gclid"));
+      const r = await fetch(LEAD_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), name, day: birth.day, month: birth.month, year: birth.year, consent: true, utm }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      setState("ok");
+      trackEmail();
+    } catch {
+      setState("err");
+    }
+  };
+
+  if (state === "ok")
+    return (
+      <div className="card mt-6 border-gold/50 p-5 text-center">
+        <p className="display text-2xl">✓ Enviado</p>
+        <p className="mt-1 text-sm text-muted">Revisa tu bandeja de entrada (y la carpeta de promociones). Mañana te mando el adelanto de tu febrero.</p>
+      </div>
+    );
+
+  return (
+    <form onSubmit={submit} className="card mt-6 p-5">
+      <p className="display text-2xl">¿Lo quieres guardar?</p>
+      <p className="mt-1 text-sm text-muted">Te envío tu resultado y tu mejor mes por email, y mañana un adelanto de tu febrero 2027. Gratis.</p>
+      <input
+        className="field mt-4"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        placeholder="tu@email.com"
+        value={email}
+        maxLength={120}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <label className="mt-3 flex items-start gap-2 text-left text-xs text-muted">
+        <input type="checkbox" className="mt-0.5 accent-[#c9a45c]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span>
+          Acepto recibir por email mi resultado y hasta 3 emails sobre mi Mapa 2027. Puedo darme de baja con un clic.{" "}
+          <a className="underline" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/es/privacidad/`}>Privacidad</a>
+        </span>
+      </label>
+      <button className="btn-ghost mt-4 w-full" disabled={!valid || state === "sending"}>
+        {state === "sending" ? "Enviando…" : "Enviarme mi resultado"}
+      </button>
+      {state === "err" && <p className="mt-2 text-sm text-red-300">No se pudo enviar. Revisa tu email e inténtalo de nuevo.</p>}
+    </form>
   );
 }
 
