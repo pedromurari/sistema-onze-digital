@@ -15,20 +15,34 @@ import { StatTile, SectionBar } from '@/components/crm/ui/premium';
 // por cron (ceo-relatorio-financeiro), não precisa de botão manual aqui.
 const DEPARTAMENTOS_COM_RELATORIO = new Set(['comercial', 'pedagogico', 'marketing', 'rh']);
 
-// Meta de Novembro/2026 (pedido do Pedro, 04/11/2026) -- R$30k de faturamento,
-// 25 matrículas (20 Ellen + 5 indicação/base), R$4k de tráfego. Constante de
-// propósito -- é a meta DESTE mês; ajustar/apagar quando novembro acabar.
-const META_MES_LABEL = 'Novembro/2026';
+// Meta mensal (definida pelo Pedro em 04/11/2026): R$30k de faturamento,
+// 25 matrículas (20 Helen + 5 indicação/base), R$4k de tráfego. Valem pra
+// todo mês até ele definir outras. O mês é sempre o mês corrente em Brasília,
+// e a soma conta só pagamentos/matrículas DESTE mês (07/12/2026: a tela ainda
+// dizia "Novembro" e somava novembro + dezembro juntos).
 const META_FATURAMENTO = 30000;
 const META_MATRICULAS = 25;
 const META_TRAFEGO = 4000;
-const META_INICIO = '2026-11-01';
+
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+function mesCorrente() {
+  const [ano, mes] = hojeBrasil().split('-').map(Number);
+  const proxAno = mes === 12 ? ano + 1 : ano;
+  const proxMes = mes === 12 ? 1 : mes + 1;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return {
+    label: `${MESES[mes - 1]}/${ano}`,
+    inicio: `${ano}-${pad(mes)}-01`,
+    fimExclusivo: `${proxAno}-${pad(proxMes)}-01`,
+  };
+}
 
 function formatReal(v: number) {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-function useMetaNovembro() {
+function useMetaDoMes(inicio: string, fimExclusivo: string) {
   const [faturamento, setFaturamento] = useState(0);
   const [matriculas, setMatriculas] = useState(0);
   const [carregando, setCarregando] = useState(true);
@@ -38,8 +52,10 @@ function useMetaNovembro() {
     void (async () => {
       setCarregando(true);
       const [pagRes, alunosRes] = await Promise.all([
-        supabase.from('pagamentos').select('valor').eq('status', 'pago').gte('data_pagamento', META_INICIO),
-        supabase.from('alunos').select('id', { count: 'exact', head: true }).gte('data_matricula', META_INICIO),
+        supabase.from('pagamentos').select('valor').eq('status', 'pago')
+          .gte('data_pagamento', inicio).lt('data_pagamento', fimExclusivo).limit(5000),
+        supabase.from('alunos').select('id', { count: 'exact', head: true })
+          .gte('data_matricula', inicio).lt('data_matricula', fimExclusivo),
       ]);
       if (!ativo) return;
       const total = ((pagRes.data as { valor: number }[] | null) ?? []).reduce((s, p) => s + Number(p.valor), 0);
@@ -48,7 +64,7 @@ function useMetaNovembro() {
       setCarregando(false);
     })();
     return () => { ativo = false; };
-  }, []);
+  }, [inicio, fimExclusivo]);
 
   return { faturamento, matriculas, carregando };
 }
@@ -175,7 +191,8 @@ export function CeoRotina() {
 
   const totalFeitos = concluidosHoje.size;
   const totalItens = itens.length;
-  const meta = useMetaNovembro();
+  const mes = mesCorrente();
+  const meta = useMetaDoMes(mes.inicio, mes.fimExclusivo);
   const pctFaturamento = Math.min(Math.round((meta.faturamento / META_FATURAMENTO) * 100), 999);
   const pctMatriculas = Math.min(Math.round((meta.matriculas / META_MATRICULAS) * 100), 999);
 
@@ -197,7 +214,7 @@ export function CeoRotina() {
 
         <Card className="border-primary/40 shadow-sm">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <SectionBar title={`Meta de ${META_MES_LABEL}`} icon={Target} />
+            <SectionBar title={`Meta de ${mes.label}`} icon={Target} />
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
@@ -221,12 +238,12 @@ export function CeoRotina() {
                 <div className="h-2 rounded-full bg-muted overflow-hidden">
                   <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${meta.carregando ? 0 : Math.min(pctMatriculas, 100)}%` }} />
                 </div>
-                <p className="text-xs text-muted-foreground">{meta.carregando ? '—' : `${pctMatriculas}% da meta (20 Ellen + 5 indicação/base)`}</p>
+                <p className="text-xs text-muted-foreground">{meta.carregando ? '—' : `${pctMatriculas}% da meta (20 Helen + 5 indicação/base)`}</p>
               </div>
             </div>
             <p className="text-xs text-muted-foreground border-t border-border/60 pt-3">
-              Tráfego: orçamento de {formatReal(META_TRAFEGO)}/mês · Black Friday (Turma 48): 24-26/11 ·
-              Semana do Despertar só nessa edição esse mês · Divã IDM e Sociedade IDM: vender/estruturar.
+              Tráfego: orçamento de {formatReal(META_TRAFEGO)}/mês · Conta só o que foi pago e matriculado
+              em {mes.label.toLowerCase()} · Divã IDM e Sociedade IDM: vender/estruturar.
             </p>
           </CardContent>
         </Card>
