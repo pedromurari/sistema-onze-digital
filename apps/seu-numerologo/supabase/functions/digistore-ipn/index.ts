@@ -101,8 +101,26 @@ async function eurBrl(cur: string): Promise<number> {
   return Number(Deno.env.get("CAMBIO_FALLBACK") ?? "6.2");
 }
 
+/** Compra de teste não é receita. 06/12/2026 o teste da integração lançou 14
+ * vendas (R$1.525,20) como pagas e inflou o relatório do grupo e o DRE.
+ * Teste = flag de teste da Digistore, e-mail de teste dela (@test-ds24.com)
+ * ou e-mail interno da casa (secret DIGISTORE_EMAILS_INTERNOS, separados por vírgula). */
+function compraDeTeste(params: Record<string, string>): boolean {
+  const flag = (params.test_mode ?? params.is_test ?? params.testmode ?? "").toLowerCase();
+  if (["1", "y", "yes", "true", "j"].includes(flag)) return true;
+  const email = (params.email ?? params.buyer_email ?? "").trim().toLowerCase();
+  if (email.endsWith("@test-ds24.com")) return true;
+  const internos = (Deno.env.get("DIGISTORE_EMAILS_INTERNOS") ?? "")
+    .split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return internos.includes(email);
+}
+
 async function registrarVenda(params: Record<string, string>, title: string) {
   if (!SB_URL || !SB_KEY) return;
+  if (compraDeTeste(params)) {
+    console.log("compra de teste, fora do financeiro", params.order_id, params.product_id);
+    return;
+  }
   const ref = `${params.order_id}-${params.product_id}`;
   const cur = (params.currency ?? "EUR").toUpperCase();
   const bruto = Number(params.amount ?? params.transaction_amount ?? "0");
