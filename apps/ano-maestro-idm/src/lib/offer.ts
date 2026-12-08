@@ -16,7 +16,7 @@ export const TIERS: TierInfo[] = [
   {
     key: "e",
     name: "Revelação",
-    price: 17,
+    price: 19,
     pitch: "Para saber o que o número do seu ano revela.",
     items: [
       "Seu Ano Pessoal 2027 explicado a fundo: chega de atravessar o ano no escuro",

@@ -283,7 +283,7 @@ function Offer({ t, buyHref }: { t: Copy; buyHref: string }) {
       <div className="mt-6 flex items-baseline gap-3">
         <span className="display text-5xl text-gold-2">{PRICE.now}</span>
       </div>
-      <a href={buyHref} onClick={() => trackCheckout(17)} className="btn mt-5 w-full">{t.offer.cta}</a>
+      <a href={buyHref} onClick={() => trackCheckout(19)} className="btn mt-5 w-full">{t.offer.cta}</a>
       <p className="mt-3 text-center text-xs text-muted">{t.offer.secure}</p>
       <p className="mt-4 border-t border-line pt-4 text-sm text-muted">{t.offer.guarantee}</p>
     </div>

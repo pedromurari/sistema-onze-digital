@@ -13,7 +13,7 @@ import Link from "next/link";
 
 export default function MapView({ lang }: { lang: Lang }) {
   const q = useSearchParams();
-  useEffect(() => { trackPurchase(17, q.get("order_id") ?? undefined, "mapa"); }, [q]);
+  useEffect(() => { trackPurchase(19, q.get("order_id") ?? undefined, "mapa"); }, [q]);
   // O checkout devolve no thank-you URL o "custom" que o funil mandou (n, d, f).
   const c = new URLSearchParams(q.get("custom") ?? "");
   const pick = (k: string) => q.get(k) ?? c.get(k) ?? undefined;
