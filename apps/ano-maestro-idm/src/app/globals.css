@@ -291,3 +291,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .btn-pulse::after, .live-dot::after, .hero-aura, .float-n, .marquee-track, .spin-border { animation: none; }
 }
+
+/* Clique do cursor da demonstração do painel */
+.click-ring { opacity: 0; animation: click-ring .5s ease-out; }
+@keyframes click-ring { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(1.8); } }

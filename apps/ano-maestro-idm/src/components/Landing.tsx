@@ -6,6 +6,7 @@ import { trackCheckout, trackLead } from "@/lib/track";
 import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 import { bestMonth, GUARANTEE_DAYS, TIERS, type Tier, type TierInfo } from "@/lib/offer";
 import { ESF } from "@/lib/esferas";
+import PanelDemo from "@/components/PanelDemo";
 import type { Teaser } from "@/components/Funnel";
 
 /*
@@ -207,10 +208,10 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
 
       {/* ── 5. PRODUTO ──────────────────────────────────────────────── */}
       <section className="section">
-        <div className="wrap grid items-center gap-12 md:grid-cols-2">
+        <div className="wrap grid items-center gap-12 md:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
             <p className="label">O Mapa 2027</p>
-            <h2 className="display mt-4 text-4xl leading-tight sm:text-5xl">Não é só um PDF. É o seu ano, <span className="text-gold">organizado</span>.</h2>
+            <h2 className="display mt-4 text-4xl leading-tight sm:text-5xl">O seu 2027 num painel vivo, <span className="text-gold">mês a mês</span>.</h2>
             <ul className="mt-8 divide-y divide-line border-y border-line">
               {[
                 ["Mês a mês", "O tema de cada um dos seus 12 meses, com a regra do aniversário: quando avançar, quando esperar, quando colher."],
@@ -225,7 +226,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
               ))}
             </ul>
           </Reveal>
-          <Reveal delay={120}><PanelPreview /></Reveal>
+          <Reveal delay={120}><PanelDemo teaser={teaser} /></Reveal>
         </div>
       </section>
 
