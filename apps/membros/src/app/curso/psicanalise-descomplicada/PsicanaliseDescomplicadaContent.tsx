@@ -41,7 +41,7 @@ import {
   AnimacoesSempre, BotaoBrilho, CartaoHolofote, Reveal, TextoDourado, TituloRevelado,
 } from '../../workshop/seu-ano-2027/animacoes'
 
-const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/psicanalise-descomplicada-01/inscricao'
+const CHECKOUT_URL = 'https://sistema.institutodespertamente.com.br/workshop/psicanalise-descomplicada-01/inscricao'
 const DATA_CURTA = 'Domingo, 20 de dezembro'
 const HORARIO = '14h às 17h (Brasília)'
 const PRECO = 'R$ 26'
