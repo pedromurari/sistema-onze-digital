@@ -216,7 +216,7 @@ body {
 /* Igual ao site oficial (apps/membros/src/app/globals.css): o menu e o rodapé
    herdam letter-spacing .015em do body de lá, e a barra de rolagem é fina.
    Sem isso o menu "pula" ao entrar e sair do /mapa-2027. */
-.site-chrome { letter-spacing: 0.015em; }
+.site-chrome { letter-spacing: 0.225px; } /* 0.015em de 15px, o body de lá */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
