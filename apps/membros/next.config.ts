@@ -37,7 +37,14 @@ const nextConfig: NextConfig = {
       '/pnl-contrato',
       '/ir/:path*',
     ];
+    // Mapa do Ano Pessoal 2027 (produto digital de numerologia, 08/12/2026):
+    // funil estático (Next export, basePath /mapa-2027) publicado no projeto
+    // do Seu Numerólogo em apps/seu-numerologo/mapa-2027 -- servido aqui na
+    // raiz do domínio do Instituto, com a identidade do site.
+    const MAPA_2027_URL = 'https://mapa.seunumerologo.com.br';
     return [
+      { source: '/mapa-2027', destination: `${MAPA_2027_URL}/mapa-2027/index.html` },
+      { source: '/mapa-2027/:path*', destination: `${MAPA_2027_URL}/mapa-2027/:path*` },
       { source: '/franquia', destination: '/franquia.html' },
       // Domínio da Jocimara (bio do Instagram) aponta pra cá, mas a raiz
       // normal do app redireciona pro login -- nesse host específico a

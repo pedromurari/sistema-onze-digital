@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+:root {
+  /* Design system do Instituto Despertamente (apps/membros/src/app/design-system.css) */
+  --night: #08090d;
+  --night-2: #0c0e14;
+  --deep: #09122c;
+  --line: rgba(255, 255, 255, 0.09);
+  --paper: #f2f2f3;
+  --muted: #a7a8ae;
+  --ink-3: #71737c;
+  --gold: #ffb800;
+  --gold-2: #ffcf4d;
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-paper: var(--paper);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-gold-2: var(--gold-2);
+  --color-line: var(--line);
+  --color-deep: var(--deep);
+  --font-display: var(--font-cormorant);
+  --font-sans: var(--font-manrope);
+}
+
+html,
+body {
+  background: var(--night);
+  color: var(--paper);
+}
+
+body {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    font-variant-numeric: lining-nums;
+  }
+  .label {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--gold);
+    background: var(--gold);
+    color: #09122c;
+    padding: 1rem 2rem;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn:hover {
+    background: #ffc733;
+    border-color: #ffc733;
+  }
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    color: var(--paper);
+    padding: 1rem 2rem;
+    font-weight: 700;
+    transition: border-color 0.2s;
+  }
+  .btn-line:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-ghost {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .field {
+    width: 100%;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: transparent;
+    padding: 0.9rem 1rem;
+    color: var(--paper);
+    font-size: 1.05rem;
+    outline: none;
+  }
+  .field:focus {
+    border-color: rgba(255, 184, 0, 0.45);
+  }
+  .field option {
+    background: var(--night-2);
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.015);
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .wrap { padding-inline: 3rem; }
+  }
+  .band {
+    background: var(--night-2);
+    border-block: 1px solid var(--line);
+  }
+  .band-deep {
+    background: var(--deep);
+    border-block: 1px solid var(--line);
+  }
+  .section {
+    padding-block: 96px;
+  }
+  @media (max-width: 640px) {
+    .section { padding-block: 56px; }
+  }
+  .lead {
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+}
+
+/* starfield */
+.stars {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 70% 20%, rgba(255, 255, 255, 0.35), transparent 60%),
+    radial-gradient(1.5px 1.5px at 40% 80%, rgba(226, 200, 143, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 85% 65%, rgba(255, 255, 255, 0.3), transparent 60%),
+    radial-gradient(1px 1px at 10% 70%, rgba(255, 255, 255, 0.3), transparent 60%);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.6s ease-out both; }
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.orbit { animation: spin-slow 6s linear infinite; }
+.orbit-slow { animation: spin-slow 40s linear infinite; }
+.orbit-rev { animation: spin-slow 22s linear infinite reverse; }
+
+/* "11" dourado com brilho passando */
+.shimmer {
+  background: linear-gradient(110deg, #d99a00 20%, #fff1c2 40%, #ffcf4d 50%, #d99a00 70%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 4.5s linear infinite;
+}
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+.glow {
+  background: radial-gradient(circle, rgba(255, 184, 0, 0.22), transparent 70%);
+  animation: pulse 3.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.12); } }
+
+@keyframes pop { from { opacity: 0.2; transform: scale(0.55); } to { opacity: 1; transform: scale(1); } }
+.pop { animation: pop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+
+/* revelação ao rolar */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .orbit-slow, .orbit-rev, .shimmer, .glow, .pop, .rise { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+@media print {
+  html, body { background: #fff; color: #1b1a17; }
+  .no-print { display: none !important; }
+  .card { background: #fff; border-color: #ddd; break-inside: avoid; }
+  .label { color: #8a6a2b; }
+}
+
+/* Leituras do método NPS (HTML vindo do locales/es.json do Seu Numerólogo) */
+.reading { line-height: 1.7; }
+.reading .reading-statement { font-size: 1.05rem; margin-bottom: 1rem; }
+.reading .reading-section { margin-top: 1.1rem; }
+.reading .reading-tag { display: flex; align-items: center; gap: .5rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.reading .tag-dot { width: .45rem; height: .45rem; border-radius: 999px; background: var(--gold); }
+.reading .tag-luz .tag-dot { background: #ecc94b; }
+.reading .tag-sombra .tag-dot { background: #8b7fd1; }
+.reading .tag-insight .tag-dot { background: #4fd1c5; }
+.reading .reading-body { margin-top: .4rem; color: var(--paper); }
+.reading .reading-body p + p { margin-top: .6rem; }
+.reading .reading-callout { margin-top: 1rem; border-left: 2px solid var(--gold); padding-left: .9rem; font-style: italic; color: var(--gold-2); }

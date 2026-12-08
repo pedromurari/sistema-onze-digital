@@ -76,6 +76,13 @@ const PROGRAMAS: Programa[] = [
     situacao: 'Assinatura mensal · entre quando quiser',
   },
   {
+    href: '/mapa-2027',
+    titulo: 'Mapa do Ano Pessoal 2027',
+    tipo: 'Produto digital · Numerologia',
+    descricao: 'Seu 2027 mês a mês pelo método NPS: o tema de cada mês, o melhor mês, os Dias de Ouro e a cor da virada. Cálculo grátis do Ano Pessoal.',
+    situacao: 'A partir de R$ 17 · acesso imediato',
+  },
+  {
     href: '/programas/idm-pelo-brasil',
     titulo: 'IDM pelo Brasil',
     tipo: 'Presencial',
@@ -112,8 +119,12 @@ export default function ProgramasPage() {
 
         <section className="fds-section">
           <div className="fds-wrap grid gap-6 md:grid-cols-2">
-            {PROGRAMAS.map((p, i) => (
-              <Link
+            {PROGRAMAS.map((p, i) => {
+              // /mapa-2027 é outra zona (funil estático via rewrite): navegação
+              // completa com <a>, não soft navigation do Next.
+              const Card = p.href.startsWith('/programas') ? Link : 'a'
+              return (
+              <Card
                 key={p.href}
                 href={p.href}
                 className={`group flex flex-col overflow-hidden ${i === 0 ? 'md:col-span-2 md:flex-row' : ''}`}
@@ -137,8 +148,9 @@ export default function ProgramasPage() {
                     Ver o programa <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
-              </Link>
-            ))}
+              </Card>
+              )
+            })}
           </div>
         </section>
       </div>

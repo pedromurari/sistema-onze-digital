@@ -21,6 +21,10 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { consultarCobrancaPix, criarCobrancaPix, removerCobrancaPix, type AmbienteEfi } from '../_shared/efi-pix.ts';
 
 const SITE = 'https://mapa.seunumerologo.com.br/2027/br';
+// Versão com a marca do Instituto (idmpsi.com.br/mapa-2027): o front manda utm._site = 'idm'.
+const SITE_IDM = 'https://www.idmpsi.com.br/mapa-2027';
+const ehIdm = (p: Pedido) => p?.utm?._site === 'idm';
+const siteDe = (p: Pedido) => (ehIdm(p) ? SITE_IDM : SITE);
 const AMB: AmbienteEfi = Deno.env.get('MAPA2027_EFI_AMBIENTE') === 'homolog' ? 'homolog' : 'producao';
 const PIX_VALIDADE_S = 24 * 60 * 60;
 
@@ -78,10 +82,10 @@ const ROTA: Record<string, string> = {
 function links(p: Pedido): { nome: string; url: string }[] {
   const out: { nome: string; url: string }[] = [];
   if (PLANOS[p.produto]) {
-    out.push({ nome: PLANOS[p.produto].nome, url: `${SITE}/mapa/?${params(p, { t: p.produto })}` });
-    for (const b of p.bumps ?? []) if (BUMPS[b]) out.push({ nome: BUMPS[b].nome, url: `${SITE}/${ROTA[b]}/?${params(p)}` });
+    out.push({ nome: PLANOS[p.produto].nome, url: `${siteDe(p)}/mapa/?${params(p, { t: p.produto })}` });
+    for (const b of p.bumps ?? []) if (BUMPS[b]) out.push({ nome: BUMPS[b].nome, url: `${siteDe(p)}/${ROTA[b]}/?${params(p)}` });
   } else if (UPSELLS[p.produto]) {
-    out.push({ nome: UPSELLS[p.produto].nome, url: `${SITE}/${ROTA[p.produto]}/?${params(p)}` });
+    out.push({ nome: UPSELLS[p.produto].nome, url: `${siteDe(p)}/${ROTA[p.produto]}/?${params(p)}` });
   }
   return out;
 }
@@ -97,7 +101,7 @@ async function enviarAcesso(db: Db, p: Pedido) {
     .map((l) => `<p style="margin:14px 0"><a href="${l.url}" style="display:inline-block;background:#c9a45c;color:#141018;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Abrir: ${l.nome}</a></p>`)
     .join('');
   const html = `<div style="font-family:Georgia,serif;background:#141018;color:#f1e9dc;padding:28px;max-width:560px;margin:auto;border-radius:12px">
-<p style="color:#c9a45c;letter-spacing:.2em;font-size:12px;text-transform:uppercase">Ano Mestre 2027</p>
+<p style="color:#c9a45c;letter-spacing:.2em;font-size:12px;text-transform:uppercase">${ehIdm(p) ? 'Instituto Despertamente · Mapa 2027' : 'Ano Mestre 2027'}</p>
 <h1 style="font-weight:normal;font-size:26px;margin:12px 0">${primeiro}, seu pagamento foi confirmado ✦</h1>
 <p style="line-height:1.6">Guarde este e-mail: os botões abaixo abrem o seu material sempre que você quiser, no celular ou no computador.</p>
 ${itens}
