@@ -1,7 +1,7 @@
 /**
  * site-evento
- * Rastreamento próprio do site institucional (www.idmpsi.com.br) e das páginas
- * públicas de checkout (sistema.idmpsi.com.br). Recebe um lote de eventos do
+ * Rastreamento próprio do site institucional (institutodespertamente.com.br) e das páginas
+ * públicas de checkout (sistema.institutodespertamente.com.br). Recebe um lote de eventos do
  * navegador, grava em `site_eventos` e, quando o evento tem par no Meta
  * (`meta_evento`), repassa pela API de Conversões com o MESMO event_id que o
  * pixel do navegador usou -- a Meta deduplica.
@@ -52,7 +52,7 @@ function origemPermitida(origin: string | null): boolean {
 
 function cors(origin: string | null) {
   return {
-    'Access-Control-Allow-Origin': origin && origemPermitida(origin) ? origin : 'https://www.idmpsi.com.br',
+    'Access-Control-Allow-Origin': origin && origemPermitida(origin) ? origin : 'https://institutodespertamente.com.br',
     'Access-Control-Allow-Headers': 'content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Vary': 'Origin',
@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
         event_time: Math.floor(Date.now() / 1000),
         event_id: eventId,
         action_source: 'website',
-        event_source_url: txt(e.url, 500) ?? `https://${txt(e.host, 120) ?? 'www.idmpsi.com.br'}${pagina}`,
+        event_source_url: txt(e.url, 500) ?? `https://${txt(e.host, 120) ?? 'institutodespertamente.com.br'}${pagina}`,
         user_data,
         custom_data: custom,
       });

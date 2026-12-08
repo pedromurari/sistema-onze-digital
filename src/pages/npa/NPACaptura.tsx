@@ -453,7 +453,7 @@ export default function NPACaptura() {
           <div style={{ display: 'flex', gap: 20 }} className="nfd-small">
             <a href="https://www.instagram.com/institutodespertamente/" target="_blank" rel="noopener noreferrer">Instagram</a>
             <a href="https://www.youtube.com/@institutodespertamente" target="_blank" rel="noopener noreferrer">YouTube</a>
-            <a href="https://www.idmpsi.com.br" target="_blank" rel="noopener noreferrer">idmpsi.com.br</a>
+            <a href="https://institutodespertamente.com.br" target="_blank" rel="noopener noreferrer">institutodespertamente.com.br</a>
           </div>
           <p className="nfd-small">© {new Date().getFullYear()} Instituto Despertamente</p>
         </div>

@@ -1,7 +1,7 @@
 # Instruções para quem (ou o quê) for trabalhar nesta pasta
 
 Esta pasta (`apps/membros/`) é o **site institucional + área de membros**
-do Instituto Despertamente (www.idmpsi.com.br), trazido pra dentro deste
+do Instituto Despertamente (institutodespertamente.com.br), trazido pra dentro deste
 repositório em 08/11/2026 via `git subtree` — o histórico de commits
 anterior foi preservado, mas o app em si **não foi reescrito**. Continua
 sendo um projeto Next.js próprio, deployado separadamente no Vercel
@@ -51,7 +51,7 @@ aluno/matrícula deve passar por ele (ou pela RPC
 ## Deploy
 
 Projeto Vercel próprio ("members-onze-digital"), Root Directory =
-`apps/membros`, domínios `www.idmpsi.com.br` e outros — não compartilha
+`apps/membros`, domínios `institutodespertamente.com.br` e outros — não compartilha
 build nem deploy com o CRM da raiz.
 
 ---

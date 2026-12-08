@@ -1,6 +1,6 @@
 # Pacote de produção 02 — Por que repetimos padrões?
 
-Campanha: `padroes-emocionais`. Página: https://sistema.idmpsi.com.br/webinario/padroes-emocionais. Apresentadores propostos: Rodrygo Murari e Jocimara Anjos. Aula integral: `WEBINARIO-02-PADROES.md`. Participação e conteúdo sujeitos à revisão de ambos.
+Campanha: `padroes-emocionais`. Página: https://sistema.institutodespertamente.com.br/webinario/padroes-emocionais. Apresentadores propostos: Rodrygo Murari e Jocimara Anjos. Aula integral: `WEBINARIO-02-PADROES.md`. Participação e conteúdo sujeitos à revisão de ambos.
 
 ## Estratégia AIDA e direção
 

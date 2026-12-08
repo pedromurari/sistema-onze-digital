@@ -44,10 +44,10 @@ Tema: **A escuta na prática**. Headline: **Aprenda a trocar respostas prontas p
 
 O canal interno está em **Canais de Aquisição > Workshop**, com visão geral,
 leads, Kanban e configuração de edições. A página gratuita está publicada em
-https://sistema.idmpsi.com.br/workshop/primeiros-passos-psicanalise e o
+https://sistema.institutodespertamente.com.br/workshop/primeiros-passos-psicanalise e o
 cadastro foi testado na função pública, inclusive consulta de status. O lead
 de teste foi removido depois. O bônus é
-https://sistema.idmpsi.com.br/checklist-formacao-psicanalise.md.
+https://sistema.institutodespertamente.com.br/checklist-formacao-psicanalise.md.
 
 A edição paga `escuta-na-pratica` está **desativada**: falta Pedro definir
 valor, data e condições reais antes de abrir checkout. O fluxo de pagamento

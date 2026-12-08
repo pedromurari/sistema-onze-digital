@@ -7,9 +7,9 @@
 > Pessoal, deixei no CRM as pendências de gravação dos três Webinários Evergreen. Rodrygo, os nove cards estão atribuídos a você no **DP Marketing → Social Media → Kanban**, na coluna **Roteiro**. Abra cada card e veja o campo **Roteiro completo / falas de gravação**.
 >
 > Para cada tema precisamos gravar **(1) a aula/webinar completo, (2) o vídeo curto da página de captura e (3) o anúncio vertical**. São estes temas:
-> 1. **A escuta que vai além do conselho** — https://sistema.idmpsi.com.br/webinario/escuta-psicanalitica
-> 2. **Por que repetimos padrões?** — https://sistema.idmpsi.com.br/webinario/padroes-emocionais
-> 3. **O caminho de formação em psicanálise** — https://sistema.idmpsi.com.br/webinario/formacao-psicanalise
+> 1. **A escuta que vai além do conselho** — https://sistema.institutodespertamente.com.br/webinario/escuta-psicanalitica
+> 2. **Por que repetimos padrões?** — https://sistema.institutodespertamente.com.br/webinario/padroes-emocionais
+> 3. **O caminho de formação em psicanálise** — https://sistema.institutodespertamente.com.br/webinario/formacao-psicanalise
 >
 > Os roteiros já trazem falas sugeridas para você e para a Jocimara, estrutura AIDA, cenas, CTA, perguntas-guia e instruções de gravação. **A participação da Jocimara precisa ser combinada e aprovada com ela e com o pedagógico** antes de gravar. Revisem exemplos e promessas antes de fechar. Não é para apresentar perguntas preparadas como se fossem chat ao vivo.
 >

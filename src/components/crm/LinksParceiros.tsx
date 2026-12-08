@@ -9,8 +9,8 @@ import { toast } from 'sonner';
 import { NovoProdutoDialog } from './NovoProdutoDialog';
 
 // Dominio proprio pros links rastreaveis (em vez do dominio feio do Vercel).
-// Precisa de um CNAME em ir.idmpsi.com.br apontando pra este projeto Vercel.
-const LINK_BASE_URL = 'https://ir.idmpsi.com.br';
+// Precisa de um CNAME em ir.institutodespertamente.com.br apontando pra este projeto Vercel.
+const LINK_BASE_URL = 'https://ir.institutodespertamente.com.br';
 
 type ProdutoStatus = 'em_analise' | 'aprovado' | 'ativo' | 'pausado' | 'reprovado';
 
@@ -147,7 +147,7 @@ function LinkRow({ produto, editable, onSaved }: { produto: ProdutoLink; editabl
         produtoNome={produto.nome}
         tipo="vendas"
         campo="pagina_vendas_url"
-        placeholder="https://www.idmpsi.com.br/..."
+        placeholder="https://institutodespertamente.com.br/..."
         valorAtual={produto.pagina_vendas_url}
         editable={editable}
         onSaved={onSaved}

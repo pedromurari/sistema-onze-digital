@@ -1,6 +1,6 @@
 /**
  * Liga o rastreamento do funil (src/lib/rastreio.ts) SÓ nas páginas públicas
- * de venda/checkout do sistema.idmpsi.com.br. Tela interna do CRM nunca é
+ * de venda/checkout do sistema.institutodespertamente.com.br. Tela interna do CRM nunca é
  * medida (é equipe, não cliente).
  */
 import { useEffect } from 'react';

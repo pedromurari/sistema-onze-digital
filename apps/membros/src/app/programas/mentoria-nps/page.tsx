@@ -58,7 +58,7 @@ export default async function MentoriaNpsPage() {
         visual2027
         // Assinatura não passa pela vendedora: vai direto pra ficha do NPS
         // (PIX SyncPay -> acesso à área de membros + boas-vindas com o grupo).
-        checkoutUrlFixo="https://sistema.idmpsi.com.br/matricula/nps"
+        checkoutUrlFixo="https://sistema.institutodespertamente.com.br/matricula/nps"
         // Black IDM (24/11/2026): 1ª mensalidade pela metade, o IDM paga a
         // outra metade. O valor de verdade é cobrado pelo nps-matricula-criar
         // (BLACK_NPS_ATE) -- se mudar aqui, mudar lá.

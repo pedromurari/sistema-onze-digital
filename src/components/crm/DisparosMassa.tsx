@@ -121,7 +121,7 @@ const TEMPLATES = [
     canal: 'whatsapp' as Canal,
     fonte: 'alunos' as Fonte,
     texto_whatsapp: 'Oi, {{nome}}! Tudo bem?\n\nUma pergunta rápida: você já pensou em fazer terapia, ou já está fazendo? A gente tem o Divã IDM, nosso programa de terapia social com terapeutas credenciados, sessões a partir de R$80.\n\nSe tiver interesse, é só se cadastrar aqui que nosso time já entra em contato:',
-    link_cta: 'https://ir.idmpsi.com.br/diva',
+    link_cta: 'https://ir.institutodespertamente.com.br/diva',
     // Única campanha de venda do Divã IDM -- só a instância dedicada (disp4) dispara.
     evolution_config_ids: ['88af4647-3abc-4195-b8bc-e6bcb8a27e0a'], // disp4
   },

@@ -32,7 +32,7 @@ const json = (b: unknown, status = 200) =>
 
 const CRIADORA = 'Instituto Despertamente';
 const ADMINS = ['Pedro', 'Helen vendas', 'Divã IDM'];
-const FOTO_URL = 'https://www.idmpsi.com.br/images/rodrygo-seu-ano-2027.jpg';
+const FOTO_URL = 'https://institutodespertamente.com.br/images/rodrygo-seu-ano-2027.jpg';
 
 /**
  * Quem conduz cada workshop (03/12/2026). O Seu Ano é do Rodrygo; o
@@ -41,7 +41,7 @@ const FOTO_URL = 'https://www.idmpsi.com.br/images/rodrygo-seu-ano-2027.jpg';
  */
 function facilitador(slug: string) {
   return slug.startsWith('cicatrizes')
-    ? { nome: 'Jocimara Anjos', busca: '%jocimar%', foto: 'https://www.idmpsi.com.br/jocimara-anjos.jpg' }
+    ? { nome: 'Jocimara Anjos', busca: '%jocimar%', foto: 'https://institutodespertamente.com.br/jocimara-anjos.jpg' }
     : { nome: 'Rodrygo Murari', busca: '%rodrygo%', foto: FOTO_URL };
 }
 
@@ -70,7 +70,7 @@ async function criarMeet(ed: Linha, emailsCoorganizadores: string[]) {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         summary: `${ed.titulo} · Workshop ao vivo com ${facilitador(ed.slug).nome}`,
-        description: `Workshop online ao vivo do Instituto Despertamente.\nPágina: ${ed.pagina_url ?? `https://www.idmpsi.com.br/workshop/${ed.slug}`}`,
+        description: `Workshop online ao vivo do Instituto Despertamente.\nPágina: ${ed.pagina_url ?? `https://institutodespertamente.com.br/workshop/${ed.slug}`}`,
         start: { dateTime: ed.inicio_em, timeZone: 'America/Sao_Paulo' },
         end: { dateTime: fimDe(ed.inicio_em, ed.duracao_minutos ?? 150), timeZone: 'America/Sao_Paulo' },
         ...(emailsCoorganizadores.length ? { attendees: emailsCoorganizadores.map((email) => ({ email })) } : {}),

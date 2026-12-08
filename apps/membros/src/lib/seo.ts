@@ -17,7 +17,7 @@
  * penalizado e, pior, vira citação errada na boca da IA.
  */
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.idmpsi.com.br').replace(/\/$/, '')
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://institutodespertamente.com.br').replace(/\/$/, '')
 
 export const ORG = {
   nome: 'Instituto Despertamente',

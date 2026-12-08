@@ -2,7 +2,7 @@
  * Suporte visual da ficha de matrícula pública (/matricula/:vendedor).
  *
  * O visual em si vem quase 1:1 de `matricula-reference.css` (extraído do
- * <style> da página oficial em produção, idmpsi.com.br/matricula.html, e
+ * <style> da página oficial em produção, institutodespertamente.com.br/matricula.html, e
  * escopado sob a classe `.idm-matricula` — ver esse arquivo para o
  * processo). Este módulo só cuida de carregar a fonte Google (Poppins),
  * que a referência também carrega via <link>.

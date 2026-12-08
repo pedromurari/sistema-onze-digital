@@ -1,6 +1,6 @@
 # Pacote de produção 03 — O caminho de formação em psicanálise
 
-Campanha: `formacao-psicanalise`. Página: https://sistema.idmpsi.com.br/webinario/formacao-psicanalise. Apresentadores propostos: Rodrygo Murari e Jocimara Anjos. Aula integral: `WEBINARIO-03-FORMACAO.md`. Validar falas, programa e participação com Jocimara antes de gravar.
+Campanha: `formacao-psicanalise`. Página: https://sistema.institutodespertamente.com.br/webinario/formacao-psicanalise. Apresentadores propostos: Rodrygo Murari e Jocimara Anjos. Aula integral: `WEBINARIO-03-FORMACAO.md`. Validar falas, programa e participação com Jocimara antes de gravar.
 
 ## Estratégia AIDA e direção
 

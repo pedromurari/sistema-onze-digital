@@ -85,7 +85,7 @@ export function FunilSite() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-black text-gray-900">Funil do site (rastreamento próprio)</h2>
-          <p className="text-xs text-gray-500">www.idmpsi.com.br + checkout. Pessoas únicas em cada passo. Horário de Brasília.</p>
+          <p className="text-xs text-gray-500">institutodespertamente.com.br + checkout. Pessoas únicas em cada passo. Horário de Brasília.</p>
         </div>
         <div className="flex gap-1">
           {PERIODOS.map((p) => (

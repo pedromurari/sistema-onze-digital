@@ -105,9 +105,9 @@ vez do padrão usual de `leads.status` por coluna.
 - W1–W3 publicados no CRM em **Canais de Aquisição > Webinário**. O Kanban
   lê `webinario_tracking.watch_stage`, sem movimentação manual de pagamento.
 - Três campanhas configuradas e páginas de captura publicadas:
-  `https://sistema.idmpsi.com.br/webinario/escuta-psicanalitica`,
-  `https://sistema.idmpsi.com.br/webinario/padroes-emocionais` e
-  `https://sistema.idmpsi.com.br/webinario/formacao-psicanalise`.
+  `https://sistema.institutodespertamente.com.br/webinario/escuta-psicanalitica`,
+  `https://sistema.institutodespertamente.com.br/webinario/padroes-emocionais` e
+  `https://sistema.institutodespertamente.com.br/webinario/formacao-psicanalise`.
   Os roteiros integrais estão em `docs/campanhas/WEBINARIO-*.md` e na aba
   Configuração do CRM; as três gravações constam como pendência no calendário
   de conteúdo para Rodrygo. São datas sugeridas, não publicação automática.

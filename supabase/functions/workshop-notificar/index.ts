@@ -46,7 +46,7 @@ const linkMapa = (id: string) => `https://mapa.seunumerologo.com.br/mapa-7-esfer
 
 // Material de apoio por edição (PDF servido pelo site institucional).
 const FOLHAS: Record<string, string> = {
-  'seu-ano-2027': 'https://www.idmpsi.com.br/workshop/folha-seu-ano-2027.pdf',
+  'seu-ano-2027': 'https://institutodespertamente.com.br/workshop/folha-seu-ano-2027.pdf',
 };
 
 async function enviarWpp(instancia: string, numero: string, mensagem: string) {

@@ -1,5 +1,5 @@
 /**
- * Home do site institucional (www.idmpsi.com.br, em breve
+ * Home do site institucional (institutodespertamente.com.br, em breve
  * institutodespertamente.com.br).
  *
  * Esta pagina era `/comecar` e a raiz so redirecionava pra ela -- inclusive

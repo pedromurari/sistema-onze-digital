@@ -2688,7 +2688,7 @@
     </div>
     <h3 class="v2-load-h" id="mGateTitle">Verificando seu acesso</h3>
     <p class="v2-load-sub" id="mGateSub">Confirmando sua matrícula na área de membros...</p>
-    <a href="https://www.idmpsi.com.br/mentoria-npa" id="mGateBackLink" class="v2-submit-btn" style="display:none;margin-top:20px;text-decoration:none;text-align:center">Voltar à área de membros</a>
+    <a href="https://institutodespertamente.com.br/mentoria-npa" id="mGateBackLink" class="v2-submit-btn" style="display:none;margin-top:20px;text-decoration:none;text-align:center">Voltar à área de membros</a>
   </div>
 </div>
 
@@ -2807,11 +2807,11 @@ var ANO_ATUAL = new Date().getFullYear();
 /* ── Acesso via área de membros (SSO + cota da Mentoria NPS) ──
    Esta ferramenta é benefício de mentoria, não pública: só gera mapa pra
    quem chega com um handoff de sessão (#sso_at=...&sso_rt=...) vindo de
-   https://www.idmpsi.com.br, com matrícula ativa na NPA (ilimitado) ou na
+   https://institutodespertamente.com.br, com matrícula ativa na NPA (ilimitado) ou na
    NPS (ilimitado desde 24/11/2026, verificado em /api/access/check). */
 var IDM_SUPABASE_URL = 'https://gkbjemvwutaiksuueiqt.supabase.co';
 var IDM_SUPABASE_ANON_KEY = 'sb_publishable_JG9PtnfHqWxIwZbpgXZwag_L_4Tt_7z';
-var ACCESS_CHECK_URL = 'https://www.idmpsi.com.br/api/access/check';
+var ACCESS_CHECK_URL = 'https://institutodespertamente.com.br/api/access/check';
 var idmClient = window.supabase ? window.supabase.createClient(IDM_SUPABASE_URL, IDM_SUPABASE_ANON_KEY) : null;
 var _ssoUser = null; /* {id,email} depois de autenticado */
 

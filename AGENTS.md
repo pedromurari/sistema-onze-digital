@@ -55,7 +55,7 @@ Postgres com RLS). SPA sem framework de SSR.
 ## `apps/membros/` — site institucional + área de membros (monorepo, outro app)
 
 Desde 08/11/2026 este repositório também contém, em `apps/membros/`, o
-site institucional + área de membros (www.idmpsi.com.br) — trazido via
+site institucional + área de membros (institutodespertamente.com.br) — trazido via
 `git subtree` do antigo repo `pedromurari/members-onze-digital`, histórico
 preservado. **É um projeto Next.js separado, com Supabase próprio**
 (projeto "IDM Members", diferente deste CRM) — não faz parte do build

@@ -40,7 +40,7 @@ estruturais (não os de vocabulário, que mudam a cada modelo novo):
 1. **Grounding** — o post nasce de um vídeo real, com transcrição, PDF da
    aula, data e turma reais. É isso que tira o texto do genérico.
 2. **Voz do Rodrygo** — as regras que ele definir no briefing
-   (www.idmpsi.com.br/briefing-blog), incluindo amostras da escrita dele.
+   (institutodespertamente.com.br/briefing-blog), incluindo amostras da escrita dele.
 3. **Humanizer** — passada final, tirando os vícios estruturais.
 
 Rodar só o passo 3 num texto vazio devolve um texto vazio com ritmo melhor.

@@ -9,7 +9,7 @@ import { criarClienteNavegador } from '@/lib/supabase/client';
 // assinatura do próprio e-mail. Ver docs/plataforma-terapeutas/PLANO-ASSINATURAS.md
 export const FUNCOES_CRM = 'https://usqiyekfmwwnvkmkdlej.supabase.co/functions/v1';
 
-export const AREA_MEMBROS_URL = 'https://www.idmpsi.com.br/dashboard';
+export const AREA_MEMBROS_URL = 'https://institutodespertamente.com.br/dashboard';
 
 export type PlanoId = 'despertaweb-mensal' | 'despertaweb-anual' | 'sociedade-idm';
 

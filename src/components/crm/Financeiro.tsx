@@ -2014,7 +2014,7 @@ export function Financeiro({ initialAlunoId }: { initialAlunoId?: string } = {})
   // parcela sem token. Domínio fixo para o link copiado em ambiente local
   // não sair apontando para localhost.
   const linkBoleto = (p: Pagamento) =>
-    (p.checkout_token ? `https://sistema.idmpsi.com.br/pagar/${p.checkout_token}` : null)
+    (p.checkout_token ? `https://sistema.institutodespertamente.com.br/pagar/${p.checkout_token}` : null)
     || p.link_pagamento_asaas || p.link_pagamento_mp || p.link_pagamento_voomp || null;
 
   // navigator.clipboard falha (Promise rejeitada, sem aviso) quando a aba não

@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
       user_data,
       custom_data: { value: c.valor, currency: 'BRL', content_name: c.produto, content_type: 'product', order_id: c.referencia_id },
     };
-    if (doSite) ev.event_source_url = vis ? `https://${vis.host ?? 'www.idmpsi.com.br'}${vis.pagina}` : 'https://sistema.idmpsi.com.br/workshop';
+    if (doSite) ev.event_source_url = vis ? `https://${vis.host ?? 'institutodespertamente.com.br'}${vis.pagina}` : 'https://sistema.institutodespertamente.com.br/workshop';
     eventos.push(ev);
     registros.push({
       chave: c.chave, origem: c.origem, referencia_id: c.referencia_id, valor: c.valor, produto: c.produto,

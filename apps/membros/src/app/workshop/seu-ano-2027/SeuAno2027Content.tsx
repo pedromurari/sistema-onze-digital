@@ -46,7 +46,7 @@ import {
   Reveal, TelaAoVivo, TextoDourado, TituloRevelado, ViradaNoAniversario,
 } from './animacoes'
 
-const CHECKOUT_URL = 'https://sistema.idmpsi.com.br/workshop/seu-ano-2027/inscricao'
+const CHECKOUT_URL = 'https://sistema.institutodespertamente.com.br/workshop/seu-ano-2027/inscricao'
 
 // Vídeo do Rodrygo (roteiro em COPY.md, seção 2). Vai para o R2, nunca
 // YouTube (regra da casa). Enquanto estiver vazio, a seção não aparece.

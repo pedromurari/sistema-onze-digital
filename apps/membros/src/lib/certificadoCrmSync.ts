@@ -86,7 +86,7 @@ export async function sincronizarCertificadoNoCrm(params: {
 
     const timestamp = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
     const notaFaseAnterior = faseAnterior?.nome ?? 'sem fase definida'
-    const novaObservacao = `[${timestamp}] Certificado gerado via idmpsi.com.br/certificado — estava em "${notaFaseAnterior}".`
+    const novaObservacao = `[${timestamp}] Certificado gerado via institutodespertamente.com.br/certificado — estava em "${notaFaseAnterior}".`
     const observacoesAtualizadas = lead.observacoes ? `${lead.observacoes}\n${novaObservacao}` : novaObservacao
 
     const { error: updateError } = await sistema11

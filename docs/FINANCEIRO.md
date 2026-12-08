@@ -197,7 +197,7 @@ distintos de 0%. Os indicadores respeitam o responsável selecionado. Sem altera
 de pagamentos, regras de cobrança ou banco.
 
 Deploy: `dpl_DwyJMusyWfAt8SKdf9RYMgrnfH8G`, promovido em 2026-10-23 para
-`sistema.idmpsi.com.br`. 76 testes e build Vite passaram; HTTP 200 e bundle da
+`sistema.institutodespertamente.com.br`. 76 testes e build Vite passaram; HTTP 200 e bundle da
 Diretoria confirmados em produção, com cobertura e taxa de resposta. Rotas de
 matrícula e fallback SPA conferidas antes da promoção. Typecheck global não
 concluiu; verificação visual autenticada também pendente (navegador sem resposta).

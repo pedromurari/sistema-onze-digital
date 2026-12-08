@@ -1,9 +1,9 @@
 /**
- * Rastreamento próprio do funil — site institucional (www.idmpsi.com.br) e
- * páginas públicas de checkout (sistema.idmpsi.com.br).
+ * Rastreamento próprio do funil — site institucional (institutodespertamente.com.br) e
+ * páginas públicas de checkout (sistema.institutodespertamente.com.br).
  *
  * CÓPIA IDÊNTICA em `src/lib/rastreio.ts` (app do CRM/checkout). Mudou aqui,
- * muda lá — os dois domínios compartilham cookies (.idmpsi.com.br), então o
+ * muda lá — os dois domínios compartilham cookies (.institutodespertamente.com.br), então o
  * mesmo visitante e a mesma campanha atravessam do site pro checkout.
  *
  * O que mede, sem precisar marcar nada nas páginas:
@@ -57,6 +57,7 @@ const ehNavegador = () => typeof window !== 'undefined' && typeof document !== '
 
 function dominioCookie(): string {
   const h = location.hostname;
+  if (h === 'institutodespertamente.com.br' || h.endsWith('.institutodespertamente.com.br')) return '; domain=.institutodespertamente.com.br';
   if (h === 'idmpsi.com.br' || h.endsWith('.idmpsi.com.br')) return '; domain=.idmpsi.com.br';
   return '';
 }
@@ -105,7 +106,7 @@ function capturarOrigem() {
   if (!utm.source && document.referrer) {
     try {
       const ref = new URL(document.referrer).hostname;
-      if (!ref.endsWith('idmpsi.com.br') && ref !== location.hostname) {
+      if (!ref.endsWith('institutodespertamente.com.br') && !ref.endsWith('idmpsi.com.br') && ref !== location.hostname) {
         utm.source = ref.replace(/^www\./, '');
         utm.medium = /google|bing|duckduckgo|yahoo/.test(ref) ? 'organic' : 'referral';
       }
@@ -138,7 +139,7 @@ function referrerExterno(): string | undefined {
   if (!document.referrer) return undefined;
   try {
     const h = new URL(document.referrer).hostname;
-    return h.endsWith('idmpsi.com.br') ? undefined : document.referrer.slice(0, 400);
+    return h.endsWith('institutodespertamente.com.br') || h.endsWith('idmpsi.com.br') ? undefined : document.referrer.slice(0, 400);
   } catch { return undefined; }
 }
 
@@ -156,7 +157,7 @@ function carregarGoogle() {
   window.gtag('config', GOOGLE_ADS_ID, {
     send_page_view: false,
     allow_enhanced_conversions: true,
-    linker: { domains: ['idmpsi.com.br', 'institutodespertamente.com.br'] },
+    linker: { domains: ['institutodespertamente.com.br', 'idmpsi.com.br'] },
   });
   const s = document.createElement('script');
   s.async = true;
@@ -256,7 +257,7 @@ export function rastrear(evento: string, o: OpcoesEvento = {}) {
 // ------------------------------------------------------- medição automática
 
 const PAGINAS_PRODUTO = /^\/(programas|workshop|cicatrizes|dependencia|npa-presencial|jocimara-anjos|comecar|metodo|matricula|inscricao|diva)/;
-const CHECKOUT = /(sistema\.idmpsi\.com\.br|^)\/(matricula\/|workshop\/[^/]+\/inscricao|inscricao\/|pagar\/|assinar)/;
+const CHECKOUT = /(sistema\.(?:institutodespertamente|idmpsi)\.com\.br|^)\/(matricula\/|workshop\/[^/]+\/inscricao|inscricao\/|pagar\/|assinar)/;
 
 let marcos = new Set<string>();
 let temporizadores: ReturnType<typeof setTimeout>[] = [];

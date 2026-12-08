@@ -29,7 +29,7 @@ function emailCartaDeVendas(nome: string) {
         <p>Por isso criei esse workshop: <strong>3 horas de um encontro vivencial</strong>, em grupo pequeno de propósito, pra você elaborar o que ainda pesa e sair com clareza — não com mais teoria.</p>
         <p>O investimento é <strong>R$47,90</strong> — valor de referência R$250.</p>
         <p style="text-align: center; margin: 32px 0;">
-          <a href="https://www.idmpsi.com.br/cicatrizes" style="background: #FFB800; color: #0D1638; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold;">Quero garantir minha vaga</a>
+          <a href="https://institutodespertamente.com.br/cicatrizes" style="background: #FFB800; color: #0D1638; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold;">Quero garantir minha vaga</a>
         </p>
         <p>As vagas são limitadas de propósito — turma pequena é o que garante a profundidade do encontro.</p>
         <p>Te vejo lá,<br>Jocimara</p>

@@ -50,7 +50,7 @@ const FORMA_PAGAMENTO_NPS = 'boleto';
 // explicitamente, a ficha do NPS nascia dizendo "de 15" -- a convencao do
 // produto e 10.
 const TOTAL_MENSALIDADES_NPS = 10;
-const SITE = 'https://sistema.idmpsi.com.br';
+const SITE = 'https://sistema.institutodespertamente.com.br';
 
 // Black IDM (pedido do Pedro, 24/11/2026): na 1ª mensalidade de quem entra
 // na Black, o IDM paga metade. Só a parcela 1 de aluno novo; a partir da 2ª

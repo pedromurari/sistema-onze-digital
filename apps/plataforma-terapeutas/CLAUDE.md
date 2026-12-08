@@ -15,4 +15,4 @@ Leia também o `AGENTS.md` da raiz do monorepo.
   sessoes, cobrancas, anotacoes, registro_acesso (migration em
   `supabase/migrations`). As tabelas antigas do protótipo continuam lá: não mexer.
 - Lista de espera: `src/app/api/lista-espera` repassa para
-  `www.idmpsi.com.br/api/lista-espera` (produto `plataforma-terapeutas`).
+  `institutodespertamente.com.br/api/lista-espera` (produto `plataforma-terapeutas`).

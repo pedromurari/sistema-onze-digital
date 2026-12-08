@@ -35,10 +35,10 @@ const FN = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 const IDM_LOGO = 'https://turma47.semanadodespertar.online/lovable-uploads/1b0d4a56-e01f-4ce0-b2f7-0eecf33da536.png';
 // Foto do Rodrygo, servida pelo site institucional. Workshop é online: sem
 // foto de sala presencial (Pedro, 30/11/2026).
-const CAPA = 'https://www.idmpsi.com.br/images/rodrygo-seu-ano-2027.jpg';
+const CAPA = 'https://institutodespertamente.com.br/images/rodrygo-seu-ano-2027.jpg';
 // Folha de planejamento do workshop (PDF de 2 páginas, fonte em
 // reports/workshop-seu-ano-2027/folha-planejamento.html).
-const FOLHA = 'https://www.idmpsi.com.br/workshop/folha-seu-ano-2027.pdf';
+const FOLHA = 'https://institutodespertamente.com.br/workshop/folha-seu-ano-2027.pdf';
 
 /**
  * O que muda de um workshop para outro no resumo do pedido (03/12/2026).
@@ -49,7 +49,7 @@ interface Visual { capa: string; alt: string; posicao: string; inclui: string[];
 function visualDe(slug: string, pedeMapa: boolean): Visual {
   if (slug.startsWith('cicatrizes')) {
     return {
-      capa: 'https://www.idmpsi.com.br/jocimara-anjos.jpg', alt: 'Jocimara Anjos', posicao: 'center 30%',
+      capa: 'https://institutodespertamente.com.br/jocimara-anjos.jpg', alt: 'Jocimara Anjos', posicao: 'center 30%',
       inclui: [
         'Workshop vivencial ao vivo com a psicanalista Jocimara Anjos',
         'Kit de reflexão pós-workshop (PDF)',

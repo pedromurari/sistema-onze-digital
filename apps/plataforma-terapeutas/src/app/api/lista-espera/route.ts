@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 // IDM, que grava o lead no CRM no canal "Lista de espera — Plataforma para
 // terapeutas" (fora do Kanban da vendedora). Assim este projeto não precisa de
 // nenhuma chave do CRM.
-const DESTINO = 'https://www.idmpsi.com.br/api/lista-espera';
+const DESTINO = 'https://institutodespertamente.com.br/api/lista-espera';
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;

@@ -198,7 +198,7 @@ serve(async (req) => {
     const horarioBr = new Date(sessao.inicio_em).toLocaleString('pt-BR', {
       timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
     });
-    const linkSala = `https://sistema.idmpsi.com.br/webinario/sala/${sessao.id}?t=${tracking.id}`;
+    const linkSala = `https://sistema.institutodespertamente.com.br/webinario/sala/${sessao.id}?t=${tracking.id}`;
     const primeiroNome = nome.split(' ')[0];
     const mensagem = `Oi, ${primeiroNome}! 🎉\n\nSeu cadastro na aula "${webinario.nome}" foi confirmado.\n\n📅 Próxima sessão: ${horarioBr} (horário de Brasília)\n\n🔗 Link direto da sala (guarda esse link, ele já te leva pra aula certa):\n${linkSala}\n\nQualquer dúvida, é só chamar por aqui.`;
     await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/wpp-enviar`, {

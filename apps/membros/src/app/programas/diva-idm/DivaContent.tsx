@@ -11,7 +11,7 @@ import {
  *
  * Difere das páginas de formação: aqui não se vende curso, se vende SESSÃO.
  * Por isso não tem módulo, nem certificado, nem formulário de matrícula -- o
- * CTA manda pro fluxo que já existe e funciona (sistema.idmpsi.com.br/diva),
+ * CTA manda pro fluxo que já existe e funciona (sistema.institutodespertamente.com.br/diva),
  * onde a pessoa escolhe terapeuta e horário.
  *
  * Preços vêm da tabela `diva_planos` do CRM (conferidos em 21/11/2026):

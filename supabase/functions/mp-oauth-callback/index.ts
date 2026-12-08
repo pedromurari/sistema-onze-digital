@@ -15,7 +15,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 // de token) caia numa 404 "DEPLOYMENT_NOT_FOUND" e achava que tinha dado
 // errado (achado real 16/11/2026, caso da Virginia -- o token dela foi salvo
 // normal, o problema era so esse redirect final).
-const SITE_URL_FALLBACK = 'https://sistema.idmpsi.com.br';
+const SITE_URL_FALLBACK = 'https://sistema.institutodespertamente.com.br';
 
 function redirectComStatus(destinoBase: string, status: 'ok' | 'erro', detalhe?: string) {
   const url = new URL(destinoBase);

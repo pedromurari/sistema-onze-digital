@@ -1,6 +1,6 @@
 # Pacote de produção 01 — A escuta que vai além do conselho
 
-Campanha: `escuta-psicanalitica`. Página: https://sistema.idmpsi.com.br/webinario/escuta-psicanalitica.
+Campanha: `escuta-psicanalitica`. Página: https://sistema.institutodespertamente.com.br/webinario/escuta-psicanalitica.
 Apresentadores: Rodrygo Murari e Jocimara Anjos (psicanalista clínica integrativa e coordenadora
 pedagógica do IDM — forma de tratamento confirmada na própria gravação).
 

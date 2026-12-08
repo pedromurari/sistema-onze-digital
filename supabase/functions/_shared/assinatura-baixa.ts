@@ -47,7 +47,7 @@ export async function liberarAreaMembros(opts: {
   acao?: 'liberar' | 'revogar';
 }): Promise<string> {
   const chave = Deno.env.get('AREA_MEMBROS_API_KEY');
-  const base = Deno.env.get('AREA_MEMBROS_URL') ?? 'https://www.idmpsi.com.br';
+  const base = Deno.env.get('AREA_MEMBROS_URL') ?? 'https://institutodespertamente.com.br';
   if (!chave) return 'AREA_MEMBROS_API_KEY ausente';
   try {
     const r = await fetch(`${base}/api/liberar-acesso`, {

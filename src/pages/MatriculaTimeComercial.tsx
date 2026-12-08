@@ -4,11 +4,11 @@
  * URL: /matricula/:vendedor
  *
  * Ficha de matrícula paralela, hospedada no nosso próprio app, para o time
- * comercial usar enquanto o formulário externo (matricula.html no idmpsi.com.br)
+ * comercial usar enquanto o formulário externo (matricula.html no institutodespertamente.com.br)
  * está com o bug "permission denied for table leads" no backend deles.
  *
  * Visual: reconstruído para bater com a ficha oficial em produção
- * (idmpsi.com.br/matricula.html). O CSS em si é o <style> daquela página
+ * (institutodespertamente.com.br/matricula.html). O CSS em si é o <style> daquela página
  * extraído quase 1:1 e escopado sob `.idm-matricula` — ver
  * src/pages/matricula/matricula-reference.css. O DOM das seções (header,
  * steps, §1/§2/§3, submit, footer) segue as mesmas classes/estrutura da

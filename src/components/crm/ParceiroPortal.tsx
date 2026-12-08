@@ -14,8 +14,8 @@ import { TrafegoParceiros } from './TrafegoParceiros';
 import { LinksParceiros } from './LinksParceiros';
 
 // Dominio proprio pros links rastreaveis (em vez do dominio feio do Vercel).
-// Precisa de um CNAME em ir.idmpsi.com.br apontando pra este projeto Vercel.
-const LINK_BASE_URL = 'https://ir.idmpsi.com.br';
+// Precisa de um CNAME em ir.institutodespertamente.com.br apontando pra este projeto Vercel.
+const LINK_BASE_URL = 'https://ir.institutodespertamente.com.br';
 
 // Link rastreavel (pagina de vendas, com clique + UTM) da aba Links -- em vez
 // do antigo /comprar/:produtoId (checkout interno via Mercado Pago, abandonado).

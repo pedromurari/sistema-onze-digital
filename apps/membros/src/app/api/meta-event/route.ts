@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
           event_name: eventName || 'CompleteRegistration',
           event_time: Math.floor(Date.now() / 1000),
           action_source: 'website',
-          event_source_url: sourceUrl || 'https://www.idmpsi.com.br',
+          event_source_url: sourceUrl || 'https://institutodespertamente.com.br',
           user_data: userData,
           event_id: eventId,
           custom_data: { value: 0, currency: 'BRL' },

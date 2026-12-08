@@ -4,7 +4,7 @@
  * Formulário de entrada das páginas de formação (site institucional).
  *
  * Coleta nome/WhatsApp/e-mail e manda a pessoa pra ficha de inscrição do CRM
- * (sistema.idmpsi.com.br/inscricao/<slug>) já com tudo preenchido por query
+ * (sistema.institutodespertamente.com.br/inscricao/<slug>) já com tudo preenchido por query
  * string — ninguém digita os mesmos dados duas vezes.
  *
  * O lead em si é registrado pela própria ficha assim que ela abre com os
@@ -16,7 +16,7 @@
 import { useState } from 'react'
 import { ArrowRight, Loader2 } from 'lucide-react'
 
-const CRM_URL = 'https://sistema.idmpsi.com.br'
+const CRM_URL = 'https://sistema.institutodespertamente.com.br'
 
 function formatarWhatsapp(valor: string) {
   const d = valor.replace(/\D/g, '').slice(0, 11)

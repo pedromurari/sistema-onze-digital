@@ -59,7 +59,7 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
         <tr>
           <td align="center" style="padding:8px 0 24px 0;">
-            <img src="https://www.idmpsi.com.br/despertamente-simbolo-branco.png" width="64" alt="Instituto Despertamente" style="display:block;border:0;height:auto;width:64px;">
+            <img src="https://institutodespertamente.com.br/despertamente-simbolo-branco.png" width="64" alt="Instituto Despertamente" style="display:block;border:0;height:auto;width:64px;">
             <div style="font-family:Georgia,'Times New Roman',serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#FFB800;margin-top:14px;">Instituto Despertamente</div>
           </td>
         </tr>
@@ -85,7 +85,7 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
           <td align="center" style="padding:28px 12px 8px 12px;font-family:Arial,Helvetica,sans-serif;">
             <p style="margin:0 0 6px 0;font-size:13px;line-height:20px;color:#aab1c8;">Precisa de ajuda? Responda este e-mail ou fale com a nossa equipe.</p>
             <p style="margin:0 0 6px 0;font-size:12px;line-height:18px;color:#7f88a8;">Este e-mail foi enviado para ${email}.</p>
-            <p style="margin:0;font-size:12px;line-height:18px;color:#7f88a8;">&copy; 2026 Instituto Despertamente &middot; <a href="https://www.idmpsi.com.br" style="color:#FFB800;text-decoration:none;">idmpsi.com.br</a></p>
+            <p style="margin:0;font-size:12px;line-height:18px;color:#7f88a8;">&copy; 2026 Instituto Despertamente &middot; <a href="https://institutodespertamente.com.br" style="color:#FFB800;text-decoration:none;">institutodespertamente.com.br</a></p>
           </td>
         </tr>
       </table>
@@ -102,7 +102,7 @@ async function notificarAcessoMembros(
   params: { email: string; nome: string; whatsapp?: string | null; loginUrl: string; produtoNome: string },
 ) {
   const { email, nome, whatsapp, loginUrl, produtoNome } = params;
-  const siteUrl = 'https://www.idmpsi.com.br';
+  const siteUrl = 'https://institutodespertamente.com.br';
   const primeiroNome = (nome || '').trim().split(/\s+/)[0] || '';
   const resultado = { email: { ok: false as boolean, erro: undefined as string | undefined }, whatsapp: { ok: false as boolean, erro: undefined as string | undefined, pulado: undefined as boolean | undefined } };
 

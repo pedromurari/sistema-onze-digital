@@ -132,7 +132,7 @@ const App = () => (
                   componente separado, não um modo do MatriculaTimeComercial. */}
               <Route path="/matricula/nps"          element={<MatriculaNPS />} />
               <Route path="/pnl-contrato"           element={<PnlContrato />} />
-              {/* Alias curto pra vendedor (ir.idmpsi.com.br/helen, /miguel) --
+              {/* Alias curto pra vendedor (ir.institutodespertamente.com.br/helen, /miguel) --
                   aponta pro mesmo componente que /matricula/:vendedor. Rota
                   dinâmica de 1 segmento só, então não conflita com as rotas
                   estáticas acima/abaixo (react-router v6 prioriza estáticas). */}

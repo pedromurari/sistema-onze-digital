@@ -1678,30 +1678,30 @@ function proximaTurmaFormacao() {
 }
 
 // Atualizado em 2026-09-03: eram links do matricula.html antigo (SyncPay,
-// pagamento autodeclarado) em www.idmpsi.com.br. Os vendedores hoje usam a
+// pagamento autodeclarado) em institutodespertamente.com.br. Os vendedores hoje usam a
 // ficha em /matricula/:vendedor (Mercado Pago + Asaas automatizados), servida
-// em ir.idmpsi.com.br/helen e /miguel -- ver App.tsx (rota "/:vendedor") e
+// em ir.institutodespertamente.com.br/helen e /miguel -- ver App.tsx (rota "/:vendedor") e
 // vercel.json do projeto sistema-onze-digital.
 const LINKS_MATRICULA: OperacaoLink[] = [
   // Trackeados por vendedor (a matrícula já entra atribuída a quem mandou o link)
   {
-    label: 'Ficha de Matrícula — Helen Magna', url: 'https://ir.idmpsi.com.br/helen',
+    label: 'Ficha de Matrícula — Helen Magna', url: 'https://ir.institutodespertamente.com.br/helen',
     vendedor: 'Helen Magna', grupo: 'vendedor',
     descricao: 'Plano padrão: R$ 1.500 à vista (PIX) ou R$ 150/mês. Aceita PIX, cartão (à vista/parcelado/recorrente), boleto 15x e bolsa. Matrícula entra atribuída à Helen.',
   },
   {
-    label: 'Black IDM — Helen Magna', url: 'https://ir.idmpsi.com.br/helen-black',
+    label: 'Black IDM — Helen Magna', url: 'https://ir.institutodespertamente.com.br/helen-black',
     vendedor: 'Helen Magna', grupo: 'vendedor',
     descricao: 'Oferta de Black Friday (Black IDM): R$ 1.500 no PIX, 12x R$ 139 no cartão ou 15x R$ 139 no boleto, com os bônus da Black. Contrato já sai com essa condição. Matrícula entra atribuída à Helen.',
   },
   {
-    label: 'Pré-Matrícula — Helen Magna', url: 'https://ir.idmpsi.com.br/pre-matricula/helen',
+    label: 'Pré-Matrícula — Helen Magna', url: 'https://ir.institutodespertamente.com.br/pre-matricula/helen',
     vendedor: 'Helen Magna', grupo: 'vendedor',
     descricao: 'Cliente preenche a ficha e assina o contrato agora, mas a 1ª cobrança (entrada) fica programada pra uma data futura que ele escolhe. Só boleto 15x. Bom pra quem fecha mas só pode pagar dias depois.',
   },
   // Interno — não é link pro cliente, é a ferramenta do time
   {
-    label: 'Registrar venda de PNL + gerar contrato', url: 'https://ir.idmpsi.com.br/pnl-contrato',
+    label: 'Registrar venda de PNL + gerar contrato', url: 'https://ir.institutodespertamente.com.br/pnl-contrato',
     vendedor: null, grupo: 'interno',
     descricao: 'PNL Practitioner/Master vendido por fora (preço e parcelas negociados, pagamento cobrado por link avulso). Registra o aluno no sistema e dispara o contrato pra assinatura. Preencher SÓ depois que o pagamento estiver confirmado.',
   },
@@ -1796,7 +1796,7 @@ function LinkRow({ label, url }: { label: string; url: string }) {
 
 // -----------------------------------------------------------------------
 // "Alunos aguardando turma" — alunos que entraram (ex: ficha de matrícula
-// externa em idmpsi.com.br) com turma_id nulo. Como a ficha externa ainda
+// externa em institutodespertamente.com.br) com turma_id nulo. Como a ficha externa ainda
 // nao manda o vendedor junto, o vendedor "reivindica" o aluno aqui (grava
 // alunos.vendedor_id) e, dono agora, atribui a turma direto nesta tela —
 // sem precisar de acesso a Financeiro.tsx. vendedor_id ainda nao esta nos

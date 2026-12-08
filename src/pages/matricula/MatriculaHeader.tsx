@@ -1,7 +1,7 @@
 /**
  * Hero (`site-header`) + barra de steps (`steps-bar`) + trilha de progresso
  * (`progress-track`), copiados quase 1:1 do DOM/classes da ficha oficial
- * (idmpsi.com.br/matricula.html — ver matricula-reference.css e o arquivo
+ * (institutodespertamente.com.br/matricula.html — ver matricula-reference.css e o arquivo
  * de referência salvo em scratchpad). Único desvio de conteúdo: a linha de
  * atendimento mostra "Consultor: <nome>" no lugar do `#lancamento-nome`
  * (que na referência é preenchido via query string de campanha, que não

@@ -317,7 +317,7 @@ Comentários em português, densos, explicando o porquê (padrão do repo).
 ## Log de coordenação (edite aqui ao pegar/soltar um arquivo)
 
 C9 — publicação em 2026-10-23: `dpl_DwyJMusyWfAt8SKdf9RYMgrnfH8G` promovido para
-`sistema.idmpsi.com.br`; 76 testes e build novamente aprovados. HTTP 200 e marcadores
+`sistema.institutodespertamente.com.br`; 76 testes e build novamente aprovados. HTTP 200 e marcadores
 de título/cobertura/resposta confirmados no JS de produção. Build Output API
 estático usado após falha `spawn cmd.exe ENOENT` da CLI; snapshot em
 `E:\codex-c9-release-20261023`, base `563389b` + alterações locais da C9 e frontend

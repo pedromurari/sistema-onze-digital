@@ -28,7 +28,7 @@ function emailListaDeEspera(nome: string) {
         <p>Eu sou a Renata. Trabalho há anos com dependência química — com quem usa e com quem ama alguém que usa. Esse programa ainda está sendo desenhado com o time do Instituto Despertamente, e quem está na lista de espera é avisado em primeira mão assim que ele abrir, com uma condição especial de lançamento.</p>
         <p>Enquanto isso, eu publico conteúdo novo toda semana no Instagram e no YouTube, respondendo dúvidas reais sobre esse tema.</p>
         <p style="text-align: center; margin: 32px 0;">
-          <a href="https://www.idmpsi.com.br/dependencia" style="background: #FFB800; color: #0D1638; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold;">Ver a página do programa</a>
+          <a href="https://institutodespertamente.com.br/dependencia" style="background: #FFB800; color: #0D1638; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold;">Ver a página do programa</a>
         </p>
         <p>Te vejo por aí,<br>Renata</p>
       </div>

@@ -54,7 +54,7 @@ import { ListaEsperaModal } from './ListaEsperaModal'
 // Edição `cicatrizes-que-curam-08` em workshop_edicoes (CRM); grupo da turma
 // e link do Meet já gravados lá, e as mensagens saem pelo workshop-notificar.
 const DATA_TURMA: string | null = 'Sábado, 16 de janeiro · 9h30 às 12h30'
-const CHECKOUT_URL: string | null = 'https://sistema.idmpsi.com.br/workshop/cicatrizes-que-curam-08/inscricao'
+const CHECKOUT_URL: string | null = 'https://sistema.institutodespertamente.com.br/workshop/cicatrizes-que-curam-08/inscricao'
 
 const INSCRICAO_ABERTA = !!(DATA_TURMA && CHECKOUT_URL)
 const PRECO = 'R$ 47,90'

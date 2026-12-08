@@ -19,7 +19,7 @@ export async function criarAcessoMembro(params: {
   crmPessoaId?: string
 }): Promise<{ userId: string; loginUrl: string }> {
   const admin = createAdminClient()
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.idmpsi.com.br'
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://institutodespertamente.com.br'
 
   // generateLink (type magiclink) cria a conta sem o aluno nunca escolher
   // uma senha (fica com uma senha aleatória que ninguém sabe) -- então o

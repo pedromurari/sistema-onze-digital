@@ -11,7 +11,7 @@ const SLOGAN = 'Excelente';
 const PROF = 'Keila';
 const PROF_CONV = null; // sem professor convidado
 const HORA_LIVE = '20:00';
-const LINK_CHECKOUT = 'https://www.idmpsi.com.br/lancamento';
+const LINK_CHECKOUT = 'https://institutodespertamente.com.br/lancamento';
 
 const AULAS = [
   { data: '2026-06-30', hora: '20:00', link: 'https://youtube.com/live/VvmEH5LlC_0?feature=share', titulo: null },

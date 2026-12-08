@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const ORIGINS = new Set(['https://sistema.idmpsi.com.br', 'http://localhost:5173']);
+const ORIGINS = new Set(['https://sistema.institutodespertamente.com.br', 'https://sistema.idmpsi.com.br', 'http://localhost:5173']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const HEX = /^[0-9a-f]{24}$/i;
 const TOKEN_LEN = 24; // 96 bits -- curto o bastante pra caber num link clicavel no WhatsApp/iPhone, forte o bastante pra nao ser adivinhado
@@ -9,7 +9,7 @@ const encoder = new TextEncoder();
 
 function headers(origin: string | null) {
   return {
-    'Access-Control-Allow-Origin': origin && ORIGINS.has(origin) ? origin : 'https://sistema.idmpsi.com.br',
+    'Access-Control-Allow-Origin': origin && ORIGINS.has(origin) ? origin : 'https://sistema.institutodespertamente.com.br',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Cache-Control': 'no-store',
@@ -75,9 +75,9 @@ serve(async req => {
         .select('id').eq('id', aulaId).maybeSingle();
       if (permissionError || !authorized) return reply({ erro: 'Acesso restrito.' }, 403, origin);
       return reply({
-        aluno: `https://sistema.idmpsi.com.br/presenca/${aulaId}`,
+        aluno: `https://sistema.institutodespertamente.com.br/presenca/${aulaId}`,
         professor: aula.profissional_id
-          ? `https://sistema.idmpsi.com.br/presenca/${aulaId}?perfil=professor&chave=${await professorToken(aulaId, serviceKey)}`
+          ? `https://sistema.institutodespertamente.com.br/presenca/${aulaId}?perfil=professor&chave=${await professorToken(aulaId, serviceKey)}`
           : null,
       }, 200, origin);
     }
