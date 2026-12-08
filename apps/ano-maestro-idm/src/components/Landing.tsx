@@ -77,10 +77,12 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   return (
     <main>
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
-      <section className="band-deep" style={{ borderTop: 0 }}>
-        <div className="wrap grid items-center gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20">
+      <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
+        <HeroBackdrop />
+        <div className="wrap relative grid items-center gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20">
           <div className="rise">
-            <p className="label">Instituto Despertamente · Numerologia NPS</p>
+            <p className="hidden items-center gap-2 rounded-full border border-gold/30 sm:inline-flex bg-gold/5 px-3 py-1 text-xs text-gold-2"><span className="live-dot" /> 2027 é ano universal 11, o número mestre</p>
+            <p className="label sm:mt-5">Instituto Despertamente · Numerologia NPS</p>
             <h1 className="display mt-5 text-[2.5rem] leading-[1.04] sm:text-6xl">
               As metas de janeiro somem em março porque você planeja no <span className="text-gold">calendário errado</span>.
             </h1>
@@ -95,7 +97,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
             <div className="hidden md:block"><Countdown /></div>
           </div>
 
-          <div id="calc" ref={calcRef} className="card scroll-mt-24 bg-night p-6 sm:p-8" style={{ borderColor: "rgba(255,184,0,.45)" }}>
+          <div id="calc" ref={calcRef} className="card relative scroll-mt-24 bg-night p-6 shadow-[0_30px_80px_-30px_rgba(255,184,0,.35)] sm:p-8" style={{ borderColor: "rgba(255,184,0,.45)" }}>
             <p className="label">Seu Ano Pessoal 2027</p>
             <p className="display mt-2 text-2xl">Descubra em que ciclo você entra</p>
             <label className="mt-5 block text-sm text-muted">
@@ -117,7 +119,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
             {day && month && !isValidBirth({ day: Number(day), month: Number(month) }) && (
               <p className="mt-2 text-sm text-red-300">Essa data não existe. Confira o dia e o mês.</p>
             )}
-            <button className="btn mt-5 w-full text-base" disabled={!ok || phase === "calc"} onClick={() => setPhase(phase === "done" ? "done" : "calc")}>
+            <button className={`btn mt-5 w-full text-base ${phase === "form" && ok ? "btn-pulse" : ""}`} disabled={!ok || phase === "calc"} onClick={() => setPhase(phase === "done" ? "done" : "calc")}>
               {phase === "calc" ? "Calculando…" : phase === "done" ? "✓ Calculado: veja abaixo" : "Calcular meu Ano 2027 grátis"}
             </button>
             <p className="mt-3 text-xs text-muted">Sem e-mail e sem cadastro. Seus dados não saem do seu navegador.</p>
@@ -125,6 +127,8 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
           </div>
         </div>
       </section>
+
+      <TurmasMarquee />
 
       {/* ── 2. RESULTADO ────────────────────────────────────────────── */}
       {phase === "calc" && (
@@ -186,9 +190,9 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
           </Reveal>
           <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-3">
             {Array.from({ length: 9 }, (_, i) => String(i + 1)).map((k) => (
-              <div key={k} className="bg-night-2 p-5">
+              <div key={k} className="num-cell bg-night-2 p-5">
                 <div className="flex items-baseline gap-3">
-                  <span className="display text-3xl text-gold">{k}</span>
+                  <span className="num-big display text-3xl text-gold">{k}</span>
                   <span className="display text-lg">{teaser.years[k]?.name}</span>
                 </div>
                 <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted">{teaser.years[k]?.keyword}</p>
@@ -240,15 +244,19 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
               <p>O Mapa 2027 é calculado com a NPS, a Numerologia Pitagórica Sistêmica, o método que o Rodrygo usa para formar numerólogos no Instituto e que ele ensina ao vivo, toda semana, na Mentoria NPS.</p>
               <p>O Instituto Despertamente forma terapeutas em psicanálise, PNL, constelação e numerologia, online e em turmas presenciais pelo Brasil.</p>
             </div>
-            <div className="mt-8 grid grid-cols-2 gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${BASE}/idm/aula-sala-cheia.jpg`} alt="Aula presencial do Instituto Despertamente" className="aspect-video w-full rounded-[10px] border border-line object-cover" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${BASE}/idm/rodrygo-alunas.jpg`} alt="Rodrygo Murari com alunas do Instituto" className="aspect-video w-full rounded-[10px] border border-line object-cover" />
+            <div className="mt-8 grid grid-cols-3 gap-3">
+              {["aula-sala-cheia.jpg", "turmas/turma-certificados.jpg", "turmas/14.jpg"].map((f) => (
+                <div key={f} className="zoom-img aspect-square">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`${BASE}/idm/${f}`} alt="Turma do Instituto Despertamente" loading="lazy" />
+                </div>
+              ))}
             </div>
           </Reveal>
         </div>
       </section>
+
+      <ProvaTurmas />
 
       {/* ── 7. PARA QUEM ────────────────────────────────────────────── */}
       <section className="section">
@@ -334,7 +342,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       <section className="section">
         <div className="wrap text-center">
           <h2 className="display mx-auto max-w-3xl text-4xl leading-tight sm:text-5xl">Seu 2027 começa no seu aniversário. <span className="text-gold">Descubra o que ele pede.</span></h2>
-          <button onClick={phase === "done" ? () => document.getElementById("planes")?.scrollIntoView({ behavior: "smooth" }) : toCalc} className="btn mt-8">
+          <button onClick={phase === "done" ? () => document.getElementById("planes")?.scrollIntoView({ behavior: "smooth" }) : toCalc} className="btn btn-pulse mt-8">
             {phase === "done" ? "Liberar o meu Mapa 2027" : "Calcular meu Ano 2027 grátis"}
           </button>
           <p className="mx-auto mt-10 max-w-2xl text-xs leading-relaxed text-muted">
@@ -449,27 +457,28 @@ function Result({ teaser, firstName, birth }: { teaser: Teaser; firstName: strin
 
 function Plan({ t, onBuy, ready }: { t: TierInfo; onBuy: () => void; ready: boolean }) {
   const hero = !!t.tag;
-  return (
-    <article className={`card relative flex h-full flex-col p-7 ${hero ? "bg-deep" : ""}`} style={hero ? { borderColor: "var(--gold)" } : undefined}>
-      {t.tag && <span className="absolute -top-3 left-7 rounded bg-gold px-3 py-1 text-xs font-bold text-[#09122c]">{t.tag}</span>}
+  const card = (
+    <article className={`card relative flex h-full flex-col p-7 ${hero ? "border-0 bg-deep" : ""}`}>
+      {t.tag && <span className="absolute -top-3 left-7 z-10 inline-flex items-center gap-1.5 rounded bg-gold px-3 py-1 text-xs font-bold text-[#09122c]"><span className="live-dot bg-[#09122c]" />{t.tag}</span>}
       <h3 className="display text-3xl">{t.name}</h3>
       <p className="mt-1 text-sm text-muted">{t.pitch}</p>
       <p className="display mt-5 text-5xl">R${t.price}<span className="ml-1 font-[family-name:var(--font-manrope)] text-sm font-normal text-muted">à vista</span></p>
       <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-snug">
         {t.items.map((i) => <li key={i} className="flex gap-3"><span className="text-gold">✓</span><span>{i}</span></li>)}
       </ul>
-      <button onClick={onBuy} className={`mt-7 w-full ${hero ? "btn" : "btn-line"}`}>
+      <button onClick={onBuy} className={`mt-7 w-full ${hero ? "btn btn-pulse" : "btn-line"}`}>
         {ready ? t.cta : "Calcule seu ano primeiro"}
       </button>
     </article>
   );
+  return hero ? <div className="spin-border h-full md:-my-3">{card}</div> : card;
 }
 
 function PanelPreview() {
   return (
     <div className="card overflow-hidden bg-night-2 p-0">
       <div className="flex gap-1 border-b border-line px-3 py-2 text-xs">
-        {["Meu ano", "Mês a mês", "Dias de Ouro", "7 Esferas"].map((x, i) => (
+        {["Meu ano", "Mês a mês", "Dias de Ouro", "Metas"].map((x, i) => (
           <span key={x} className={`rounded px-3 py-1 ${i === 1 ? "bg-gold font-semibold text-[#09122c]" : "text-muted"}`}>{x}</span>
         ))}
       </div>
@@ -604,5 +613,92 @@ function Compare({ onBuy, ready }: { onBuy: (t: TierInfo) => void; ready: boolea
         </table>
       </div>
     </div>
+  );
+}
+
+// ── Repaginada (08/12/2026): fundo do hero, turmas e prova dos alunos ──────
+
+function HeroBackdrop() {
+  const nums: [string, string, string, string][] = [
+    ["1", "6%", "14%", "5rem"], ["7", "88%", "10%", "4rem"], ["3", "78%", "70%", "6rem"], ["9", "12%", "78%", "4.5rem"],
+    ["5", "45%", "6%", "3.5rem"], ["8", "58%", "86%", "4rem"], ["2", "30%", "52%", "3rem"], ["11", "92%", "44%", "5.5rem"],
+  ];
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div className="hero-aura -right-48 -top-40" />
+      <div className="hero-aura -bottom-72 -left-60" style={{ animationDelay: "-3s" }} />
+      {nums.map(([n, x, y, size], i) => (
+        <span key={i} className="float-n" style={{ left: x, top: y, fontSize: size, animationDelay: `${-i * 1.7}s`, animationDuration: `${12 + (i % 4) * 3}s` }}>{n}</span>
+      ))}
+    </div>
+  );
+}
+
+const TURMAS_LARGAS = ["02", "03", "07", "10", "11", "13", "14", "17", "22", "23", "turma-certificados", "turma-escada", "turma-grupo"];
+const TURMAS_RETRATO = ["04", "05", "06", "08", "09", "12", "15", "16", "18", "19", "20", "21", "24", "25", "26", "01"];
+const foto = (f: string) => `${BASE}/idm/turmas/${f}.jpg`;
+
+function TurmasMarquee() {
+  const fotos = [...TURMAS_LARGAS, ...TURMAS_RETRATO.slice(0, 6)];
+  return (
+    <section className="border-y border-line bg-night py-6" aria-label="Turmas presenciais do Instituto Despertamente">
+      <p className="mb-4 text-center text-xs uppercase tracking-[0.22em] text-muted">Turmas presenciais do Instituto pelo Brasil</p>
+      <div className="marquee" style={{ ["--dur" as string]: "80s" }}>
+        <div className="marquee-track">
+          {[...fotos, ...fotos].map((f, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={foto(f)} alt="" loading="lazy" className="h-36 w-auto rounded-[8px] border border-line object-cover sm:h-44" />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const STORIES = Array.from({ length: 10 }, (_, i) => `${BASE}/idm/stories/${String(i + 1).padStart(2, "0")}.jpg`);
+
+function ProvaTurmas() {
+  return (
+    <section className="band section overflow-hidden">
+      <div className="wrap">
+        <Reveal>
+          <p className="label text-center">Quem estuda com o Instituto</p>
+          <h2 className="display mx-auto mt-4 max-w-3xl text-center text-4xl leading-tight sm:text-5xl">
+            Aula ao vivo, chat lotado e <span className="text-gold">aluno postando</span>.
+          </h2>
+          <p className="lead mx-auto mt-5 max-w-[60ch] text-center">
+            Stories de alunos no curso gratuito online do Instituto, repostados nos nossos destaques do Instagram. É o mesmo time que calcula o seu Mapa 2027.
+          </p>
+        </Reveal>
+      </div>
+
+      <div className="marquee mt-12" style={{ ["--dur" as string]: "70s" }}>
+        <div className="marquee-track py-3">
+          {[...STORIES, ...STORIES].map((src, i) => (
+            <div key={i} className="phone w-[170px] shrink-0 sm:w-[210px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="Story de aluno do Instituto Despertamente" loading="lazy" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="wrap mt-16">
+        <Reveal>
+          <p className="flex items-center justify-center gap-2 text-center text-xs uppercase tracking-[0.22em] text-muted"><span className="live-dot" /> E no presencial</p>
+        </Reveal>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {["13", "04", "23", "15", "turma-escada", "19", "07", "24"].map((f, i) => (
+            <Reveal key={f} delay={(i % 4) * 90}>
+              <div className={`zoom-img ${i === 0 || i === 6 ? "aspect-[4/3] sm:col-span-2 sm:aspect-auto sm:h-full" : "aspect-[3/4]"}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={foto(f)} alt="Turma presencial do Instituto Despertamente" loading="lazy" />
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-6 text-center text-xs text-muted">Fotos reais de turmas e certificações do Instituto Despertamente.</p>
+      </div>
+    </section>
   );
 }
