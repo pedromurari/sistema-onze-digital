@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Guard from "@/components/Guard";
 import ChargeNotice from "@/components/ChargeNotice";
 import ProsperidadView from "@/components/ProsperidadView";
 
@@ -8,7 +9,7 @@ export default function Page() {
   return (
     <>
       <ChargeNotice />
-      <Suspense><ProsperidadView full={true} /></Suspense>
+      <Suspense><Guard precisa={["prosperidad"]}><ProsperidadView full={true} /></Guard></Suspense>
     </>
   );
 }

@@ -259,7 +259,15 @@ async function cobrar(db: Db, p: Pedido, cartao: any) {
 async function resposta(db: Db, id: string) {
   const { data: p } = await db.from('mapa2027_pedidos').select('*').eq('id', id).maybeSingle();
   if (!p) return { erro: 'pedido não encontrado' };
+  // Tudo o que este pedido liberou (plano + bumps + upsells pagos): o painel e as
+  // telas de acesso conferem aqui em vez de confiar no `t` da URL (08/12/2026).
+  let itens: string[] = [];
+  if (p.status === 'pago' && !p.pai_id) {
+    const { data: filhos } = await db.from('mapa2027_pedidos').select('produto').eq('pai_id', p.id).eq('status', 'pago');
+    itens = [p.produto, ...(p.bumps ?? []), ...(filhos ?? []).map((f: { produto: string }) => f.produto)];
+  }
   return {
+    itens,
     pedido_id: p.id,
     status: p.status,
     produto: p.produto,

@@ -11,6 +11,7 @@ import { coupleNumber } from "@/lib/life";
 import { VIDA } from "@/lib/vida";
 import { ESF } from "@/lib/esferas";
 import { has, TIERS, tierOf, type Tier } from "@/lib/offer";
+import { Carregando, SemAcesso, tierDe, useCompra } from "@/components/Guard";
 import PrintButton from "@/components/PrintButton";
 import Imprint from "@/components/Imprint";
 
@@ -35,14 +36,18 @@ export default function Panel() {
   const q = useSearchParams();
   const c = new URLSearchParams(q.get("custom") ?? "");
   const pick = (k: string) => q.get(k) ?? c.get(k) ?? "";
-  const tier = tierOf(pick("t"), q.get("payplan_id"));
-  const demo = !!q.get("demo");
+  // O plano vem do pedido pago (servidor), nunca do `t` da URL.
+  const { itens, previa } = useCompra();
+  const tier = previa ? tierOf(pick("t")) : itens ? tierDe(itens) : "e";
+  const demo = previa;
   const [dd, mm] = pick("d").split("-").map(Number);
   const yy = Number(pick("y")) || undefined;
   const name = pick("n").slice(0, 40);
   const birth = { day: dd || 0, month: mm || 0 };
   const valid = isValidBirth(birth);
 
+  if (itens === undefined) return <Carregando />;
+  if (itens === null) return <SemAcesso />;
   if (!valid) return <BirthGate />;
   return <Dashboard name={name} birth={birth} year={yy} tier={tier} demo={demo} rawN={pick("n")} rawD={pick("d")} from={q.get("de")?.slice(0, 30) ?? ""} />;
 }

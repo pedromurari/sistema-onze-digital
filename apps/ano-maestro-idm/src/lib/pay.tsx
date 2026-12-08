@@ -14,6 +14,8 @@ export type Resp = {
   status_detail?: string | null;
   valor_centavos?: number;
   acessos?: Acesso[];
+  itens?: string[];
+  produto?: string;
   pix?: { copia_e_cola: string; qr_code_base64?: string | null; expira_em?: string } | null;
 };
 export type Config = { mp_public_key: string | null; planos: Record<string, number>; bumps: Record<string, number>; upsells: Record<string, number> };
