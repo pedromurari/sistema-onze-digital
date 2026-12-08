@@ -124,7 +124,7 @@ function Dashboard({ name, birth, year, tier, demo, rawN, rawD, from }: {
             <span className="display text-5xl text-gold-2">{py}</span>
           </div>
           <div>
-            <h1 className="display text-3xl leading-tight">Olá{name ? `, ${name}` : ""}</h1>
+            <h1 className="display text-3xl leading-tight">Olá{name ? `, ${name.split(" ")[0]}` : ""}</h1>
             <p className="text-sm text-muted">Ano Pessoal {py} · {y.name}</p>
             <p className="text-xs text-muted">Seu ano vira em {birth.day} de {M[birth.month - 1].toLowerCase()}</p>
           </div>
