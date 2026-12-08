@@ -19,6 +19,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { consultarCobrancaPix, criarCobrancaPix, removerCobrancaPix, type AmbienteEfi } from '../_shared/efi-pix.ts';
+import { blocoAreaMembrosHtml, linkPrimeiroAcesso, registrarAcessoCompra } from '../_shared/membros-compra.ts';
 
 const SITE = 'https://mapa.seunumerologo.com.br/2027/br';
 // Versão com a marca do Instituto (institutodespertamente.com.br/mapa-2027): o front manda utm._site = 'idm'.
@@ -105,12 +106,13 @@ async function enviarAcesso(db: Db, p: Pedido) {
 <h1 style="font-weight:normal;font-size:26px;margin:12px 0">${primeiro}, seu pagamento foi confirmado ✦</h1>
 <p style="line-height:1.6">Guarde este e-mail: os botões abaixo abrem o seu material sempre que você quiser, no celular ou no computador.</p>
 ${itens}
+${blocoAreaMembrosHtml(p.email, await linkPrimeiroAcesso(p.email))}
 <p style="line-height:1.6;font-size:14px;color:#bdb3a6">Valor: R$ ${(p.valor_centavos / 100).toFixed(2).replace('.', ',')} · Pedido ${String(p.id).slice(0, 8)}<br>Garantia de 7 dias: se não fizer sentido pra você, é só responder este e-mail pedindo o reembolso.</p>
 <p style="font-size:12px;color:#8d8476">Instituto Despertamente · Método NPS · Rodrygo Murari</p></div>`;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `mapa2027-${p.id}` },
-    body: JSON.stringify({ from: `Rodrygo Murari · Ano Mestre 2027 <${from}>`, to: [p.email], subject: `${primeiro}, seu acesso ao ${nomeProduto(p.produto)}`, html }),
+    body: JSON.stringify({ from: `Rodrygo Murari · Ano Mestre 2027 <${from}>`, to: [p.email], subject: `Compra concluída: ${primeiro}, seu acesso ao ${nomeProduto(p.produto)}`, html }),
   });
   if (!r.ok) throw new Error(`resend ${r.status} ${await r.text()}`);
   await db.from('mapa2027_pedidos').update({ email_enviado_em: new Date().toISOString() }).eq('id', p.id);
@@ -137,10 +139,31 @@ async function baixar(db: Db, pedidoId: string, valorPagoCentavos: number, refer
     observacoes: `Mapa 2027 BR · ${nomeProduto(pago.produto)}${pago.bumps?.length ? ' + ' + pago.bumps.join('+') : ''} · pedido ${pago.id} · ${pago.email}`,
   });
   if (error) console.error('mapa2027 pagamentos insert', error.message);
+  // Área de membros: conta com o e-mail da compra + produto do Mapa 2027, para
+  // sempre, com os links do material guardados lá. O e-mail de boas-vindas é o
+  // próprio e-mail de acesso abaixo (leva o link de criar senha), então aqui só
+  // libera e avisa no WhatsApp.
+  await liberarMembros(db, pago);
   try { await enviarAcesso(db, pago); } catch (e) { console.error('mapa2027 email', (e as Error).message); }
   // Pagou no cartão com Pix vivo: derruba o Pix.
   if (gateway === 'mercadopago' && pago.efi_txid) await removerCobrancaPix(AMB, pago.efi_txid);
   return 'baixa';
+}
+
+async function liberarMembros(db: Db, p: Pedido) {
+  const r = await registrarAcessoCompra(db, {
+    origem: 'mapa2027',
+    refId: p.id,
+    email: p.email,
+    nome: p.nome,
+    whatsapp: p.whatsapp,
+    produtoSlug: 'mapa-ano-pessoal-2027',
+    produtoNome: nomeProduto(p.produto),
+    entregas: links(p).map((l) => ({ titulo: l.nome, url: l.url })),
+    enviarEmail: false,
+    enviarWhatsapp: true,
+  });
+  if (!r.ok) console.error('mapa2027 membros', p.id, r.erros);
 }
 
 async function conferir(db: Db, p: Pedido) {

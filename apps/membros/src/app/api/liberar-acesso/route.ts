@@ -107,7 +107,31 @@ export async function POST(request: NextRequest) {
       turmaId,
       crmPessoaId,
     })
-    return NextResponse.json({ ok: true, userId, loginUrl, expiraEm: expiraEm?.toISOString() ?? null })
+    // Entregas pessoais da compra (links do mapa, grupo do workshop...): ficam
+    // na página do produto, só para esta conta. Ver migration
+    // 20261208120000_entregas_compra.sql.
+    const entregas = (Array.isArray(body?.entregas) ? body.entregas : [])
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .map((e: any) => ({ titulo: String(e?.titulo ?? '').trim().slice(0, 200), url: String(e?.url ?? '').trim().slice(0, 2000) }))
+      .filter((e: { titulo: string; url: string }) => e.titulo && /^https:\/\//.test(e.url))
+      .slice(0, 20)
+    if (entregas.length) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error: entErr } = await (admin.from('entregas') as any).upsert(
+        entregas.map((e: { titulo: string; url: string }) => ({
+          user_id: userId,
+          product_id: produto.id,
+          titulo: e.titulo,
+          url: e.url,
+          origem: body?.origem ? String(body.origem).slice(0, 40) : null,
+          ref_id: body?.refId ? String(body.refId).slice(0, 80) : null,
+        })),
+        { onConflict: 'user_id,product_id,url', ignoreDuplicates: false },
+      )
+      if (entErr) console.error('[liberar-acesso] falha ao gravar entregas:', entErr.message)
+    }
+
+    return NextResponse.json({ ok: true, userId, loginUrl, expiraEm: expiraEm?.toISOString() ?? null, entregas: entregas.length })
   } catch (err) {
     console.error('[liberar-acesso] erro:', err)
     return NextResponse.json({ error: 'falha ao liberar acesso' }, { status: 500 })

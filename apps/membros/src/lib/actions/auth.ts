@@ -40,9 +40,13 @@ export async function signUp(formData: FormData) {
   })
 
   if (createError) {
-    return { error: createError.message.includes('already been registered') || createError.message.includes('already exists')
-      ? 'Esse e-mail já está cadastrado.'
-      : createError.message }
+    // Quem comprou já tem conta com o e-mail da compra (criada no pós-compra,
+    // com senha aleatória). Em vez de beco sem saída, manda para "esqueci a
+    // senha": ali a pessoa cria a senha e cai na mesma conta, com o que comprou.
+    if (createError.message.includes('already been registered') || createError.message.includes('already exists')) {
+      return { error: 'Esse e-mail já tem uma conta (se você comprou algo do Instituto, ela foi criada na compra). Toque em "Criar minha senha" abaixo para receber o link e definir sua senha.', jaExiste: true }
+    }
+    return { error: createError.message }
   }
 
   const supabase = await createClient()

@@ -17,6 +17,8 @@
  *    entrou continua entrado; liberação pendente é reparável.
  */
 
+import { registrarAcessoCompra } from './membros-compra.ts';
+
 // deno-lint-ignore no-explicit-any
 type Db = any;
 
@@ -115,7 +117,19 @@ export async function baixarFaturaAssinatura(
 
   let liberacao: string | undefined;
   if (a?.assinatura_planos?.produto === 'sociedade') {
-    liberacao = await liberarAreaMembros({ email: a.email, nome: a.nome, whatsapp: a.whatsapp, expiraEm: ate });
+    // Uma linha por assinatura: a 1ª fatura paga manda o e-mail "Compra
+    // concluída" + WhatsApp; as renovações só estendem a validade.
+    const r = await registrarAcessoCompra(db, {
+      origem: 'sociedade',
+      refId: f.assinatura_id,
+      email: a.email,
+      nome: a.nome,
+      whatsapp: a.whatsapp,
+      produtoSlug: 'sociedade-idm',
+      produtoNome: 'Sociedade IDM',
+      expiraEm: ate,
+    });
+    liberacao = r.ok ? 'liberado na área de membros' : `área de membros pendente: ${r.erros.join('; ')}`;
   }
   return { aplicada: true, motivo: `paga; acesso até ${ate}`, liberacao };
 }

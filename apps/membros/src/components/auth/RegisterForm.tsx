@@ -14,6 +14,7 @@ const inputStyle = { background: 'rgba(255,255,255,0.85)', border: '1.5px solid 
 export function RegisterForm({ next }: { next?: string }) {
   const [showPassword, setShowPassword] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
+  const [jaExiste, setJaExiste] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const { register, handleSubmit, formState: { errors } } = useForm<RegisterInput>({
@@ -23,6 +24,7 @@ export function RegisterForm({ next }: { next?: string }) {
   async function onSubmit(data: RegisterInput) {
     setLoading(true)
     setServerError(null)
+    setJaExiste(false)
     const fd = new FormData()
     fd.append('email', data.email)
     fd.append('password', data.password)
@@ -31,6 +33,7 @@ export function RegisterForm({ next }: { next?: string }) {
     const result = await signUp(fd)
     setLoading(false)
     if (result?.error) setServerError(result.error)
+    if (result && 'jaExiste' in result && result.jaExiste) setJaExiste(true)
   }
 
   return (
@@ -94,6 +97,11 @@ export function RegisterForm({ next }: { next?: string }) {
         {serverError && (
           <div className="text-sm text-center py-2.5 px-4 rounded-xl bg-red-50 text-red-600 border border-red-100">
             {serverError}
+            {jaExiste && (
+              <Link href="/forgot-password" className="mt-2 block font-bold underline text-[#1a2430]">
+                Criar minha senha
+              </Link>
+            )}
           </div>
         )}
 

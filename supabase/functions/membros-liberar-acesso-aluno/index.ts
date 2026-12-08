@@ -49,7 +49,7 @@ function respond(status: number, body: unknown) {
   });
 }
 
-function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoNome: string): string {
+function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoNome: string, compra = false): string {
   const primeiroNome = (nome || '').trim().split(/\s+/)[0] || 'tudo bem';
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -73,7 +73,7 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
         </tr>
         <tr>
           <td bgcolor="#F6F0E6" style="background-color:#F6F0E6;border-radius:20px;padding:40px 36px;font-family:Arial,Helvetica,sans-serif;">
-            <div style="font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#B8860B;margin:0 0 12px 0;">Acesso à área de membros</div>
+            <div style="font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:${compra ? '#1f8a4c' : '#B8860B'};margin:0 0 12px 0;">${compra ? '&#10003; Compra concluída' : 'Acesso à área de membros'}</div>
             <h1 style="margin:0 0 20px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;color:#0D1638;font-weight:bold;">Seu acesso à ${produtoNome} chegou</h1>
             <p style="margin:0 0 16px 0;font-size:16px;line-height:26px;color:#3d4457;">Oi, ${primeiroNome}! Clique no botão abaixo para entrar na área de membros do Instituto Despertamente e criar sua senha de acesso.</p>
             <p style="margin:0 0 16px 0;font-size:16px;line-height:26px;color:#3d4457;">Este link é pessoal e de uso único — não compartilhe com ninguém.</p>
@@ -107,9 +107,9 @@ function emailAcessoHtml(nome: string, email: string, loginUrl: string, produtoN
 async function notificarAcessoMembros(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
-  params: { email: string; nome: string; whatsapp?: string | null; loginUrl: string; produtoNome: string; enviarEmail: boolean; enviarWhatsapp: boolean },
+  params: { email: string; nome: string; whatsapp?: string | null; loginUrl: string; produtoNome: string; enviarEmail: boolean; enviarWhatsapp: boolean; compra?: boolean },
 ) {
-  const { email, nome, whatsapp, loginUrl, produtoNome, enviarEmail, enviarWhatsapp } = params;
+  const { email, nome, whatsapp, loginUrl, produtoNome, enviarEmail, enviarWhatsapp, compra = false } = params;
   const primeiroNome = (nome || '').trim().split(/\s+/)[0] || '';
   const resultado = { email: { ok: false as boolean, erro: undefined as string | undefined, pulado: undefined as boolean | undefined }, whatsapp: { ok: false as boolean, erro: undefined as string | undefined, pulado: undefined as boolean | undefined } };
 
@@ -121,8 +121,8 @@ async function notificarAcessoMembros(
         body: {
           to: email,
           to_name: nome || undefined,
-          subject: `Seu acesso à ${produtoNome} chegou — Instituto Despertamente`,
-          html: emailAcessoHtml(nome, email, loginUrl, produtoNome),
+          subject: compra ? `Compra concluída: seu acesso à ${produtoNome} — Instituto Despertamente` : `Seu acesso à ${produtoNome} chegou — Instituto Despertamente`,
+          html: emailAcessoHtml(nome, email, loginUrl, produtoNome, compra),
         },
       });
       const erro = error?.message ?? (data as { error?: string } | null)?.error;
@@ -179,7 +179,8 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
 
-    const { alunoId, enviarEmail = true, enviarWhatsapp = true } = await req.json();
+    // compra: true => e-mail com "Compra concluída" (checkout próprio, ex. formacao-pagamento-webhook).
+    const { alunoId, enviarEmail = true, enviarWhatsapp = true, compra = false } = await req.json();
     if (!alunoId || typeof alunoId !== 'string') {
       return respond(400, { error: 'alunoId é obrigatório' });
     }
@@ -254,6 +255,7 @@ serve(async (req) => {
       produtoNome: PRODUTO_NOME[aluno.produto as string] ?? 'Área de Membros',
       enviarEmail: enviarEmail !== false,
       enviarWhatsapp: enviarWhatsapp !== false,
+      compra: compra === true,
     });
 
     return respond(200, {

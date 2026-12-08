@@ -187,7 +187,7 @@ async function matricular(db: Db, inscricao: Record<string, unknown>, oferta: Re
         'x-cron-key': membrosKey,
         Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
       },
-      body: JSON.stringify({ alunoId, enviarEmail: true, enviarWhatsapp: true }),
+      body: JSON.stringify({ alunoId, enviarEmail: true, enviarWhatsapp: true, compra: true }),
     });
     const corpo = await resp.json().catch(() => ({}));
     if (!resp.ok) console.error('formacao-pagamento-webhook: falha ao liberar acesso', corpo);
@@ -296,11 +296,34 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
 
-    const { data: inscricao } = await db
+    let { data: inscricao } = await db
       .from('formacao_inscricoes')
       .select('id, lead_id, status, nome, email, whatsapp, cpf, valor, metodo, parcelas, mp_payment_id, oferta_id, pos_processado_em')
       .eq('mp_payment_id', String(paymentId))
       .maybeSingle();
+
+    // Checkout Pro (link hospedado do Mercado Pago, ver formacao-checkout-pro-criar):
+    // a inscrição é criada ANTES de existir mp_payment_id, então o match direto
+    // acima falha. Cai pro external_reference (gravado = inscricao.id na hora de
+    // criar a preferência) e preenche o mp_payment_id agora que ele existe de
+    // verdade. Achado 05/12/2026 (Zaide Leopoldina): cartão custom-checkout
+    // recusado 4x pelo antifraude do MP, link hospedado é o fallback.
+    if (!inscricao && mp.external_reference) {
+      const { data: porRef } = await db
+        .from('formacao_inscricoes')
+        .select('id, lead_id, status, nome, email, whatsapp, cpf, valor, metodo, parcelas, mp_payment_id, oferta_id, pos_processado_em')
+        .eq('id', String(mp.external_reference))
+        .is('mp_payment_id', null)
+        .maybeSingle();
+      if (porRef) {
+        const metodoReal = mp.payment_method_id === 'pix' ? 'pix' : 'cartao';
+        const parcelasReal = metodoReal === 'cartao' ? (Number(mp.installments) || 1) : null;
+        await db.from('formacao_inscricoes')
+          .update({ mp_payment_id: String(paymentId), metodo: metodoReal, parcelas: parcelasReal })
+          .eq('id', porRef.id);
+        inscricao = { ...porRef, mp_payment_id: String(paymentId), metodo: metodoReal, parcelas: parcelasReal };
+      }
+    }
 
     // Pagamento de outro fluxo (matrícula, workshop, Divã) também chega aqui
     // se alguém apontar o webhook errado -- ignorar em silêncio é o certo.

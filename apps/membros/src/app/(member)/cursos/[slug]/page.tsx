@@ -9,6 +9,8 @@ import type { ModuleWithLessons, Progress, Product } from '@/types'
 
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
 
+type Entrega = { id: string; titulo: string; url: string; created_at: string }
+
 async function getData(slug: string, userId: string) {
   if (DEMO_MODE) {
     const product = DEMO_PRODUCTS.find(p => p.slug === slug) ?? null
@@ -21,7 +23,7 @@ async function getData(slug: string, userId: string) {
         progressMap[l.id] = { id: `prog-${l.id}`, user_id: userId, lesson_id: l.id, completed: true, completed_at: new Date().toISOString(), watch_seconds: l.video_duration ?? 0 }
       })
     }
-    return { product, modules, progressMap, isEnrolled: true, isAdmin: false, tasks: [], materials: [] }
+    return { product, modules, progressMap, isEnrolled: true, isAdmin: false, tasks: [], materials: [], entregas: [] as Entrega[] }
   }
 
   const { createClient } = await import('@/lib/supabase/server')
@@ -35,12 +37,14 @@ async function getData(slug: string, userId: string) {
   const product = productRaw as Product | null
   if (!product) return null
 
-  const [{ data: profileRaw }, { data: enrollmentRaw }, { data: modulesRaw }, { data: tasksRaw }, { data: materialsRaw }] = await Promise.all([
+  const [{ data: profileRaw }, { data: enrollmentRaw }, { data: modulesRaw }, { data: tasksRaw }, { data: materialsRaw }, { data: entregasRaw }] = await Promise.all([
     sb.from('profiles').select('role').eq('id', user.id).single(),
     sb.from('enrollments').select('id, expires_at').eq('user_id', user.id).eq('product_id', product.id).eq('is_active', true),
     sb.from('modules').select('*, lessons (*)').eq('product_id', product.id).order('sort_order'),
     sb.from('tasks').select('*').eq('product_id', product.id).order('sort_order'),
     sb.from('materials').select('*').eq('product_id', product.id).order('sort_order'),
+    // Links pessoais da compra (o mapa da pessoa, o grupo da edição dela...).
+    sb.from('entregas').select('id, titulo, url, created_at').eq('user_id', user.id).eq('product_id', product.id).order('created_at'),
   ])
   const isAdmin = profileRaw?.role === 'admin'
   const isEnrolled =
@@ -52,7 +56,7 @@ async function getData(slug: string, userId: string) {
   const { data: progressRaw } = await sb.from('progress').select('*').eq('user_id', user.id).in('lesson_id', allLessonIds)
   const progressMap: Record<string, Progress> = Object.fromEntries(((progressRaw ?? []) as Progress[]).map((p: Progress) => [p.lesson_id, p]))
 
-  return { product, modules, progressMap, isEnrolled, isAdmin, tasks: tasksRaw ?? [], materials: materialsRaw ?? [] }
+  return { product, modules, progressMap, isEnrolled, isAdmin, tasks: tasksRaw ?? [], materials: materialsRaw ?? [], entregas: (entregasRaw ?? []) as Entrega[] }
 }
 
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -73,7 +77,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
 
   const data = await getData(slug, userId)
   if (!data) notFound()
-  const { product, modules, progressMap, isEnrolled, isAdmin, tasks, materials } = data
+  const { product, modules, progressMap, isEnrolled, isAdmin, tasks, materials, entregas } = data
 
   const allLessons = modules.flatMap(m => [...m.lessons].sort((a, b) => a.sort_order - b.sort_order))
   const totalLessons = allLessons.length
@@ -152,7 +156,14 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                 </div>
               )}
 
-              {isEnrolled ? (
+              {isEnrolled && totalLessons === 0 ? (
+                <a href="#seus-materiais"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-[#0D1638] transition-all hover:brightness-110"
+                  style={{ background: 'linear-gradient(135deg, #FFB800, #FFC933)' }}
+                >
+                  <FileText className="h-4 w-4" /> {entregas.length ? 'Abrir meu material' : 'Acesso liberado'}
+                </a>
+              ) : isEnrolled ? (
                 nextLesson ? (
                   <Link href={`/cursos/${slug}/aulas/${nextLesson.id}`}
                     className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-[#0D1638] transition-all hover:brightness-110"
@@ -188,6 +199,24 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
 
       {/* ── CONTEÚDO COM TABS ── */}
       <div className="max-w-5xl mx-auto px-5 sm:px-8 pb-20 pt-2">
+        {isEnrolled && entregas.length > 0 && (
+          <section id="seus-materiais" className="mb-8 rounded-2xl border border-[#FFB800]/20 bg-[#0A1232] p-5 sm:p-6 scroll-mt-24">
+            <h2 className="font-display text-xl font-bold text-[#f0f0f0]">Seu material</h2>
+            <p className="mt-1 text-sm text-white/50">O que você comprou fica guardado aqui. Abra quando quiser, no celular ou no computador.</p>
+            <ul className="mt-4 space-y-2">
+              {entregas.map(e => (
+                <li key={e.id}>
+                  <a href={e.url} target="_blank" rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] px-4 py-3 text-sm font-semibold text-[#f0f0f0] hover:border-[#FFB800]/40 hover:bg-white/[0.03] transition-colors"
+                  >
+                    <span className="flex items-center gap-2"><FileText className="h-4 w-4 text-[#FFB800]" />{e.titulo}</span>
+                    <span className="text-xs font-bold text-[#FFB800]">Abrir →</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <CourseTabsClient
           slug={slug}
           product={product}

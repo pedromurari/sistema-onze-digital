@@ -21,8 +21,45 @@
  *    polling não paga duas vezes).
  */
 
+import { registrarAcessoCompra } from './membros-compra.ts';
+
 // deno-lint-ignore no-explicit-any
 type Db = any;
+
+/**
+ * Ingresso pago => conta na área de membros com o e-mail da inscrição e o
+ * produto da edição (`workshop_edicoes.membros_produto_slug`), para sempre.
+ * E-mail "Compra concluída" com o link de criar senha. WhatsApp não: a
+ * confirmação do workshop já sai pelo workshop-notificar, na instância de
+ * marketing (o número do Financeiro não fala de workshop).
+ */
+export async function liberarMembrosWorkshop(db: Db, inscricaoId: string) {
+  const { data: i } = await db.from('workshop_inscricoes')
+    .select('id, nome, email, whatsapp_normalizado, status, workshop_edicoes(titulo, membros_produto_slug, grupo_link, pagina_url)')
+    .eq('id', inscricaoId).maybeSingle();
+  const ed = i?.workshop_edicoes;
+  if (!i || i.status !== 'pago' || !i.email) return { ok: false, erros: ['inscrição sem e-mail ou não paga'] };
+  if (!ed?.membros_produto_slug) {
+    console.error('workshop membros: edição sem membros_produto_slug', inscricaoId);
+    return { ok: false, erros: ['edição sem produto na área de membros'] };
+  }
+  const entregas = [
+    ed.grupo_link ? { titulo: 'Grupo do workshop no WhatsApp', url: ed.grupo_link } : null,
+    ed.pagina_url ? { titulo: 'Página do workshop (data e horário)', url: ed.pagina_url } : null,
+  ].filter(Boolean) as { titulo: string; url: string }[];
+  return await registrarAcessoCompra(db, {
+    origem: 'workshop',
+    refId: i.id,
+    email: i.email,
+    nome: i.nome ?? '',
+    whatsapp: i.whatsapp_normalizado,
+    produtoSlug: ed.membros_produto_slug,
+    produtoNome: `Workshop ${ed.titulo}`.replace(/^Workshop Workshop/, 'Workshop'),
+    entregas,
+    enviarEmail: true,
+    enviarWhatsapp: false,
+  });
+}
 
 export interface ResultadoBaixa {
   aplicada: boolean;
@@ -68,9 +105,9 @@ export async function baixarWorkshop(
       .neq('status', 'pago')
       .select('id');
     if (upErr) return { aplicada: false, motivo: `baixa falhou: ${upErr.message}` };
-    return atualizada?.length
-      ? { aplicada: true, motivo: `ingresso pago via ${opts.gateway}` }
-      : { aplicada: false, motivo: 'outra chamada baixou primeiro' };
+    if (!atualizada?.length) return { aplicada: false, motivo: 'outra chamada baixou primeiro' };
+    const membros = await liberarMembrosWorkshop(db, insc.id);
+    return { aplicada: true, motivo: `ingresso pago via ${opts.gateway}${membros.ok ? '' : ` (área de membros pendente: ${membros.erros.join('; ')})`}` };
   }
 
   // Upsell
