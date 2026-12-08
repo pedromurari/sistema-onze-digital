@@ -26,7 +26,7 @@ const TABS: { key: TabKey; label: string; need: Tier }[] = [
   { key: "ano", label: "Meu ano", need: "e" },
   { key: "meses", label: "Mês a mês", need: "c" },
   { key: "oro", label: "Dias de Ouro", need: "c" },
-  { key: "esferas", label: "7 Esferas", need: "c" },
+  { key: "esferas", label: "7 Esferas", need: "p" },
   { key: "rel", label: "Relações", need: "p" },
   { key: "ciclo", label: "9 anos", need: "p" },
 ];

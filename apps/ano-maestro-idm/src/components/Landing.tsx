@@ -557,7 +557,7 @@ const ROWS: [string, number][] = [
   ["Seu grande desafio + afirmação do ano", 0],
   ["Painel mês a mês com as suas metas", 1],
   ["Seus 11 Dias de Ouro", 1],
-  ["Bônus: Mapa das 7 Esferas", 1],
+  ["Mapa das 7 Esferas (R$ 47 sozinho)", 2],
   ["Compatibilidade 2027 sem limite", 2],
   ["Seu ciclo de 9 anos (2026–2034)", 2],
 ];

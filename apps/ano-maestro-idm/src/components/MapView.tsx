@@ -17,7 +17,7 @@ export default function MapView({ lang }: { lang: Lang }) {
   // O checkout devolve no thank-you URL o "custom" que o funil mandou (n, d, f).
   const c = new URLSearchParams(q.get("custom") ?? "");
   const pick = (k: string) => q.get(k) ?? c.get(k) ?? undefined;
-  const sp = { n: pick("n"), d: pick("d"), demo: q.get("demo") ?? undefined };
+  const sp = { n: pick("n"), d: pick("d"), t: pick("t"), demo: q.get("demo") ?? undefined };
   const t = COPY[lang];
   const r = readingFor(lang);
 
@@ -41,9 +41,9 @@ export default function MapView({ lang }: { lang: Lang }) {
         <p className="display text-3xl">{y.name}</p>
         <p className="mt-1 text-sm uppercase tracking-[0.2em] text-muted">{y.keyword}</p>
         <div className="no-print mt-6"><PrintButton label={t.map.print} /></div>
-        {lang === "pt" && (
+        {lang === "pt" && sp.t === "p" && (
           <Link href={`/mapa/esferas/?n=${encodeURIComponent(sp.n ?? "")}&d=${sp.d ?? ""}`} className="no-print card mt-6 block px-4 py-3 text-sm text-gold-2">
-            🎁 Seu bônus incluído: abra o seu Mapa das 7 Esferas →
+            ✦ Incluído no Mestre 11: abra o seu Mapa das 7 Esferas →
           </Link>
         )}
       </header>
