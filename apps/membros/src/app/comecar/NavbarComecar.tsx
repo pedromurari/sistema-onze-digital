@@ -32,6 +32,8 @@ const NAV_ITEMS: NavItem[] = [
       { label: 'IDM Pelo Brasil', href: '/programas/idm-pelo-brasil' },
       { label: 'Despertar Sistêmico (Constelação Familiar)', href: '/programas/constelacao-familiar' },
       { label: 'Sociedade IDM', href: '/programas/sociedade-idm' },
+      // Produto digital de numerologia (08/12/2026): funil em outra zona, mesmo domínio.
+      { label: 'Mapa do Ano Pessoal 2027', detalhe: 'Numerologia', etiqueta: 'Novo', href: '/mapa-2027' },
       // Antes apontava pra /loja, que é da área de membros e jogava o
       // visitante no login.
       { label: 'Ver todos os programas', href: '/programas' },
