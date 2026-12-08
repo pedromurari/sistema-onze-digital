@@ -32,9 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`${fraunces.variable} ${poppins.variable}`}>
       <head>{TRACKING_ON && <script dangerouslySetInnerHTML={{ __html: headScript() }} />}</head>
       <body className="min-h-dvh">
-        <div className="no-print"><NavbarComecar /></div>
+        <div className="no-print site-chrome"><NavbarComecar /></div>
         <div className="pt-[72px] print:pt-0">{children}</div>
-        <div className="no-print"><SiteFooter /></div>
+        <div className="no-print site-chrome"><SiteFooter /></div>
         <Consent />
       </body>
     </html>

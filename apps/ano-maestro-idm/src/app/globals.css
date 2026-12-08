@@ -212,3 +212,12 @@ body {
 .reading .reading-body { margin-top: .4rem; color: var(--paper); }
 .reading .reading-body p + p { margin-top: .6rem; }
 .reading .reading-callout { margin-top: 1rem; border-left: 2px solid var(--gold); padding-left: .9rem; font-style: italic; color: var(--gold-2); }
+
+/* Igual ao site oficial (apps/membros/src/app/globals.css): o menu e o rodapé
+   herdam letter-spacing .015em do body de lá, e a barra de rolagem é fina.
+   Sem isso o menu "pula" ao entrar e sair do /mapa-2027. */
+.site-chrome { letter-spacing: 0.015em; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,184,0,0.12); }
