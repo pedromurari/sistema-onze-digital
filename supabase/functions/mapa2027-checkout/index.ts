@@ -19,7 +19,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { consultarCobrancaPix, criarCobrancaPix, removerCobrancaPix, type AmbienteEfi } from '../_shared/efi-pix.ts';
-import { blocoAreaMembrosHtml, linkPrimeiroAcesso, registrarAcessoCompra } from '../_shared/membros-compra.ts';
+import { linkPrimeiroAcesso, paginaProduto, registrarAcessoCompra } from '../_shared/membros-compra.ts';
 
 const SITE = 'https://mapa.seunumerologo.com.br/2027/br';
 // Versão com a marca do Instituto (institutodespertamente.com.br/mapa-2027): o front manda utm._site = 'idm'.
@@ -80,13 +80,25 @@ const ROTA: Record<string, string> = {
   prosperidad: 'prosperidade/acesso', dinero: 'numero-do-dinheiro/acesso', 'mapa-de-vida': 'mapa-de-vida/acesso',
   'mapa-de-vida-esencial': 'mapa-de-vida-essencial/acesso', pareja: 'casal/acesso', planner: 'planner/acesso', casal: 'casal/acesso',
 };
-function links(p: Pedido): { nome: string; url: string }[] {
-  const out: { nome: string; url: string }[] = [];
+// Produto na área de membros (institutodespertamente.com.br) de cada item.
+// Um produto por plano, bump e upsell (pedido do Pedro, 08/12/2026); o casal
+// do bump e o do upsell são o mesmo produto. Criados na migration
+// apps/membros/supabase/migrations/20261208130000_mapa_2027_produtos.sql.
+const MEMBROS_SLUG: Record<string, string> = {
+  e: 'mapa-2027-revelacao', c: 'mapa-2027-calendario-de-ouro', p: 'mapa-2027-mestre-11',
+  planner: 'mapa-2027-planner', casal: 'mapa-2027-casal', pareja: 'mapa-2027-casal',
+  prosperidad: 'mapa-2027-prosperidade', dinero: 'mapa-2027-numero-do-dinheiro',
+  'mapa-de-vida': 'mapa-2027-7-esferas', 'mapa-de-vida-esencial': 'mapa-2027-3-esferas',
+};
+// O painel do produto na área de membros sempre usa a versão do Instituto
+// (mesmo domínio, embutível), e o plano (t) vem daqui, do pedido pago.
+function links(p: Pedido, site = siteDe(p)): { chave: string; nome: string; url: string }[] {
+  const out: { chave: string; nome: string; url: string }[] = [];
   if (PLANOS[p.produto]) {
-    out.push({ nome: PLANOS[p.produto].nome, url: `${siteDe(p)}/mapa/?${params(p, { t: p.produto })}` });
-    for (const b of p.bumps ?? []) if (BUMPS[b]) out.push({ nome: BUMPS[b].nome, url: `${siteDe(p)}/${ROTA[b]}/?${params(p)}` });
+    out.push({ chave: p.produto, nome: PLANOS[p.produto].nome, url: `${site}/mapa/?${params(p, { t: p.produto })}` });
+    for (const b of p.bumps ?? []) if (BUMPS[b]) out.push({ chave: b, nome: BUMPS[b].nome, url: `${site}/${ROTA[b]}/?${params(p)}` });
   } else if (UPSELLS[p.produto]) {
-    out.push({ nome: UPSELLS[p.produto].nome, url: `${siteDe(p)}/${ROTA[p.produto]}/?${params(p)}` });
+    out.push({ chave: p.produto, nome: UPSELLS[p.produto].nome, url: `${site}/${ROTA[p.produto]}/?${params(p)}` });
   }
   return out;
 }
@@ -98,21 +110,25 @@ async function enviarAcesso(db: Db, p: Pedido) {
   const from = Deno.env.get('EMAIL_FROM') ?? cfg?.from_email;
   if (!key || !from) throw new Error('resend sem configuração');
   const primeiro = String(p.nome).split(/\s+/)[0];
-  const itens = links(p)
-    .map((l) => `<p style="margin:14px 0"><a href="${l.url}" style="display:inline-block;background:#c9a45c;color:#141018;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Abrir: ${l.nome}</a></p>`)
-    .join('');
+  const lista = links(p);
+  // Botão principal: primeiro acesso (criar senha) e dali direto para o produto.
+  const acesso = await linkPrimeiroAcesso(p.email, paginaProduto(MEMBROS_SLUG[lista[0]?.chave] ?? 'mapa-2027-revelacao'));
+  const itens = lista.map((l) => `<li style="margin:6px 0">${l.nome}</li>`).join('');
+  const rapido = lista.map((l) => `<a href="${l.url}" style="color:#bdb3a6">${l.nome}</a>`).join(' · ');
   const html = `<div style="font-family:Georgia,serif;background:#141018;color:#f1e9dc;padding:28px;max-width:560px;margin:auto;border-radius:12px">
 <p style="color:#c9a45c;letter-spacing:.2em;font-size:12px;text-transform:uppercase">${ehIdm(p) ? 'Instituto Despertamente · Mapa 2027' : 'Ano Mestre 2027'}</p>
 <h1 style="font-weight:normal;font-size:26px;margin:12px 0">${primeiro}, seu pagamento foi confirmado ✦</h1>
-<p style="line-height:1.6">Guarde este e-mail: os botões abaixo abrem o seu material sempre que você quiser, no celular ou no computador.</p>
-${itens}
-${blocoAreaMembrosHtml(p.email, await linkPrimeiroAcesso(p.email))}
+<p style="line-height:1.6">O seu material já está na área de membros do Instituto Despertamente, na conta do e-mail <b>${p.email}</b>:</p>
+<ul style="line-height:1.6;padding-left:18px">${itens}</ul>
+<p style="line-height:1.6">No primeiro acesso você cria a sua senha e já cai no seu material. Depois é só entrar em institutodespertamente.com.br/login com este e-mail.</p>
+<p style="margin:20px 0"><a href="${acesso}" style="display:inline-block;background:#c9a45c;color:#141018;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Criar minha senha e acessar</a></p>
+<p style="line-height:1.6;font-size:13px;color:#bdb3a6">Acesso rápido, sem senha: ${rapido}</p>
 <p style="line-height:1.6;font-size:14px;color:#bdb3a6">Valor: R$ ${(p.valor_centavos / 100).toFixed(2).replace('.', ',')} · Pedido ${String(p.id).slice(0, 8)}<br>Garantia de 7 dias: se não fizer sentido pra você, é só responder este e-mail pedindo o reembolso.</p>
 <p style="font-size:12px;color:#8d8476">Instituto Despertamente · Método NPS · Rodrygo Murari</p></div>`;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `mapa2027-${p.id}` },
-    body: JSON.stringify({ from: `Rodrygo Murari · Ano Mestre 2027 <${from}>`, to: [p.email], subject: `Compra concluída: ${primeiro}, seu acesso ao ${nomeProduto(p.produto)}`, html }),
+    body: JSON.stringify({ from: `${ehIdm(p) ? 'Instituto Despertamente' : 'Rodrygo Murari · Ano Mestre 2027'} <${from}>`, to: [p.email], subject: `Compra concluída: ${primeiro}, seu acesso ao ${nomeProduto(p.produto)}`, html }),
   });
   if (!r.ok) throw new Error(`resend ${r.status} ${await r.text()}`);
   await db.from('mapa2027_pedidos').update({ email_enviado_em: new Date().toISOString() }).eq('id', p.id);
@@ -150,20 +166,28 @@ async function baixar(db: Db, pedidoId: string, valorPagoCentavos: number, refer
   return 'baixa';
 }
 
+// Um produto na área de membros por item do pedido (plano, cada bump, ou o
+// upsell), para sempre, com o painel do comprador. O e-mail é o de acesso
+// (enviarAcesso); WhatsApp só uma vez por pedido.
 async function liberarMembros(db: Db, p: Pedido) {
-  const r = await registrarAcessoCompra(db, {
-    origem: 'mapa2027',
-    refId: p.id,
-    email: p.email,
-    nome: p.nome,
-    whatsapp: p.whatsapp,
-    produtoSlug: 'mapa-ano-pessoal-2027',
-    produtoNome: nomeProduto(p.produto),
-    entregas: links(p).map((l) => ({ titulo: l.nome, url: l.url })),
-    enviarEmail: false,
-    enviarWhatsapp: true,
-  });
-  if (!r.ok) console.error('mapa2027 membros', p.id, r.erros);
+  const itens = links(p, SITE_IDM);
+  for (const [i, l] of itens.entries()) {
+    const slug = MEMBROS_SLUG[l.chave];
+    if (!slug) continue;
+    const r = await registrarAcessoCompra(db, {
+      origem: 'mapa2027',
+      refId: p.id,
+      email: p.email,
+      nome: p.nome,
+      whatsapp: p.whatsapp,
+      produtoSlug: slug,
+      produtoNome: l.nome,
+      entregas: [{ titulo: l.nome, url: l.url }],
+      enviarEmail: false,
+      enviarWhatsapp: i === 0,
+    });
+    if (!r.ok) console.error('mapa2027 membros', p.id, slug, r.erros);
+  }
 }
 
 async function conferir(db: Db, p: Pedido) {
@@ -303,7 +327,21 @@ serve(async (req) => {
       const metodo = body?.metodo === 'cartao' ? 'cartao' : 'pix';
       const { data: pai } = await db.from('mapa2027_pedidos').select('*').eq('id', body.pai_id).maybeSingle();
       if (!pai || pai.status !== 'pago' || pai.pai_id) return json({ erro: 'Seu pedido principal ainda não foi confirmado.' }, 409);
-      let { data: filho } = await db.from('mapa2027_pedidos').select('*').eq('pai_id', pai.id).eq('produto', produto).neq('status', 'recusado').maybeSingle();
+      // Não vende o que a pessoa já tem: o Mestre 11 inclui as 7 Esferas e o
+      // Casal; 7 Esferas e 3 Esferas Essenciais são excludentes; Casal não
+      // repete o bump.
+      const esferas = produto === 'mapa-de-vida' || produto === 'mapa-de-vida-esencial';
+      if ((esferas || produto === 'pareja') && pai.produto === 'p') return json({ erro: 'Isso já está incluído no seu Mapa Mestre 11.' }, 409);
+      if (produto === 'pareja' && (pai.bumps ?? []).includes('casal')) return json({ erro: 'Você já tem o Mapa do Casal.' }, 409);
+      if (esferas) {
+        const outro = produto === 'mapa-de-vida' ? 'mapa-de-vida-esencial' : 'mapa-de-vida';
+        const { data: jaTem } = await db.from('mapa2027_pedidos').select('id').eq('pai_id', pai.id).eq('produto', outro).eq('status', 'pago').limit(1);
+        if (jaTem?.length) return json({ erro: 'Você já tem o seu Mapa das Esferas.' }, 409);
+      }
+      // Mais recente primeiro: com dois filhos vivos, maybeSingle() voltava vazio e criava um terceiro.
+      const { data: filhos } = await db.from('mapa2027_pedidos').select('*').eq('pai_id', pai.id).eq('produto', produto).neq('status', 'recusado')
+        .order('criado_em', { ascending: false }).limit(1);
+      let filho = filhos?.[0] ?? null;
       if (filho?.status === 'pago') return json(await resposta(db, filho.id));
       if (filho && filho.metodo === 'pix' && metodo === 'pix' && filho.pix_copia_cola) return json(await resposta(db, filho.id));
       if (!filho) {

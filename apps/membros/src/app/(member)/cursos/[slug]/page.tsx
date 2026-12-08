@@ -5,6 +5,7 @@ import { CheckCircle, Circle, Clock, PlayCircle, FileText, ClipboardList, Info, 
 import { formatDuration } from '@/lib/utils'
 import { DEMO_PRODUCTS, DEMO_MODULES, DEMO_PROGRESS } from '@/lib/demo-data'
 import { CourseTabsClient } from './CourseTabsClient'
+import { PainelEmbed } from '@/components/ui/PainelEmbed'
 import type { ModuleWithLessons, Progress, Product } from '@/types'
 
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
@@ -84,6 +85,50 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const completedLessons = Object.values(progressMap).filter(p => p.completed).length
   const percent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0
   const nextLesson = allLessons.find(l => !progressMap[l.id]?.completed)
+
+  // Produto-painel (Mapa 2027 e extras): sem aulas, o conteúdo é o painel
+  // pessoal gravado na compra. Mostra o painel aqui dentro, no lugar das abas.
+  const painel = isEnrolled && totalLessons === 0 && entregas.length > 0 && product.slug.startsWith('mapa-2027-')
+  if (painel) {
+    const principal = entregas[0]
+    return (
+      <div className="min-h-screen bg-[#0D1638]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-8 pb-20 space-y-5">
+          <div className="flex items-center gap-2 text-xs text-[#606060]">
+            <Link href="/dashboard" className="hover:text-[#f0f0f0] transition-colors">Início</Link>
+            <span>/</span>
+            <Link href="/cursos" className="hover:text-[#f0f0f0] transition-colors">Meus Cursos</Link>
+            <span>/</span>
+            <span className="text-[#a0a0a0] truncate max-w-[200px]">{product.title}</span>
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#f0f0f0] leading-tight">{product.title}</h1>
+              {product.short_description && <p className="mt-1 text-sm text-[#a0a0a0]">{product.short_description}</p>}
+            </div>
+            <a href={principal.url} target="_blank" rel="noopener noreferrer"
+              className="rounded-xl border border-[#FFB800]/30 px-4 py-2 text-xs font-bold text-[#FFB800] hover:bg-[#FFB800]/10 transition-colors">
+              Abrir em tela cheia ↗
+            </a>
+          </div>
+          <PainelEmbed src={principal.url} titulo={product.title} />
+          {entregas.length > 1 && (
+            <ul className="space-y-2">
+              {entregas.slice(1).map(e => (
+                <li key={e.id}>
+                  <a href={e.url} target="_blank" rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-xl border border-white/[0.08] px-4 py-3 text-sm font-semibold text-[#f0f0f0] hover:border-[#FFB800]/40">
+                    <span className="flex items-center gap-2"><FileText className="h-4 w-4 text-[#FFB800]" />{e.titulo}</span>
+                    <span className="text-xs font-bold text-[#FFB800]">Abrir →</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-[#0D1638]">
@@ -178,7 +223,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                   </div>
                 )
               ) : (
-                <Link href="/loja"
+                <Link href={product.checkout_url || '/loja'}
                   className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-[#0D1638] bg-[#FFB800] hover:bg-[#FFC933] transition-colors"
                 >
                   <Lock className="h-4 w-4" /> Garantir acesso

@@ -55,22 +55,30 @@ async function hmacHex(value: string, secret: string) {
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Link de primeiro acesso: não expira, entra e cai na tela de criar senha. */
-export async function linkPrimeiroAcesso(email: string): Promise<string> {
+/**
+ * Link de primeiro acesso: não expira, entra, cai na tela de criar senha e,
+ * depois dela, em `next` (o produto comprado). `next` fica fora da chave e a
+ * área de membros só aceita caminho interno.
+ */
+export async function linkPrimeiroAcesso(email: string, next?: string): Promise<string> {
   const secret = Deno.env.get('AREA_MEMBROS_API_KEY');
   const e = email.trim().toLowerCase();
-  if (!secret) return `${SITE_MEMBROS}/forgot-password?email=${encodeURIComponent(e)}`;
+  if (!secret) return `${SITE_MEMBROS}/forgot-password`;
   const chave = await hmacHex(`entrar-direto:${e}`, secret);
-  return `${SITE_MEMBROS}/api/entrar-direto?email=${encodeURIComponent(e)}&chave=${chave}`;
+  const n = next && next.startsWith('/') && !next.startsWith('//') ? `&next=${encodeURIComponent(next)}` : '';
+  return `${SITE_MEMBROS}/api/entrar-direto?email=${encodeURIComponent(e)}&chave=${chave}${n}`;
 }
+
+/** Página do produto na área de membros. */
+export const paginaProduto = (slug: string) => `/cursos/${slug}`;
 
 const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** Bloco "sua área de membros" para embutir em outro e-mail (ex.: o do Mapa 2027). */
 export function blocoAreaMembrosHtml(email: string, link: string) {
   return `<div style="margin:22px 0;padding:18px;border:1px solid #c9a45c55;border-radius:12px">
-<p style="margin:0 0 8px;font-weight:bold">Sua área de membros</p>
-<p style="margin:0 0 12px;line-height:1.6;font-size:14px">Também deixamos tudo guardado na área de membros do Instituto, com o e-mail <b>${esc(email)}</b>. No primeiro acesso você cria a sua senha:</p>
+<p style="margin:0 0 8px;font-weight:bold">Seu acesso está na área de membros</p>
+<p style="margin:0 0 12px;line-height:1.6;font-size:14px">Tudo o que você comprou fica guardado na área de membros do Instituto, com o e-mail <b>${esc(email)}</b>. No primeiro acesso você cria a sua senha e já cai no seu material:</p>
 <p style="margin:0"><a href="${link}" style="display:inline-block;background:#FFB800;color:#0D1638;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Criar minha senha e entrar</a></p>
 </div>`;
 }
@@ -140,7 +148,7 @@ async function liberarNaArea(row: Db): Promise<string | null> {
 }
 
 async function enviarEmail(db: Db, row: Db): Promise<string | null> {
-  const link = await linkPrimeiroAcesso(row.email);
+  const link = await linkPrimeiroAcesso(row.email, paginaProduto(row.produto_slug));
   try {
     const { data, error } = await db.functions.invoke('email-enviar', {
       body: {

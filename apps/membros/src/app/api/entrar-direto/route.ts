@@ -52,7 +52,11 @@ export async function GET(request: NextRequest) {
   // decide sozinho mandar direto pro hub. (Antes decidia por last_sign_in_at,
   // mas isso e so "ja clicou nesse link alguma vez", nao "tem uma senha que
   // lembra" -- qualquer clique anterior, inclusive de teste, ja destravava.)
-  const destino = '/reset-password'
+  // ?next= (fora da chave, só caminho interno): o produto comprado, para onde
+  // a pessoa vai depois de criar a senha. Pós-compra, 08/12/2026.
+  const nextParam = searchParams.get('next') || ''
+  const next = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : ''
+  const destino = next ? `/reset-password?next=${encodeURIComponent(next)}` : '/reset-password'
 
   const cookieStore = await cookies()
   const supabase = createServerClient(

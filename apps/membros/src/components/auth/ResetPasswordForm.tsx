@@ -10,7 +10,7 @@ import { updatePassword } from '@/lib/actions/auth'
 const inputCls = 'w-full h-12 px-4 rounded-2xl text-[#1a2430] text-[15px] outline-none transition-all'
 const inputStyle = { background: 'rgba(255,255,255,0.85)', border: '1.5px solid rgba(23,36,50,0.1)' }
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({ next }: { next?: string } = {}) {
   const [showPassword, setShowPassword] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -24,6 +24,7 @@ export function ResetPasswordForm() {
     setServerError(null)
     const fd = new FormData()
     fd.append('password', data.password)
+    if (next) fd.append('next', next)
     const result = await updatePassword(fd)
     if (result?.error) {
       setServerError(result.error)

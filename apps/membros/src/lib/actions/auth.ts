@@ -86,5 +86,5 @@ export async function updatePassword(formData: FormData) {
   const { data } = await supabase.auth.getUser()
   if (data.user?.email) await marcarAcessoNoCrm(data.user.email)
 
-  redirect('/dashboard')
+  redirect(safeNext(formData.get('next')))
 }
