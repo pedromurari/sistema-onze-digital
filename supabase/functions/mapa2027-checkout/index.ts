@@ -21,8 +21,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { consultarCobrancaPix, criarCobrancaPix, removerCobrancaPix, type AmbienteEfi } from '../_shared/efi-pix.ts';
 
 const SITE = 'https://mapa.seunumerologo.com.br/2027/br';
-// Versão com a marca do Instituto (idmpsi.com.br/mapa-2027): o front manda utm._site = 'idm'.
-const SITE_IDM = 'https://www.idmpsi.com.br/mapa-2027';
+// Versão com a marca do Instituto (institutodespertamente.com.br/mapa-2027): o front manda utm._site = 'idm'.
+const SITE_IDM = 'https://institutodespertamente.com.br/mapa-2027';
 const ehIdm = (p: Pedido) => p?.utm?._site === 'idm';
 const siteDe = (p: Pedido) => (ehIdm(p) ? SITE_IDM : SITE);
 const AMB: AmbienteEfi = Deno.env.get('MAPA2027_EFI_AMBIENTE') === 'homolog' ? 'homolog' : 'producao';
