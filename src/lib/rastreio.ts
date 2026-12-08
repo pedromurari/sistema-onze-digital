@@ -256,7 +256,7 @@ export function rastrear(evento: string, o: OpcoesEvento = {}) {
 
 // ------------------------------------------------------- medição automática
 
-const PAGINAS_PRODUTO = /^\/(programas|workshop|cicatrizes|dependencia|npa-presencial|jocimara-anjos|comecar|metodo|matricula|inscricao|diva)/;
+const PAGINAS_PRODUTO = /^\/(programas|workshop|curso|cicatrizes|dependencia|npa-presencial|jocimara-anjos|comecar|metodo|matricula|inscricao|diva)/;
 const CHECKOUT = /(sistema\.(?:institutodespertamente|idmpsi)\.com\.br|^)\/(matricula\/|workshop\/[^/]+\/inscricao|inscricao\/|pagar\/|assinar)/;
 
 let marcos = new Set<string>();

@@ -125,22 +125,22 @@ serve(async (req) => {
       if (!i.confirmacao_email_em && i.email) {
         await enviarEmail(i.email, i.nome ?? '', `Inscrição confirmada: ${ed.titulo}`,
           emailHtml(`${nome ? `${nome}, a` : 'A'} sua inscrição está confirmada`, [
-            `Workshop <b>${ed.titulo}</b>.`,
+            `Curso ao vivo <b>${ed.titulo}</b>.`,
             data,
             mapa ? 'Os seus números de 2027 já estão calculados no seu <b>Mapa 7 Esferas</b>. Abra e salve: é com eles que você vai planejar o seu ano no encontro.' : '',
             folha ? `A sua folha de planejamento do 2027 está aqui: <a href="${folha}" style="color:#E8D29A">baixar a folha</a>. Imprima ou deixe aberta no encontro.` : '',
-            grupo ? `Entre agora no grupo do workshop no WhatsApp: é por lá que chegam os avisos e o link da transmissão. <a href="${grupo}" style="color:#E8D29A">Entrar no grupo</a>` : '',
+            grupo ? `Entre agora no grupo da turma no WhatsApp: é por lá que chegam os avisos e o link da transmissão. <a href="${grupo}" style="color:#E8D29A">Entrar no grupo</a>` : '',
             'O link da transmissão chega no dia, por e-mail e WhatsApp.',
           ].filter(Boolean), mapa ? { texto: 'Ver os meus números de 2027', url: mapa } : undefined), i.id);
         carimbo.confirmacao_email_em = agoraIso;
       }
       if (ed.wpp_instancia && !i.confirmacao_wpp_em && i.whatsapp_normalizado) {
         await enviarWpp(ed.wpp_instancia, i.whatsapp_normalizado,
-          `${nome ? `${nome}, a` : 'A'} sua inscrição no workshop *${ed.titulo}* está confirmada.\n\n` +
+          `${nome ? `${nome}, a` : 'A'} sua inscrição no curso *${ed.titulo}* está confirmada.\n\n` +
           `${data}.\n\n` +
           (mapa ? `Os seus números de 2027 já estão calculados. É com eles que você vai planejar o ano no encontro:\n${mapa}\n\n` : '') +
           (folha ? `A sua folha de planejamento (imprima ou deixe aberta no encontro):\n${folha}\n\n` : '') +
-          (grupo ? `Entre agora no grupo do workshop, é por lá que chegam os avisos e o link da transmissão:\n${grupo}\n\n` : '') +
+          (grupo ? `Entre agora no grupo da turma, é por lá que chegam os avisos e o link da transmissão:\n${grupo}\n\n` : '') +
           'O link da transmissão eu mando no dia. Até lá!');
         carimbo.confirmacao_wpp_em = agoraIso;
       }
@@ -148,7 +148,7 @@ serve(async (req) => {
       // 2. Sala VIP --------------------------------------------------------
       if (i.upsell_status === 'pago' && !i.upsell_confirmacao_em) {
         const vip = ed.upsell_nome ?? 'Sala VIP';
-        const corpo = 'Logo depois do workshop, fique na transmissão: a sala fechada abre em seguida. ' +
+        const corpo = 'Logo depois do curso, fique na transmissão: a sala fechada abre em seguida. ' +
           'Os mapas das duas pessoas da sua família você pede respondendo esta mensagem.';
         if (i.email) await enviarEmail(i.email, i.nome ?? '', `${vip} confirmada`, emailHtml(`${vip} confirmada`, [corpo]), i.id);
         if (ed.wpp_instancia && i.whatsapp_normalizado) {
@@ -162,18 +162,18 @@ serve(async (req) => {
       // não manda lembrete em cima dela.
       const confirmadoHaPouco = i.pago_em && agora - new Date(i.pago_em).getTime() < 30 * 60 * 1000;
       if (!i.lembrete_24h_em && falta > 0 && falta <= 24 * HORA && !confirmadoHaPouco) {
-        // Texto do planejamento de 2027 só vale para o workshop do mapa; os
+        // Texto do planejamento de 2027 só vale para o curso do mapa; os
         // outros (Cicatrizes que Curam, 12/2026) recebem um lembrete neutro.
         const corpo = mapa || folha
           ? `${data}. Deixe os seus números de 2027 abertos e separe ${folha ? 'a folha de planejamento impressa (ou aberta na tela)' : 'papel'} e caneta: você sai do encontro com o ano planejado.`
           : `${data}. Separe um lugar tranquilo, onde você possa falar à vontade, e tenha papel e caneta por perto.`;
         if (ed.wpp_instancia && i.whatsapp_normalizado) {
           await enviarWpp(ed.wpp_instancia, i.whatsapp_normalizado,
-            `${nome ? `${nome}, amanhã` : 'Amanhã'} é o nosso workshop *${ed.titulo}*.\n\n${corpo}` + (mapa ? `\n\nOs seus números: ${mapa}` : '') + (folha ? `\n\nA folha: ${folha}` : ''));
+            `${nome ? `${nome}, amanhã` : 'Amanhã'} é o nosso curso *${ed.titulo}*.\n\n${corpo}` + (mapa ? `\n\nOs seus números: ${mapa}` : '') + (folha ? `\n\nA folha: ${folha}` : ''));
         }
         if (i.email) {
           await enviarEmail(i.email, i.nome ?? '', `Amanhã: ${ed.titulo}`,
-            emailHtml('É amanhã', [`Amanhã é o nosso workshop <b>${ed.titulo}</b>.`, corpo,
+            emailHtml('É amanhã', [`Amanhã é o nosso curso <b>${ed.titulo}</b>.`, corpo,
               ...(folha ? [`<a href="${folha}" style="color:#E8D29A">Baixar a folha de planejamento</a>`] : [])],
               mapa ? { texto: 'Ver os meus números de 2027', url: mapa } : undefined), i.id);
         }
@@ -182,10 +182,10 @@ serve(async (req) => {
 
       // 4. Lembrete 2h, com o link -----------------------------------------
       if (!i.lembrete_2h_em && ed.link_transmissao && falta > 0 && falta <= 2 * HORA) {
-        const txt = `Daqui a pouco começa o workshop *${ed.titulo}*. O link é este:\n${ed.link_transmissao}`;
+        const txt = `Daqui a pouco começa o curso *${ed.titulo}*. O link é este:\n${ed.link_transmissao}`;
         if (ed.wpp_instancia && i.whatsapp_normalizado) await enviarWpp(ed.wpp_instancia, i.whatsapp_normalizado, txt);
         if (i.email) await enviarEmail(i.email, i.nome ?? '', `Começa em breve: ${ed.titulo}`,
-          emailHtml('Começa em breve', [`Daqui a pouco começa o workshop <b>${ed.titulo}</b>.`], { texto: 'Entrar na transmissão', url: ed.link_transmissao }), i.id);
+          emailHtml('Começa em breve', [`Daqui a pouco começa o curso <b>${ed.titulo}</b>.`], { texto: 'Entrar na transmissão', url: ed.link_transmissao }), i.id);
         carimbo.lembrete_2h_em = agoraIso;
       }
 

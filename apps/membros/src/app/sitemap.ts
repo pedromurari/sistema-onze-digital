@@ -64,6 +64,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }))
+  // Cursos ao vivo (IDM pelo Brasil Online, 08/12/2026).
+  workshops.push({ url: `${SITE_URL}/curso/psicanalise-descomplicada`, lastModified: agora, changeFrequency: 'weekly', priority: 0.8 })
 
   // lastModified real do post, não a data de hoje: data inflada derruba a
   // confiança do crawler no sitemap inteiro.

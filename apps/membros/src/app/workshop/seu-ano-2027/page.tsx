@@ -5,9 +5,9 @@ import { SeuAno2027Content } from './SeuAno2027Content'
 
 export const metadata = {
   // O layout raiz já acrescenta "| Instituto Despertamente" (template).
-  title: 'Seu Ano 2027 — Workshop online com Rodrygo Murari',
+  title: 'Seu Ano 2027 — Curso online com Rodrygo Murari',
   description:
-    'O seu 2027 não começa em 1º de janeiro. Workshop online ao vivo de numerologia com Rodrygo Murari: o seu Ano Pessoal, o que ele pede e os meses certos para agir. Mapa 7 Esferas incluso.',
+    'O seu 2027 não começa em 1º de janeiro. Curso online ao vivo de numerologia com Rodrygo Murari: o seu Ano Pessoal, o que ele pede e os meses certos para agir. Mapa 7 Esferas incluso.',
   alternates: { canonical: '/workshop/seu-ano-2027' },
   openGraph: {
     url: '/workshop/seu-ano-2027',

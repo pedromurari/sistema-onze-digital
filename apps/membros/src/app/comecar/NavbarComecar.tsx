@@ -39,16 +39,16 @@ const NAV_ITEMS: NavItem[] = [
       { label: 'Ver todos os programas', href: '/programas' },
     ],
   },
-  // Workshops (Pedro, 01/12/2026): um por área. Numerologia no ar; Psicanálise
-  // (Cicatrizes que Curam) com página em lista de espera; Constelação anunciada,
-  // ainda sem data -- quando tiver página, é só pôr o `href` e trocar a etiqueta.
+  // Cursos ao vivo (Pedro, 08/12/2026): sai "Workshops", entra o formato do
+  // IDM pelo Brasil, online (ingresso R$26, 3 horas, grupo da turma). A URL
+  // do Seu Ano continua /workshop/... porque os anúncios apontam para ela.
   {
-    label: 'Workshops',
-    href: '/workshop/seu-ano-2027',
+    label: 'Cursos ao vivo',
+    href: '/curso/psicanalise-descomplicada',
     dropdown: [
-      { label: 'Seu Ano 2027', detalhe: 'Numerologia', etiqueta: '12/12', href: '/workshop/seu-ano-2027' },
-      { label: 'Cicatrizes que Curam', detalhe: 'Psicanálise', etiqueta: 'Lista de espera', href: '/workshop/cicatrizes-que-curam' },
-      { label: 'Constelação Familiar', etiqueta: 'Em breve' },
+      { label: 'Psicanálise Descomplicada', detalhe: 'IDM pelo Brasil Online', etiqueta: '20/12', href: '/curso/psicanalise-descomplicada' },
+      { label: 'Seu Ano 2027', detalhe: 'Numerologia · IDM pelo Brasil Online', etiqueta: '19/12', href: '/workshop/seu-ano-2027' },
+      { label: 'Cicatrizes que Curam', detalhe: 'Psicanálise · com Jocimara Anjos', etiqueta: '16/01', href: '/workshop/cicatrizes-que-curam' },
     ],
   },
   { label: 'Blog', href: '/blog' },

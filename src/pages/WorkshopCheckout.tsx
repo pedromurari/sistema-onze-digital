@@ -47,6 +47,17 @@ const FOLHA = 'https://institutodespertamente.com.br/workshop/folha-seu-ano-2027
  */
 interface Visual { capa: string; alt: string; posicao: string; inclui: string[]; selo: string }
 function visualDe(slug: string, pedeMapa: boolean): Visual {
+  if (slug.startsWith('psicanalise-descomplicada')) {
+    return {
+      capa: CAPA, alt: 'Rodrygo Murari e Jocimara Anjos', posicao: 'center 62%',
+      inclui: [
+        'Curso ao vivo de 3 horas com Rodrygo Murari e Jocimara Anjos',
+        'Material de apoio e certificado de participação',
+        'Grupo da turma no WhatsApp',
+      ],
+      selo: 'IDM pelo Brasil Online',
+    };
+  }
   if (slug.startsWith('cicatrizes')) {
     return {
       capa: 'https://institutodespertamente.com.br/jocimara-anjos.jpg', alt: 'Jocimara Anjos', posicao: 'center 30%',
@@ -61,7 +72,7 @@ function visualDe(slug: string, pedeMapa: boolean): Visual {
   return {
     capa: CAPA, alt: 'Rodrygo Murari', posicao: 'center 62%',
     inclui: [
-      'Workshop ao vivo com Rodrygo Murari para planejar o seu 2027',
+      'Curso ao vivo com Rodrygo Murari para planejar o seu 2027',
       ...(pedeMapa ? ['Os seus números de 2027 calculados na hora (Mapa 7 Esferas)'] : []),
       'Folha de planejamento do ano e gravação por 7 dias',
     ],
@@ -277,12 +288,12 @@ export default function WorkshopCheckout() {
           bump_ativo: true, bump_nome: 'As 11 Datas de Ouro de 2027',
           bump_descricao: 'Os 11 dias do seu 2027 com a energia mais favorável para decidir, assinar, lançar ou começar algo, calculados pela sua data de nascimento. Você recebe a lista junto com os seus números, para marcar na agenda.',
           bump_valor_centavos: 2400,
-          upsell_ativo: true, upsell_nome: 'Sala VIP do Workshop',
-          upsell_descricao: 'Quer ir mais fundo no sábado? Um encontro fechado com o Rodrygo logo depois do workshop.',
+          upsell_ativo: true, upsell_nome: 'Sala VIP do Curso',
+          upsell_descricao: 'Quer ir mais fundo no sábado? Um encontro fechado com o Rodrygo logo depois do curso.',
           upsell_itens: [
-            '30 minutos fechados com o Rodrygo, logo depois do workshop, para as suas perguntas',
+            '30 minutos fechados com o Rodrygo, logo depois do curso, para as suas perguntas',
             'O Mapa 7 Esferas de mais duas pessoas da sua família',
-            'A gravação do workshop para sempre, não só por 7 dias',
+            'A gravação do curso para sempre, não só por 7 dias',
             'O PDF completo das sete esferas',
           ],
           upsell_valor_centavos: 9700,
@@ -451,7 +462,7 @@ export default function WorkshopCheckout() {
       <div className="wck-centro" style={{ textAlign: 'center' }}>
         <div className="wck-selo"><AlertCircle className="h-8 w-8" /></div>
         <h1 className="serif wck-h1">Inscrições fechadas</h1>
-        <p className="wck-muted" style={{ marginTop: 12 }}>Este workshop não está com inscrições abertas no momento.</p>
+        <p className="wck-muted" style={{ marginTop: 12 }}>Esta turma não está com inscrições abertas no momento.</p>
       </div>
       {rodape}
     </div>;
@@ -488,10 +499,10 @@ export default function WorkshopCheckout() {
               <FileDown className="h-4 w-4" /> Baixar a folha de planejamento
             </a>
           </div>}
-          {upsellPago && <p style={{ marginTop: 16 }}>A sua <b>{ed.upsell_nome}</b> está confirmada. Os detalhes chegam junto com o link do workshop.</p>}
+          {upsellPago && <p style={{ marginTop: 16 }}>A sua <b>{ed.upsell_nome}</b> está confirmada. Os detalhes chegam junto com o link do encontro.</p>}
           {ed.grupo_link && (
             <div style={{ marginTop: 20 }}>
-              <p><b>Entre agora no grupo do workshop no WhatsApp.</b> É por lá que chegam os avisos e o link da transmissão.</p>
+              <p><b>Entre agora no grupo da turma no WhatsApp.</b> É por lá que chegam os avisos e o link da transmissão.</p>
               <a className="wck-btn" style={{ marginTop: 12, background: '#25D366', color: '#0b0b0b', boxShadow: 'none' }}
                 href={ed.grupo_link} target="_blank" rel="noopener noreferrer">
                 Entrar no grupo do WhatsApp
@@ -510,7 +521,7 @@ export default function WorkshopCheckout() {
     return <div className="wck">
       {topo}
       <div className="wck-centro">
-        <div className="wck-ok"><CheckCircle2 className="h-4 w-4" /> O seu lugar no workshop está garantido.</div>
+        <div className="wck-ok"><CheckCircle2 className="h-4 w-4" /> O seu lugar está garantido.</div>
         <div className="wck-card" style={{ marginTop: 20 }}>
           <p className="wck-eyebrow" style={{ textAlign: 'center' }}>Antes de fechar esta página</p>
           <h1 className="serif wck-h1" style={{ textAlign: 'center', marginTop: 10 }}>
@@ -540,7 +551,7 @@ export default function WorkshopCheckout() {
           )}
         </div>
         <button type="button" className="wck-link" style={{ marginTop: 20, textDecoration: 'none', color: 'var(--ink-3)' }} onClick={() => setTela('obrigado')}>
-          Não, obrigado. Vou só com o workshop.
+          Não, obrigado. Vou só com o curso.
         </button>
       </div>
       {rodape}
@@ -636,7 +647,7 @@ export default function WorkshopCheckout() {
                     <div className="wck-campo">
                       <label htmlFor="wck-nasc">Nome completo de nascimento</label>
                       <input id="wck-nasc" type="text" placeholder="Exatamente como na certidão" value={nomeNasc} onChange={e => setNomeNasc(e.target.value)} />
-                      <p className="wck-dica">Com o seu nome de registro e a data de nascimento, calculamos o seu Ano Pessoal e os meses de 2027. Você chega ao workshop com os seus números prontos para planejar o ano.</p>
+                      <p className="wck-dica">Com o seu nome de registro e a data de nascimento, calculamos o seu Ano Pessoal e os meses de 2027. Você chega ao curso com os seus números prontos para planejar o ano.</p>
                     </div>
                     <div className="wck-campo">
                       <label>Data de nascimento</label>

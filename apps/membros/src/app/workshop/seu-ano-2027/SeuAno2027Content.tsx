@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Página de vendas do workshop "Seu Ano 2027" com o Rodrygo (30/11/2026).
+ * Página de vendas do curso "Seu Ano 2027" com o Rodrygo (30/11/2026).
  *
  * Segue o mesmo desenho das páginas de produto do site (Psicanálise,
  * Constelação): design system `fds`, menu e rodapé do institucional, faixa
@@ -53,9 +53,9 @@ const CHECKOUT_URL = 'https://sistema.institutodespertamente.com.br/workshop/seu
 const VIDEO_URL = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/workshops/seu-ano-2027-vsl-v2.mp4'
 const VIDEO_POSTER = 'https://pub-da74b2ec5ddf4847a6f20dec2e542925.r2.dev/workshops/seu-ano-2027-vsl-v2-poster.jpg'
 
-const DATA_CURTA = 'Sábado, 12 de dezembro'
+const DATA_CURTA = 'Sábado, 19 de dezembro'
 const HORARIO = '14h às 17h (Brasília)'
-const PRECO = 'R$ 37'
+const PRECO = 'R$ 26'
 
 // Mesmos textos da plataforma Mapa 7 Esferas (TITULOS + a jornada de cada ano).
 const ANOS: Record<number, { titulo: string; jornada: string }> = {
@@ -74,7 +74,7 @@ const ANOS: Record<number, { titulo: string; jornada: string }> = {
 
 /* ── Dados ─────────────────────────────────────────────────────────────── */
 
-const FAIXA_TOPO = ['Workshop online ao vivo', `${DATA_CURTA}, às 14h`, 'Com Rodrygo Murari', 'Mapa 7 Esferas incluso', `Inscrição ${PRECO}`]
+const FAIXA_TOPO = ['Curso online ao vivo', `${DATA_CURTA}, às 14h`, 'Com Rodrygo Murari', 'Mapa 7 Esferas incluso', `Inscrição ${PRECO}`]
 const FAIXA_PRECO = [`${PRECO} no Pix ou no cartão`, 'Mapa 7 Esferas liberado na hora', 'Gravação por 7 dias', 'Garantia de 7 dias']
 const FAIXA_FIM = ['O seu 2027 começa no seu aniversário', `${DATA_CURTA}, 14h`, 'Ao vivo com Rodrygo Murari']
 
@@ -124,7 +124,7 @@ const ROTEIRO: { rotulo: string; icone: typeof Compass; titulo: string; subtitul
 const JORNADA = ['Essência', 'Planejamento', 'Jornada pessoal', 'Calendário']
 
 const INCLUSO = [
-  { icone: Video, titulo: 'Workshop ao vivo', texto: `3h com o Rodrygo Murari. ${DATA_CURTA}, ${HORARIO}.` },
+  { icone: Video, titulo: 'Curso ao vivo', texto: `3h com o Rodrygo Murari. ${DATA_CURTA}, ${HORARIO}.` },
   { icone: Gift, titulo: 'O seu Mapa 7 Esferas', texto: 'Gerado com o seu nome e data de nascimento e liberado na hora da inscrição. Você chega ao encontro com ele aberto.' },
   { icone: PlayCircle, titulo: 'Gravação por 7 dias', texto: 'O encontro inteiro gravado, para rever no seu tempo.' },
   { icone: FileText, titulo: 'Folha de exercícios', texto: 'Para montar o seu plano de 2027 junto com o Rodrygo.' },
@@ -138,7 +138,7 @@ const PARA_QUEM = [
 ]
 
 const FAQ = [
-  { q: 'Preciso entender de numerologia?', a: 'Não. O workshop começa do zero: a conta do Ano Pessoal é feita na tela, passo a passo, e você faz a sua junto.' },
+  { q: 'Preciso entender de numerologia?', a: 'Não. O curso começa do zero: a conta do Ano Pessoal é feita na tela, passo a passo, e você faz a sua junto.' },
   { q: 'Como recebo o meu mapa?', a: 'Na hora: assim que o pagamento é confirmado, a tela já mostra o link do seu mapa, que também chega por e-mail e WhatsApp. Por isso a inscrição pede o seu nome completo de nascimento e a sua data de nascimento.' },
   { q: 'Por que o meu nome completo de nascimento?', a: 'Porque três das sete esferas (Alma, Imagem e Expressão) são calculadas pelas letras do nome com que você foi registrada, não pelo nome que usa hoje.' },
   { q: 'E se eu não puder assistir ao vivo?', a: 'A gravação fica disponível por 7 dias. Mas o ao vivo tem o exercício corrigido no chat, então vale a pena estar.' },
@@ -174,7 +174,7 @@ export function SeuAno2027Content() {
         <div className="fds-wrap relative">
           <Reveal className="text-center">
             <Image src="/despertamente-simbolo-branco.png" alt="Instituto Despertamente" width={48} height={48} className="mx-auto object-contain" />
-            <p className="fds-eyebrow mt-5 block">Workshop online ao vivo · Numerologia</p>
+            <p className="fds-eyebrow mt-5 block">Curso online ao vivo · Numerologia</p>
             <TituloRevelado texto="Seu Ano" destaque="2027" className="fds-display mx-auto mt-4 max-w-5xl" />
             <p className="fds-lead mx-auto mt-5 text-center" style={{ maxWidth: 720 }}>
               O seu 2027 não começa em 1º de janeiro. Começa no dia do seu aniversário. Descubra que ciclo você
@@ -213,7 +213,7 @@ export function SeuAno2027Content() {
                   </li>
                 ))}
               </ul>
-              <p className="fds-meta mt-8">Inscrições até sábado, 12/12, às 12h</p>
+              <p className="fds-meta mt-8">Inscrições até sábado, 19/12, às 12h</p>
             </Reveal>
 
             <Reveal>
@@ -239,7 +239,7 @@ export function SeuAno2027Content() {
       <section className="fds-section">
         <div className="fds-wrap">
           <Reveal>
-            <p className="fds-eyebrow block">O workshop</p>
+            <p className="fds-eyebrow block">O curso</p>
             <h2 className="fds-h2 mt-4 max-w-4xl">
               Seu Ano 2027, <span className="fds-accent">ao vivo</span> com Rodrygo Murari
             </h2>
@@ -289,7 +289,7 @@ export function SeuAno2027Content() {
           <Reveal>
             <p className="fds-eyebrow block">O que você leva</p>
             <h2 className="fds-h2 mt-4 max-w-3xl">
-              Você sai do workshop com <TextoDourado>quatro respostas</TextoDourado>
+              Você sai do curso com <TextoDourado>quatro respostas</TextoDourado>
             </h2>
           </Reveal>
           <div className="mt-16 grid gap-px md:grid-cols-2" style={{ background: 'var(--fds-line)' }}>
@@ -407,7 +407,7 @@ export function SeuAno2027Content() {
               </ul>
             </div>
             <div style={{ background: 'var(--fds-surface)', padding: 'var(--fds-12)' }}>
-              <p className="fds-eyebrow block">O que o workshop não é</p>
+              <p className="fds-eyebrow block">O que o curso não é</p>
               <div className="mt-8 flex items-start gap-3">
                 <X className="mt-1 h-4 w-4 shrink-0" style={{ color: 'var(--fds-ink-4)' }} />
                 <p className="fds-body" style={{ margin: 0 }}>
@@ -427,7 +427,7 @@ export function SeuAno2027Content() {
           <Reveal>
             <p className="fds-eyebrow block">Investimento</p>
             <h2 className="fds-h2 mt-4 max-w-3xl">
-              O seu lugar no <span className="fds-accent">workshop</span>
+              O seu lugar no <span className="fds-accent">curso</span>
             </h2>
           </Reveal>
 
@@ -448,7 +448,7 @@ export function SeuAno2027Content() {
                   Devolvemos o valor, sem precisar explicar.
                 </p>
               </div>
-              <p className="fds-meta mt-6">As inscrições fecham no sábado, 12/12, às 12h.</p>
+              <p className="fds-meta mt-6">As inscrições fecham no sábado, 19/12, às 12h.</p>
             </Reveal>
 
             <Reveal>

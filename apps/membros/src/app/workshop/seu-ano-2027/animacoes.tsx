@@ -380,7 +380,7 @@ export function CicloOrbita({ anos }: { anos: Record<number, { titulo: string; j
             <button key={n} type="button" aria-label={`Ver ano ${n}`} onClick={() => setAtivo(n)} className="h-1.5 rounded-full transition-all" style={{ width: n === ativo ? 28 : 10, background: n === ativo ? '#ffb800' : 'rgba(255,255,255,0.15)' }} />
           ))}
         </div>
-        <p className="fds-small mt-6">Toque num número para ver o ano. No workshop, os nove são explicados um por um.</p>
+        <p className="fds-small mt-6">Toque num número para ver o ano. No curso, os nove são explicados um por um.</p>
       </div>
     </div>
   )
