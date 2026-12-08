@@ -6,10 +6,18 @@ import { BASE, brl, chamar, mensagemRecusa, PixBox, useBrick, useConfig, usePoll
 import { trackPurchase } from "@/lib/track";
 import type { UpsellKey } from "@/lib/upsells";
 
-/** Fluxo pós-compra: prosperidade → (não) número do dinheiro → painel. */
+/**
+ * Fluxo pós-compra (08/12/2026):
+ *   prosperidade (37) → sim: 7 Esferas · não: número do dinheiro (17)
+ *   número do dinheiro → 7 Esferas
+ *   7 Esferas (47) → sim: painel · não: 3 Esferas Essenciais (27) → painel
+ * Quem comprou o Mestre 11 (t=p) já tem as 7 Esferas: pula direto para o painel.
+ * Cada "sim" entra no parâmetro `x`, e o painel mostra o acesso a cada extra comprado.
+ */
+const ESFERAS = "__esferas";
 const PROXIMO: Partial<Record<UpsellKey, { sim: string; nao: string }>> = {
-  prosperidad: { sim: "mapa", nao: "numero-do-dinheiro" },
-  dinero: { sim: "mapa", nao: "mapa" },
+  prosperidad: { sim: ESFERAS, nao: "numero-do-dinheiro" },
+  dinero: { sim: ESFERAS, nao: ESFERAS },
   "mapa-de-vida": { sim: "mapa", nao: "mapa-de-vida-essencial" },
   "mapa-de-vida-esencial": { sim: "mapa", nao: "mapa" },
   pareja: { sim: "mapa", nao: "mapa" },
@@ -26,11 +34,14 @@ export default function UpsellBuy({ k, cta }: { k: UpsellKey; cta: string }) {
   const [enviando, setEnviando] = useState(false);
   const valor = cfg?.upsells[k] ?? 0;
 
-  const ir = (rota: string) => {
+  const [analise, setAnalise] = useState(false);
+  const ir = (rota: string, comprou = false) => {
     const p = new URLSearchParams(q.toString());
-    window.location.href = `${BASE}/${rota}/?${p.toString()}`;
+    if (comprou) p.set("x", [...new Set([...(p.get("x") ?? "").split(",").filter(Boolean), k])].join(","));
+    const destino = rota === ESFERAS ? (p.get("t") === "p" ? "mapa" : "mapa-de-vida") : rota;
+    window.location.href = `${BASE}/${destino}/?${p.toString()}`;
   };
-  const pago = (r: Resp) => { trackPurchase((r.valor_centavos ?? valor) / 100, r.pedido_id ?? filho ?? "", k); ir(PROXIMO[k]?.sim ?? "mapa"); };
+  const pago = (r: Resp) => { trackPurchase((r.valor_centavos ?? valor) / 100, r.pedido_id ?? filho ?? "", k); ir(PROXIMO[k]?.sim ?? "mapa", true); };
 
   async function pagarPix() {
     setErro(""); setEnviando(true); setMetodo("pix");
@@ -53,10 +64,10 @@ export default function UpsellBuy({ k, cta }: { k: UpsellKey; cta: string }) {
       if (r.status === "recusado") { const m = mensagemRecusa(r.status_detail); setErro(m); throw new Error(m); }
       if (r.erro && !r.status) { setErro(r.erro); throw new Error(r.erro); }
       if (r.status === "pago") pago(r);
-      else setErro("Pagamento em análise. O acesso chega no seu e-mail assim que for aprovado.");
+      else { setAnalise(true); setErro("Pagamento em análise pelo banco. Esta tela segue sozinha assim que aprovar."); }
     },
   });
-  usePolling(filho, !!pix, pago);
+  usePolling(filho, !!pix || analise, pago);
 
   if (!pai) return <p className="text-center text-sm text-muted">Link incompleto. Abra pelo e-mail de acesso.</p>;
   return (

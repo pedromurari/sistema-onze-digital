@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { trackPurchase } from "@/lib/track";
 import { COPY, MONTHS, type Lang } from "@/lib/copy";
 import { readingFor } from "@/lib/content";
 import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
@@ -13,7 +11,6 @@ import Link from "next/link";
 
 export default function MapView({ lang }: { lang: Lang }) {
   const q = useSearchParams();
-  useEffect(() => { trackPurchase(19, q.get("order_id") ?? undefined, "mapa"); }, [q]);
   // O checkout devolve no thank-you URL o "custom" que o funil mandou (n, d, f).
   const c = new URLSearchParams(q.get("custom") ?? "");
   const pick = (k: string) => q.get(k) ?? c.get(k) ?? undefined;

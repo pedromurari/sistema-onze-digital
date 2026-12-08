@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>{TRACKING_ON && <script dangerouslySetInnerHTML={{ __html: headScript() }} />}</head>
       <body className="min-h-dvh">
         <div className="no-print site-chrome"><NavbarComecar /></div>
-        <div className="pt-[72px] print:pt-0">{children}</div>
+        <div className="site-main pt-[72px] print:pt-0">{children}</div>
         <div className="no-print site-chrome"><SiteFooter /></div>
         <Consent />
       </body>

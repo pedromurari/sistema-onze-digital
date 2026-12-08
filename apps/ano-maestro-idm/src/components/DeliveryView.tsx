@@ -8,7 +8,6 @@ import { esferas, ESENCIALES } from "@/lib/esferas";
 import EsferaCard from "@/components/EsferaCard";
 import { VIDA } from "@/lib/vida";
 import { UPSELLS, type UpsellKey } from "@/lib/upsells";
-import { trackPurchase } from "@/lib/track";
 import PrintButton from "@/components/PrintButton";
 import Imprint from "@/components/Imprint";
 
@@ -33,8 +32,11 @@ export default function DeliveryView({ kind }: { kind: Kind }) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (u.value) trackPurchase(u.value, q.get("order_id") ?? undefined, kind);
-  }, [q, u.value, kind]);
+    const [d, m] = (q.get("d") ?? c.get("d") ?? "").split("-");
+    const y = q.get("y") ?? c.get("y");
+    if (d && m && y) setBirth(`${y}-${m}-${d}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const couple = kind === "pareja";
   const ok = couple ? !!birth && !!partner : !!birth && name.trim().length > 1;

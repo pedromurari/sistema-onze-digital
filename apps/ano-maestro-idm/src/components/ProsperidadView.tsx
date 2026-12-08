@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MONTHS } from "@/lib/copy";
-import { trackPurchase } from "@/lib/track";
 import PrintButton from "@/components/PrintButton";
 import Imprint from "@/components/Imprint";
 import {
@@ -22,15 +21,11 @@ export default function ProsperidadView({ full }: { full: boolean }) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const [d, m] = (c.get("d") ?? "").split("-");
-    const y = c.get("y");
+    const [d, m] = (q.get("d") ?? c.get("d") ?? "").split("-");
+    const y = q.get("y") ?? c.get("y");
     if (d && m && y) setBirth(`${y}-${m}-${d}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    trackPurchase(full ? 27 : 12, q.get("order_id") ?? undefined, full ? "prosperidad" : "dinero");
-  }, [q, full]);
 
   const ok = name.trim().split(/\s+/).length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(birth);
   const [y, m, d] = birth.split("-").map(Number);

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { trackPurchase } from "@/lib/track";
+import { BASE } from "@/lib/pay";
 import { MONTHS } from "@/lib/copy";
 import { readingFor } from "@/lib/content";
 import { goldenDates, isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
@@ -43,13 +43,39 @@ export default function Panel() {
   const birth = { day: dd || 0, month: mm || 0 };
   const valid = isValidBirth(birth);
 
-  useEffect(() => {
-    const price = TIERS.find((t) => t.key === tier)?.price ?? 19;
-    trackPurchase(price, q.get("order_id") ?? undefined, "mapa");
-  }, [q, tier]);
-
   if (!valid) return <BirthGate />;
   return <Dashboard name={name} birth={birth} year={yy} tier={tier} demo={demo} rawN={pick("n")} rawD={pick("d")} from={q.get("de")?.slice(0, 30) ?? ""} />;
+}
+
+/** Extras comprados no checkout (bumps) e no pós-compra (upsells), vindos no parâmetro `x`. */
+const EXTRAS: Record<string, { nome: string; rota: string }> = {
+  planner: { nome: "Planner 2027 para imprimir", rota: "planner/acesso" },
+  casal: { nome: "Mapa do Casal 2027", rota: "casal/acesso" },
+  pareja: { nome: "Mapa do Casal 2027", rota: "casal/acesso" },
+  prosperidad: { nome: "Mapa da Prosperidade 2027", rota: "prosperidade/acesso" },
+  dinero: { nome: "Seu Número do Dinheiro 2027", rota: "numero-do-dinheiro/acesso" },
+  "mapa-de-vida": { nome: "Mapa das 7 Esferas", rota: "mapa-de-vida/acesso" },
+  "mapa-de-vida-esencial": { nome: "3 Esferas Essenciais", rota: "mapa-de-vida-essencial/acesso" },
+};
+function Extras() {
+  const q = useSearchParams();
+  const itens = [...new Set((q.get("x") ?? "").split(","))].filter((k) => EXTRAS[k]);
+  if (!itens.length) return null;
+  const p = new URLSearchParams();
+  for (const k of ["n", "d", "y", "pedido", "t"]) { const v = q.get(k); if (v) p.set(k, v); }
+  return (
+    <section className="no-print card mb-6 border-gold/40 p-5">
+      <p className="label">Compra confirmada · seus extras</p>
+      <p className="mt-1 text-sm text-muted">Também ficam no e-mail de acesso. Toque para abrir.</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {itens.map((k) => (
+          <a key={k} href={`${BASE}/${EXTRAS[k].rota}/?${p.toString()}`} className="flex items-center justify-between gap-3 rounded border border-gold/40 bg-gold/5 px-4 py-3 text-sm hover:bg-gold/10">
+            <span>{EXTRAS[k].nome}</span><span className="text-gold">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 /** Fallback when the link lost the birth date: ask it again and reload with it. */
@@ -114,6 +140,7 @@ function Dashboard({ name, birth, year, tier, demo, rawN, rawD, from }: {
     <main lang="pt-BR" className="mx-auto max-w-2xl px-4 pb-16 pt-6">
       {from && <p className="no-print card mb-6 border-gold/40 px-4 py-3 text-center text-sm text-gold-2">🎁 Um presente de {from} para você</p>}
       {demo && <p className="no-print card mb-6 border-gold/40 px-4 py-3 text-center text-sm text-gold-2">Visualização de demonstração (sem pagamento).</p>}
+      <Extras />
 
       <header className="card relative overflow-hidden p-5">
         <div className="absolute -right-10 -top-10 size-40 rounded-full bg-gold/10 blur-2xl" />
