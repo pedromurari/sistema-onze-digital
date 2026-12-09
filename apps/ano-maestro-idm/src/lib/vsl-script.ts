@@ -10,8 +10,8 @@ export type SegId =
   | "ano1" | "ano2" | "ano3" | "ano4" | "ano5" | "ano6" | "ano7" | "ano8" | "ano9"
   | "ponte" | "painel" | "oferta";
 
-/** Troque para true quando os áudios do Rodrygo estiverem em public/vsl/audio/<id>.mp3. */
-export const VOICE_READY = false;
+/** Áudios em public/vsl/audio/<id>.mp3: voz clonada do Rodrygo (ElevenLabs), gerados por idm-motion/tools/eleven_vsl.py. */
+export const VOICE_READY = true;
 
 export const SCRIPT: Record<SegId, string> = {
   saudacao:
