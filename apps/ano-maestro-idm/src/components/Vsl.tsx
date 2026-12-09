@@ -289,10 +289,11 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     return () => window.removeEventListener("vsl-som-barrado", f);
   }, []);
   useEffect(() => {
-    const evs = ["click", "touchend", "pointerup", "keydown"] as const;
-    let tentando = false;
+    // Sem "touchend": no navegador do Instagram (Android) ele nunca vale como gesto e, por chegar
+    // primeiro, ocupava a tentativa e o pointerup/click (que valem) eram ignorados. Testado 09/12.
+    const evs = ["pointerup", "click", "keydown"] as const;
     const onToque = (e: Event) => {
-      if (destravado.current || tentando) return;
+      if (destravado.current) return;
       if ((e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return; // o botão chama unmute()
       const v = voice.current;
       if (!v) return;
@@ -302,9 +303,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
       if (doInicio && !v.getAttribute("src")?.includes("saudacao")) v.src = `${BASE}/vsl/audio/saudacao.mp3`;
       if (!doInicio && ( !v.getAttribute("src") || v.ended)) return;
       v.muted = false;
-      tentando = true;
       v.play().then(() => {
-        tentando = false;
         destravado.current = true;
         if (doInicio) doComeco(v); // som liberado: a fala recomeça do início
         vozBarrada.current = false;
@@ -314,7 +313,6 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
         if (st === "cover") go("saudacao");
         rastrear("vsl_som", { rotulo: st, meta: { como: "toque_ok", evento: e.type } });
       }).catch((err) => {
-        tentando = false;
         erroAudio(`toque:${e.type}`, v, err);
         // não valeu como gesto: volta a tocar mudo com legenda e espera o próximo toque
         v.muted = true;
