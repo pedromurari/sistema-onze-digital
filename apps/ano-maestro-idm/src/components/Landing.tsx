@@ -32,6 +32,9 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const [year, setYear] = useState("");
   const [phase, setPhase] = useState<"form" | "calc" | "done">("form");
   const [classic, setClassic] = useState(false);
+  // Página focada no vídeo: o resto só aparece quando o vídeo chega na oferta (ou quem pula o vídeo).
+  const [vslOferta, setVslOferta] = useState(false);
+  const unlocked = classic || vslOferta;
   const fromVsl = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const calcRef = useRef<HTMLDivElement>(null);
@@ -96,8 +99,9 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
       <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
         <HeroBackdrop />
-        <div className={`wrap relative grid grid-cols-1 items-center gap-10 md:py-20 ${classic ? "py-12 md:grid-cols-[1.15fr_1fr]" : "pb-12 pt-4 md:grid-cols-[1fr_1.15fr]"}`}>
-          <div className="rise">
+        <div className={`wrap relative grid grid-cols-1 items-center gap-10 ${classic ? "py-12 md:grid-cols-[1.15fr_1fr] md:py-20" : "pb-8 pt-4 md:py-10"}`}>
+          {/* Com o vídeo, o texto do topo não aparece: depois da oferta, o mapa da pessoa vem logo abaixo. */}
+          {classic && <div className="rise">
             <p className="hidden items-center gap-2 rounded-full border border-gold/30 sm:inline-flex bg-gold/5 px-3 py-1 text-xs text-gold-2"><span className="live-dot" /> 2027 é ano universal 11, o número mestre</p>
             <p className="label sm:mt-5">Instituto Despertamente · Numerologia NPS</p>
             <h1 className="display mt-5 text-[2.5rem] leading-[1.04] sm:text-6xl">
@@ -112,11 +116,16 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
               ))}
             </ul>
             <div className="hidden md:block"><Countdown /></div>
-          </div>
+          </div>}
 
           {!classic ? (
             <div id="calc" ref={calcRef} className="relative order-first scroll-mt-24">
-              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => setClassic(true)} />
+              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => setClassic(true)} onOferta={() => setVslOferta(true)} />
+              {vslOferta && phase === "done" && (
+                <button type="button" onClick={() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rise mx-auto mt-4 block text-sm text-gold underline underline-offset-4">
+                  ↓ O seu mapa grátis está logo abaixo
+                </button>
+              )}
             </div>
           ) : (
           <div id="calc" ref={calcRef} className="card relative scroll-mt-24 bg-night p-6 shadow-[0_30px_80px_-30px_rgba(255,184,0,.35)] sm:p-8" style={{ borderColor: "rgba(255,184,0,.45)" }}>
@@ -151,6 +160,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </div>
       </section>
 
+      {unlocked && (<>
       <TurmasMarquee />
 
       {/* ── 2. RESULTADO ────────────────────────────────────────────── */}
@@ -381,6 +391,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       </section>
 
       <StickyCta done={phase === "done"} />
+      </>)}
     </main>
   );
 }

@@ -97,11 +97,13 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
   return { tl, wi, line };
 }
 
-export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
+export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
   teaser: Teaser;
   onResult: (r: VslResult) => void;
   onBuy: (t: Tier) => void;
   onSkip: () => void;
+  /** O vídeo chegou na oferta: a página por baixo destrava. */
+  onOferta?: () => void;
 }) {
   const [step, setStep] = useState<Step>("cover");
   const [name, setName] = useState("");
@@ -138,6 +140,17 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
   }, [muted]);
 
   const go = useCallback((s: Step) => { setStep(s); track(s); }, []);
+
+  // Gancho (09/12): a pergunta do nome aparece junto com a saudação, desde o 1º segundo,
+  // em vez de esperar os ~15s da fala. Quem responde já pula para a data.
+  const askEarly = step === "saudacao" || step === "askName";
+  const viuNome = useRef(false);
+  const onOfertaRef = useRef(onOferta);
+  useEffect(() => { onOfertaRef.current = onOferta; }, [onOferta]);
+  useEffect(() => {
+    if (step === "saudacao" && !viuNome.current) { viuNome.current = true; track("askName"); }
+    if (step === "oferta" || step === "fim") onOfertaRef.current?.();
+  }, [step]);
   const next = useCallback(() => go(ORDER[ORDER.indexOf(step) + 1] ?? "fim"), [step, go]);
 
   const segId: SegId | null =
@@ -291,14 +304,14 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
         <p key={firstName} className="rise absolute inset-x-0 top-[4.6rem] z-20 text-center display text-2xl text-white/90">{firstName}</p>
       )}
 
-      {needsTap && step === "saudacao" && (
+      {needsTap && step === "saudacao" && !askEarly && (
         <button type="button" data-unmute onClick={unmute} className="vsl-play absolute left-1/2 top-[63%] z-40 flex whitespace-nowrap -translate-x-1/2 items-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-bold text-night shadow-2xl">
           <span className="text-lg">🔊</span> Toque para ouvir o Rodrygo
         </button>
       )}
 
       {/* barrinhas de música: sempre passando enquanto o vídeo roda */}
-      {step !== "cover" && step !== "fim" && step !== "painel" && step !== "oferta" && <Equalizer />}
+      {step !== "cover" && step !== "fim" && step !== "painel" && step !== "oferta" && !askEarly && <Equalizer />}
 
       {/* centro da cena */}
       <div className="absolute inset-0 z-10 grid place-items-center px-6">
@@ -312,7 +325,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
             <p className="mt-1 text-xs text-white/45">2 minutos · o vídeo calcula o seu número</p>
           </div>
         )}
-        {(step === "saudacao" || step === "askName") && <Orb label="Rodrygo Murari" sub="Instituto Despertamente" />}
+        {askEarly && <HookScene />}
         {(step === "data" || step === "askDate") && <BirthdayRing />}
         {step === "conta" && dateOk && <CalcScene birth={birth} refYear={cycle!.refYear} onDone={onCalcDone} />}
         {(step === "rev" || step === "ponte") && py > 0 && yearInfo && (
@@ -326,10 +339,10 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
       </div>
 
       {/* batidas: cartões que entram conforme a fala */}
-      {segId && seg.tl && (step === "saudacao" || step === "data") && <Beats seg={segId} tl={seg.tl} wi={seg.wi} />}
+      {segId && seg.tl && step === "data" && <Beats seg={segId} tl={seg.tl} wi={seg.wi} />}
 
       {/* legenda */}
-      {seg.tl && seg.line && step !== "oferta" && (
+      {seg.tl && seg.line && step !== "oferta" && !askEarly && (
         <div className="absolute inset-x-0 bottom-16 z-20 px-5 text-center">
           <p className="vsl-cap mx-auto max-w-[22ch] text-[1.35rem] font-extrabold leading-snug">
             {seg.line.map((i) => (
@@ -345,9 +358,9 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
       )}
 
       {/* perguntas por cima da cena */}
-      {step === "askName" && (
-        <Ask title="Qual é o seu nome completo?" hint="Do jeito que está na sua certidão de nascimento.">
-          <input autoFocus className="field" placeholder="Ex.: Ana Maria Souza" value={name} maxLength={60}
+      {askEarly && (
+        <Ask compact title="Qual é o seu nome completo?" hint="Do jeito que está na sua certidão de nascimento.">
+          <input autoFocus={step === "askName"} className="field" placeholder="Ex.: Ana Maria Souza" value={name} maxLength={60}
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submitName()} />
           <button type="button" className={`btn mt-3 w-full ${firstName ? "btn-pulse" : ""}`} disabled={!firstName} onClick={submitName}>Continuar</button>
         </Ask>
@@ -377,7 +390,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
         {step !== "cover" && (
           <div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-gold transition-all duration-700" style={{ width: `${progress * 100}%` }} /></div>
         )}
-        {(step === "cover" || step === "askName" || step === "askDate") && (
+        {(step === "cover" || askEarly || step === "askDate") && (
           <button type="button" onClick={() => { rastrear("vsl_pulou", { rotulo: step }); music.current?.pause(); onSkip(); }} className="mt-2 w-full text-center text-xs text-white/45 underline underline-offset-2">
             Prefiro calcular sem o vídeo
           </button>
@@ -387,10 +400,10 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
   );
 }
 
-function Ask({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+function Ask({ title, hint, children, compact }: { title: string; hint: string; children: React.ReactNode; compact?: boolean }) {
   return (
-    <div className="rise absolute inset-x-3 bottom-12 z-30 rounded-xl border border-gold/40 bg-night/95 p-4 backdrop-blur">
-      <p className="display text-2xl leading-tight">{title}</p>
+    <div className={`rise absolute inset-x-3 bottom-12 z-30 rounded-xl border border-gold/40 bg-night/95 backdrop-blur ${compact ? "p-3.5" : "p-4"}`}>
+      <p className={`display leading-tight ${compact ? "text-xl" : "text-2xl"}`}>{title}</p>
       <p className="mb-3 mt-1 text-xs text-muted">{hint}</p>
       {children}
     </div>
@@ -413,21 +426,22 @@ function StageBackdrop({ step, py }: { step: Step; py: number }) {
   );
 }
 
-function Orb({ label, sub }: { label: string; sub: string }) {
+/** Abertura: funciona sem som. Promessa em texto grande + o Rodrygo pequeno, e a pergunta do nome logo abaixo. */
+function HookScene() {
   return (
-    <div className="-mt-24 text-center">
-      <div className="relative mx-auto size-40">
-        <div className="glow absolute -inset-6 rounded-full" />
-        <div className="absolute inset-0 overflow-hidden rounded-full border-2 border-gold/60">
+    <div className="absolute inset-x-0 top-11 px-5 text-center">
+      <div className="mx-auto flex w-fit items-center gap-2.5 rounded-full border border-gold/30 bg-black/40 py-1 pl-1 pr-3.5">
+        <span className="vsl-wave-ring relative block size-9 overflow-hidden rounded-full border border-gold/60">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${BASE}/idm/rodrygo-seu-ano-2027.jpg`} alt="Rodrygo Murari" className="size-full object-cover" />
-        </div>
-        <span className="vsl-wave absolute -bottom-1 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-night/90 px-3 py-1.5">
-          {[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ animationDelay: `${i * 0.11}s`, animationDuration: `${0.6 + (i % 3) * 0.2}s` }} />)}
+        </span>
+        <span className="text-left leading-tight">
+          <span className="block text-sm font-bold">Rodrygo Murari</span>
+          <span className="block text-[0.6rem] uppercase tracking-[0.18em] text-muted">Instituto Despertamente</span>
         </span>
       </div>
-      <p className="mt-5 display text-2xl">{label}</p>
-      <p className="text-xs uppercase tracking-[0.2em] text-muted">{sub}</p>
+      <p className="rise mt-4 display text-[1.7rem] leading-[1.1]">O seu 2027<br /><span className="text-gold">não começa em janeiro.</span></p>
+      <p className="rise mt-2 text-sm leading-snug text-white/80">Começa no seu aniversário. Descubra agora, grátis, o número do seu ano.</p>
     </div>
   );
 }
