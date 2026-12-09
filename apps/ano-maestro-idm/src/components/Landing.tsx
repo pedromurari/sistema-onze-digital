@@ -606,11 +606,14 @@ function Compare({ onBuy, ready }: { onBuy: (t: TierInfo) => void; ready: boolea
         <table className="w-full table-fixed text-sm">
           <thead>
             <tr className="border-b border-line">
-              <th className="w-[40%] p-3 text-left font-normal text-muted" />
+              <th className="w-[34%] p-3 text-left font-normal text-muted sm:w-[40%]" />
               {TIERS.map((t, i) => (
-                <th key={t.key} className={`px-1 py-3 text-center ${i === 1 ? "bg-gold/10" : ""}`}>
-                  <span className="display block text-base leading-tight">{t.name}</span>
-                  <span className="display text-xl text-gold">R${t.price}</span>
+                <th key={t.key} className={`px-1 pb-3 pt-4 text-center align-bottom ${i === 1 ? "bg-gold/10" : ""}`}>
+                  <span className="block text-[11px] font-bold uppercase leading-tight tracking-wide text-paper sm:hidden">
+                    {t.name === "Calendário de Ouro" ? <>Calendário<br />de Ouro</> : t.name}
+                  </span>
+                  <span className="display hidden text-base leading-tight sm:block">{t.name}</span>
+                  <span className="display mt-1 block text-lg text-gold sm:text-xl">R${t.price}</span>
                 </th>
               ))}
             </tr>
