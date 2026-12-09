@@ -297,3 +297,14 @@ body {
 /* Clique do cursor da demonstração do painel */
 .click-ring { opacity: 0; animation: click-ring .5s ease-out; }
 @keyframes click-ring { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(1.8); } }
+
+/* ── VSL interativa ─────────────────────────────────────────── */
+.vsl-play { box-shadow: 0 0 0 0 rgba(255, 184, 0, 0.55); animation: vsl-ring 1.8s ease-out infinite; }
+@keyframes vsl-ring { 0% { box-shadow: 0 0 0 0 rgba(255, 184, 0, 0.55); } 100% { box-shadow: 0 0 0 26px rgba(255, 184, 0, 0); } }
+.vsl-drift { animation: vsl-drift 14s ease-in-out infinite; }
+@keyframes vsl-drift { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(-22px); opacity: 1; } }
+.vsl-wave i { display: block; width: 3px; height: 12px; border-radius: 2px; background: var(--gold); animation: vsl-wave 0.9s ease-in-out infinite; }
+@keyframes vsl-wave { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.vsl-cap { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85); }
+@media (prefers-reduced-motion: reduce) { .vsl-play, .vsl-drift, .vsl-wave i { animation: none; } }
+.vsl-date .field { padding-inline: 0.5rem; font-size: 0.95rem; }

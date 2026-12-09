@@ -7,6 +7,7 @@ import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 import { bestMonth, GUARANTEE_DAYS, TIERS, type Tier, type TierInfo } from "@/lib/offer";
 import { ESF } from "@/lib/esferas";
 import PanelDemo from "@/components/PanelDemo";
+import Vsl, { type VslResult } from "@/components/Vsl";
 import type { Teaser } from "@/components/Funnel";
 
 /*
@@ -29,6 +30,8 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [phase, setPhase] = useState<"form" | "calc" | "done">("form");
+  const [classic, setClassic] = useState(false);
+  const fromVsl = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const calcRef = useRef<HTMLDivElement>(null);
 
@@ -45,6 +48,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
     setDay(String(Number(d)));
     setMonth(String(Number(m)));
     setPhase("done");
+    setClassic(true);
   }, []);
 
   useEffect(() => {
@@ -54,8 +58,18 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   }, [phase]);
 
   useEffect(() => {
-    if (phase === "done") resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (phase === "done" && !fromVsl.current) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [phase]);
+
+  const onVslResult = (r: VslResult) => {
+    fromVsl.current = true;
+    setName(r.name.slice(0, 40));
+    setDay(String(r.day));
+    setMonth(String(r.month));
+    setYear(r.year ? String(r.year) : "");
+    setPhase("done");
+    trackLead();
+  };
 
   const toCalc = () => calcRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
 
@@ -98,6 +112,11 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
             <div className="hidden md:block"><Countdown /></div>
           </div>
 
+          {!classic ? (
+            <div id="calc" ref={calcRef} className="relative scroll-mt-24">
+              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => setClassic(true)} />
+            </div>
+          ) : (
           <div id="calc" ref={calcRef} className="card relative scroll-mt-24 bg-night p-6 shadow-[0_30px_80px_-30px_rgba(255,184,0,.35)] sm:p-8" style={{ borderColor: "rgba(255,184,0,.45)" }}>
             <p className="label">Seu Ano Pessoal 2027</p>
             <p className="display mt-2 text-2xl">Descubra em que ciclo você entra</p>
@@ -126,6 +145,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
             <p className="mt-3 text-xs text-muted">Sem e-mail e sem cadastro. Seus dados não saem do seu navegador.</p>
             <div className="md:hidden"><Countdown /></div>
           </div>
+          )}
         </div>
       </section>
 
