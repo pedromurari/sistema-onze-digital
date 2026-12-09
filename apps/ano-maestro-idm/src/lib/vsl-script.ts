@@ -15,9 +15,9 @@ export const VOICE_READY = true;
 
 export const SCRIPT: Record<SegId, string> = {
   saudacao:
-    "Olá, seja muito bem-vindo. Eu sou o Rodrygo Murari, do Instituto Despertamente. Em poucos minutos eu vou calcular com você o número do ano que você está vivendo agora. E a gente começa por quem você é. Escreve aqui embaixo o seu nome completo, do jeito que está na sua certidão de nascimento.",
+    "O seu ano novo não começa no Réveillon. Começa no dia do seu aniversário, e é por isso que tanta meta morre em março. Eu sou o Rodrygo Murari, do Instituto Despertamente, e agora eu vou calcular com você o número do ano que você está vivendo. Escreve aqui embaixo o seu nome completo, do jeito que está na sua certidão de nascimento.",
   data:
-    "Obrigado. O seu nome guarda a sua essência, e a gente vai usar ele no seu mapa. Mas o que mostra o tema do seu ano é outra coisa: o dia e o mês em que você nasceu. Na numerologia, o seu ano novo não começa no Réveillon. Ele começa no dia do seu aniversário. Coloca aqui embaixo a sua data de nascimento, que eu faço a conta com você agora.",
+    "Obrigado. O seu nome guarda a sua essência, e ele entra no seu mapa. Mas o tema do seu ano vem da sua data: o dia e o mês em que você nasceu. Coloca aqui embaixo a sua data de nascimento, que eu faço a conta com você agora.",
   conta:
     "Olha a conta acontecendo. O dia em que você nasceu, mais o mês, mais o ano do seu último aniversário, somando até chegar num número só. Não é adivinhação, é matemática. E o seu número é…",
   ano1:
@@ -85,8 +85,8 @@ export function timeline(text: string, total?: number): Timeline {
  * da cena. Assim nunca fica só a legenda passando.
  */
 export const BEATS: Partial<Record<SegId, [string, string, string][]>> = {
-  saudacao: [["Instituto", "🏛️", "Instituto Despertamente"], ["calcular", "🔢", "Método NPS"], ["nome", "✍️", "Seu nome completo"]],
-  data: [["essência", "✨", "Nome = essência"], ["mês", "📅", "Dia + mês"], ["Réveillon.", "🎆", "Não é o Réveillon"], ["aniversário.", "🎂", "É o seu aniversário"]],
+  saudacao: [["Réveillon.", "🎆", "Não é o Réveillon"], ["aniversário,", "🎂", "É o seu aniversário"], ["Instituto", "🏛️", "Instituto Despertamente"], ["calcular", "🔢", "Método NPS"], ["nome", "✍️", "Seu nome completo"]],
+  data: [["essência,", "✨", "Nome = essência"], ["mês", "📅", "Dia + mês"], ["nasceu.", "🎂", "A sua data"]],
   conta: [["matemática.", "🧮", "Matemática, não adivinhação"]],
   ano1: [["começos.", "🌱", "Novos começos"], ["plantar", "🧭", "Define 9 anos"], ["frente,", "🚀", "Tome a frente"], ["errado", "⚠️", "Mês certo importa"]],
   ano2: [["parceria", "🤝", "Parceria"], ["paciência.", "⏳", "Paciência"], ["gente", "👥", "Construir junto"], ["colhe.", "🌾", "Quem espera colhe"]],
