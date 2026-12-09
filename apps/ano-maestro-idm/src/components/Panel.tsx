@@ -49,10 +49,12 @@ export default function Panel() {
   if (itens === undefined) return <Carregando />;
   if (itens === null) return <SemAcesso />;
   if (!valid) return <BirthGate />;
-  return <Dashboard name={name} birth={birth} year={yy} tier={tier} demo={demo} rawN={pick("n")} rawD={pick("d")} from={q.get("de")?.slice(0, 30) ?? ""} />;
+  // Extras (bumps e upsells) vêm do pedido pago; o `x` da URL só vale na prévia.
+  const extras = previa ? (q.get("x") ?? "").split(",") : itens;
+  return <Dashboard name={name} birth={birth} year={yy} tier={tier} demo={demo} rawN={pick("n")} rawD={pick("d")} from={q.get("de")?.slice(0, 30) ?? ""} extras={extras} />;
 }
 
-/** Extras comprados no checkout (bumps) e no pós-compra (upsells), vindos no parâmetro `x`. */
+/** Extras comprados no checkout (bumps) e no pós-compra (upsells), vindos do pedido pago. */
 const EXTRAS: Record<string, { nome: string; rota: string }> = {
   planner: { nome: "Planner 2027 para imprimir", rota: "planner/acesso" },
   casal: { nome: "Mapa do Casal 2027", rota: "casal/acesso" },
@@ -62,9 +64,10 @@ const EXTRAS: Record<string, { nome: string; rota: string }> = {
   "mapa-de-vida": { nome: "Mapa das 7 Esferas", rota: "mapa-de-vida/acesso" },
   "mapa-de-vida-esencial": { nome: "3 Esferas Essenciais", rota: "mapa-de-vida-essencial/acesso" },
 };
-function Extras() {
+function Extras({ comprados }: { comprados: string[] }) {
   const q = useSearchParams();
-  const itens = [...new Set((q.get("x") ?? "").split(","))].filter((k) => EXTRAS[k]);
+  // casal (bump) e pareja (upsell) abrem a mesma tela: mostra uma vez só.
+  const itens = [...new Set(comprados.map((k) => (k === "pareja" ? "casal" : k)))].filter((k) => EXTRAS[k]);
   if (!itens.length) return null;
   const p = new URLSearchParams();
   for (const k of ["n", "d", "y", "pedido", "t"]) { const v = q.get(k); if (v) p.set(k, v); }
@@ -118,8 +121,8 @@ function BirthGate() {
   );
 }
 
-function Dashboard({ name, birth, year, tier, demo, rawN, rawD, from }: {
-  name: string; birth: { day: number; month: number }; year?: number; tier: Tier; demo: boolean; rawN: string; rawD: string; from: string;
+function Dashboard({ name, birth, year, tier, demo, rawN, rawD, from, extras }: {
+  name: string; birth: { day: number; month: number }; year?: number; tier: Tier; demo: boolean; rawN: string; rawD: string; from: string; extras: string[];
 }) {
   const r = readingFor("pt");
   const py = personalYear(birth).number;
@@ -145,7 +148,7 @@ function Dashboard({ name, birth, year, tier, demo, rawN, rawD, from }: {
     <main lang="pt-BR" className="mx-auto max-w-2xl px-4 pb-16 pt-6">
       {from && <p className="no-print card mb-6 border-gold/40 px-4 py-3 text-center text-sm text-gold-2">🎁 Um presente de {from} para você</p>}
       {demo && <p className="no-print card mb-6 border-gold/40 px-4 py-3 text-center text-sm text-gold-2">Visualização de demonstração (sem pagamento).</p>}
-      <Extras />
+      <Extras comprados={extras} />
 
       <header className="card relative overflow-hidden p-5">
         <div className="absolute -right-10 -top-10 size-40 rounded-full bg-gold/10 blur-2xl" />

@@ -11,6 +11,8 @@
  *   status  -- a tela consulta enquanto espera; consulta Efí/MP direto e dá baixa
  *   varrer  -- cron: confere Pix/cartões pendentes das últimas 48h (não depende de webhook)
  *   mp      -- notificação do Mercado Pago (o corpo nunca é fato: consulta a API)
+ *   entrar  -- acesso ao painel só com o e-mail (09/12/2026): devolve os pedidos
+ *              PAGOS desse e-mail (plano + bumps + upsells), com limite por IP
  *
  * Travas: nunca dois Pix vivos por pedido (txid fixo `mb` + uuid, PUT idempotente);
  * baixa só com valor igual ao gravado; UPDATE com filtro de status (corrida não paga 2x);
@@ -36,6 +38,13 @@ const cors = {
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 const texto = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+async function sha256(t: string) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+const ipDe = (req: Request) => req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') ||
+  req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'sem-ip';
 const uuidOk = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
 
 // ── Catálogo (centavos) ─────────────────────────────────────────────────
@@ -318,6 +327,37 @@ serve(async (req) => {
       const { data: semEmail } = await db.from('mapa2027_pedidos').select('*').eq('status', 'pago').is('email_enviado_em', null).gt('pago_em', desde).limit(20);
       for (const p of semEmail ?? []) { try { await enviarAcesso(db, p); } catch (e) { console.error('mapa2027 reenvio', (e as Error).message); } }
       return json({ ok: true, pendentes: pend?.length ?? 0 });
+    }
+
+    if (acao === 'entrar') {
+      // Acesso só com o e-mail, sem senha (pedido do Pedro, 09/12/2026). Mesmo
+      // limitador do Pedagógico (ped_registrar_tentativa: N por hora por chave).
+      // Sem compra paga: resposta genérica, igual para e-mail inexistente,
+      // pendente ou recusado. Devolve só o necessário para abrir o painel.
+      const email = texto(body?.email, 160).toLowerCase();
+      if (!emailOk(email)) return json({ erro: 'Confira o e-mail.' }, 400);
+      const ip = ipDe(req);
+      const porIp = await db.rpc('ped_registrar_tentativa', { p_chave_hash: await sha256(`mapa2027-entrar:ip:${ip}`), p_limite: 15 });
+      const porEmail = await db.rpc('ped_registrar_tentativa', { p_chave_hash: await sha256(`mapa2027-entrar:email:${email}`), p_limite: 20 });
+      if (porIp.error || porEmail.error) console.error('mapa2027 entrar limite', porIp.error?.message ?? porEmail.error?.message);
+      if (porIp.data === false || porEmail.data === false) return json({ erro: 'Muitas tentativas. Espere um pouco e tente de novo.' }, 429);
+      const { data: pais } = await db.from('mapa2027_pedidos').select('*').eq('email', email).eq('status', 'pago').is('pai_id', null)
+        .order('pago_em', { ascending: false }).limit(20);
+      if (!pais?.length) return json({ pedidos: [] });
+      const { data: filhos } = await db.from('mapa2027_pedidos').select('pai_id, produto').in('pai_id', pais.map((p: Pedido) => p.id)).eq('status', 'pago');
+      const peso = (t: string) => ({ e: 1, c: 2, p: 3 } as Record<string, number>)[t] ?? 0;
+      const pedidos = pais.map((p: Pedido) => {
+        const itens = [...new Set([p.produto, ...(p.bumps ?? []), ...(filhos ?? []).filter((f: Pedido) => f.pai_id === p.id).map((f: Pedido) => f.produto)])];
+        return {
+          pedido_id: p.id,
+          plano: p.produto,
+          itens,
+          nome: String(p.nome ?? '').split(/\s+/)[0],
+          d: p.dia && p.mes ? `${String(p.dia).padStart(2, '0')}-${String(p.mes).padStart(2, '0')}` : '',
+          qs: params(p, { t: p.produto }),
+        };
+      }).sort((a: { plano: string; itens: string[] }, b: { plano: string; itens: string[] }) => peso(b.plano) - peso(a.plano) || b.itens.length - a.itens.length);
+      return json({ pedidos });
     }
 
     if (acao === 'status') {
