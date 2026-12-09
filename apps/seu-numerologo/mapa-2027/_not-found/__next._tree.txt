@@ -1,5 +1,5 @@
-:HL["/mapa-2027/_next/static/chunks/1pygehrygp3nt.css","style"]
+:HL["/mapa-2027/_next/static/chunks/3mcvco5ox6283.css","style"]
 :HL["/despertamente-simbolo-branco.png","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
-0:{"b":"SGScGEJMJCCRkVc2lpVyX","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"Lp08XsbUbCkkzjrde60WC","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
