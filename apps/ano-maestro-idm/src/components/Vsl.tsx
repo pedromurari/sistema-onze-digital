@@ -61,10 +61,21 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
     const ouvido = new Set<string>();
     let local = timeline(SCRIPT[id]);
     const t0 = performance.now();
+    let vigia: ReturnType<typeof setTimeout> | undefined;
     if (voice) {
       voice.setAttribute("src", `${BASE}/vsl/audio/${id}.mp3`);
       voice.addEventListener("loadedmetadata", () => { local = timeline(SCRIPT[id], voice.duration); last = -1; }, { once: true });
-      voice.play().catch(() => {});
+      // Navegador barrou o som (ex.: navegador interno do Instagram): segue mudo com legenda
+      // e avisa o player para liberar o som no primeiro toque em qualquer lugar da tela.
+      const barrado = () => {
+        if (done || (!voice.paused && !voice.muted)) return;
+        voice.muted = true;
+        voice.play().catch(() => {});
+        window.dispatchEvent(new Event("vsl-som-barrado"));
+      };
+      voice.play().catch((e: DOMException) => { if (e?.name === "NotAllowedError") barrado(); });
+      // Alguns navegadores internos nem recusam nem tocam: confere depois de um tempo.
+      vigia = setTimeout(() => { if (voice.paused && voice.currentTime === 0) barrado(); }, 1800);
     }
     const tick = () => {
       const el = voice ? voice.currentTime : (performance.now() - t0) / 1000;
@@ -88,7 +99,7 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
     // Intervalo (e não requestAnimationFrame): a legenda segue o áudio mesmo se a aba perder o foco.
     const timer = setInterval(tick, 60);
     tick();
-    return () => { clearInterval(timer); voice?.pause(); };
+    return () => { clearInterval(timer); if (vigia) clearTimeout(vigia); voice?.pause(); };
   }, [id, voiceRef]);
 
   const tl = st.id === id ? st.tl : null;
@@ -113,6 +124,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
   const [muted, setMuted] = useState(false);
   // Autoplay: navegador só deixa começar sem som. Começa mudo e pede um toque para ligar o som.
   const [needsTap, setNeedsTap] = useState(false);
+  const vozBarrada = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const music = useRef<HTMLAudioElement | null>(null);
   const voice = useRef<HTMLAudioElement | null>(null);
@@ -185,6 +197,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
   // Toque em "ativar som": liga o som e recomeça a saudação para a pessoa ouvir desde o "oi".
   const unmute = () => {
     rastrear("vsl_som", { rotulo: step, meta: { como: "toque" } });
+    vozBarrada.current = false;
     setNeedsTap(false);
     setMuted(false);
     if (music.current) { music.current.muted = false; music.current.play().catch(() => {}); }
@@ -219,7 +232,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
       };
       // ?mudo=1 simula o navegador bloqueando o som (pra testar o caminho do celular)
       const forcaMudo = new URLSearchParams(location.search).has("mudo");
-      if (m && !forcaMudo) { m.muted = false; m.play().then(() => { setMuted(false); setNeedsTap(false); rastrear("vsl_som", { rotulo: "saudacao", meta: { como: "autoplay" } }); }).catch(mute); } else mute();
+      if (m && !forcaMudo) { m.muted = false; m.play().then(() => { if (vozBarrada.current) return; setMuted(false); setNeedsTap(false); rastrear("vsl_som", { rotulo: "saudacao", meta: { como: "autoplay" } }); }).catch(mute); } else mute();
       setStep((s) => { if (s === "cover") { track("saudacao"); return "saudacao"; } return s; });
     };
     const io = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) begin(); }, { threshold: 0.5 });
@@ -228,6 +241,12 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     const r = el.getBoundingClientRect();
     const t = setTimeout(() => { if (r.top < window.innerHeight * 0.6) begin(); }, 400);
     return () => { clearTimeout(t); io.disconnect(); };
+  }, []);
+
+  useEffect(() => {
+    const f = () => { vozBarrada.current = true; setMuted(true); setNeedsTap(true); };
+    window.addEventListener("vsl-som-barrado", f);
+    return () => window.removeEventListener("vsl-som-barrado", f);
   }, []);
 
   // Mudo por bloqueio do navegador: o primeiro toque em qualquer lugar da página já liga a voz.

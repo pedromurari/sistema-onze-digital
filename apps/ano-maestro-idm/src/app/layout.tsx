@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh">
         <div className="no-print site-chrome"><NavbarComecar /></div>
         <div className="site-main pt-[72px] print:pt-0">{children}</div>
-        <div className="no-print site-chrome"><SiteFooter /></div>
+        <div className="no-print site-chrome site-footer-wrap"><SiteFooter /></div>
         <Consent />
         {/* Dois pixels: o do site do Instituto (o mesmo do apps/membros) e o "PIXEL - Presencial NPA"
             (conta IDM Pelo Brasil), pra rodar a oferta em duas contas. Todo fbq('track') vai pros dois. PageView e demais eventos saem do

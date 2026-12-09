@@ -95,7 +95,8 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   };
 
   return (
-    <main>
+    // data-lp-anuncio: página de campanha, sem o rodapé grande do site e sem botão flutuante.
+    <main data-lp-anuncio>
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
       <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
         <HeroBackdrop />
@@ -196,53 +197,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </div>
       </section>
 
-      {/* ── 4. MECANISMO ────────────────────────────────────────────── */}
-      <section className="band section">
-        <div className="wrap">
-          <Reveal>
-            <p className="label">O método</p>
-            <h2 className="display mt-4 max-w-3xl text-4xl leading-tight sm:text-5xl">É uma conta, não uma adivinhação.</h2>
-            <p className="lead mt-5 max-w-[62ch]">
-              Pelo método NPS (Numerologia Pitagórica Sistêmica), o seu Ano Pessoal sai do dia e do mês em que você nasceu, somados ao ano que começa e reduzidos a um número de 1 a 9. Cada número é um tema, e cada tema pede uma atitude diferente.
-            </p>
-          </Reveal>
-          <Reveal delay={100}>
-            <div className="mt-10 font-[family-name:var(--font-cormorant)]">
-              <div className="flex items-center gap-1.5 text-2xl sm:gap-3 sm:text-4xl">
-                {[["Dia", "14"], ["Mês", "6"], ["2027", "2+0+2+7"]].map(([l, v], i) => (
-                  <span key={l} className="flex items-center gap-1.5 sm:gap-3">
-                    {i > 0 && <span className="text-muted">+</span>}
-                    <span className="card whitespace-nowrap px-2.5 py-2 text-center sm:px-4 sm:py-3">
-                      <span className="block font-[family-name:var(--font-manrope)] text-[9px] uppercase tracking-[0.2em] text-muted sm:text-[10px]">{l}</span>
-                      {v}
-                    </span>
-                  </span>
-                ))}
-                <span className="hidden text-muted sm:inline">=</span>
-                <span className="card hidden border-gold px-5 py-3 text-gold sm:inline">seu ano</span>
-              </div>
-              <div className="mt-3 flex items-center gap-2 text-2xl sm:hidden">
-                <span className="text-muted">=</span>
-                <span className="card flex-1 border-gold px-4 py-2 text-center text-gold">o seu ano pessoal</span>
-              </div>
-            </div>
-          </Reveal>
-          <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-3">
-            {Array.from({ length: 9 }, (_, i) => String(i + 1)).map((k) => (
-              <div key={k} className="num-cell bg-night-2 p-5">
-                <div className="flex items-baseline gap-3">
-                  <span className="num-big display text-3xl text-gold">{k}</span>
-                  <span className="display text-lg">{teaser.years[k]?.name}</span>
-                </div>
-                <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted">{teaser.years[k]?.keyword}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 max-w-[70ch] text-sm leading-relaxed text-muted">
-            E 2027 tem um detalhe: 2+0+2+7 soma <strong className="text-paper">11</strong>, um número mestre. É o clima do ano para todo mundo, de intuição e sensibilidade em alta. O seu Ano Pessoal mostra como esse 11 chega na <em>sua</em> vida.
-          </p>
-        </div>
-      </section>
+      <Metodo teaser={teaser} />
 
       {/* ── 5. PRODUTO ──────────────────────────────────────────────── */}
       <section className="section">
@@ -390,8 +345,13 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </div>
       </section>
 
-      <StickyCta done={phase === "done"} />
       </>)}
+      {/* Enquanto a pessoa está no vídeo: só o carrossel das turmas e o método embaixo (09/12/2026). */}
+      {!unlocked && (<>
+        <TurmasMarquee />
+        <Metodo teaser={teaser} />
+      </>)}
+      <RodapeEnxuto />
     </main>
   );
 }
@@ -401,17 +361,6 @@ function CalcLines({ name }: { name: string }) {
   const [n, setN] = useState(1);
   useEffect(() => { const t = setInterval(() => setN((x) => Math.min(x + 1, lines.length)), 600); return () => clearInterval(t); }, [lines.length]);
   return <ul className="mt-5 space-y-1 text-center text-sm text-muted">{lines.slice(0, n).map((l) => <li key={l} className="rise">✓ {l}</li>)}</ul>;
-}
-
-function StickyCta({ done }: { done: boolean }) {
-  const [show, setShow] = useState(false);
-  useEffect(() => { const f = () => setShow(window.scrollY > 700); f(); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
-  if (!show) return null;
-  return (
-    <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-deep/95 p-3 backdrop-blur sm:hidden">
-      <a href={done ? "#planes" : "#calc"} className="btn w-full">{done ? "Liberar meus 11 meses" : "Calcular meu Ano 2027 grátis"}</a>
-    </div>
-  );
 }
 
 function Result({ teaser, firstName, birth }: { teaser: Teaser; firstName: string; birth: { day: number; month: number } }) {
@@ -746,5 +695,68 @@ function ProvaTurmas() {
         <p className="mt-6 text-center text-xs text-muted">Fotos reais de turmas e certificações do Instituto Despertamente.</p>
       </div>
     </section>
+  );
+}
+
+/** O método NPS (a conta do Ano Pessoal e os 9 temas). */
+function Metodo({ teaser }: { teaser: Teaser }) {
+  return (
+  <section className="band section">
+    <div className="wrap">
+      <Reveal>
+        <p className="label">O método</p>
+        <h2 className="display mt-4 max-w-3xl text-4xl leading-tight sm:text-5xl">É uma conta, não uma adivinhação.</h2>
+        <p className="lead mt-5 max-w-[62ch]">
+          Pelo método NPS (Numerologia Pitagórica Sistêmica), o seu Ano Pessoal sai do dia e do mês em que você nasceu, somados ao ano que começa e reduzidos a um número de 1 a 9. Cada número é um tema, e cada tema pede uma atitude diferente.
+        </p>
+      </Reveal>
+      <Reveal delay={100}>
+        <div className="mt-10 font-[family-name:var(--font-cormorant)]">
+          <div className="flex items-center gap-1.5 text-2xl sm:gap-3 sm:text-4xl">
+            {[["Dia", "14"], ["Mês", "6"], ["2027", "2+0+2+7"]].map(([l, v], i) => (
+              <span key={l} className="flex items-center gap-1.5 sm:gap-3">
+                {i > 0 && <span className="text-muted">+</span>}
+                <span className="card whitespace-nowrap px-2.5 py-2 text-center sm:px-4 sm:py-3">
+                  <span className="block font-[family-name:var(--font-manrope)] text-[9px] uppercase tracking-[0.2em] text-muted sm:text-[10px]">{l}</span>
+                  {v}
+                </span>
+              </span>
+            ))}
+            <span className="hidden text-muted sm:inline">=</span>
+            <span className="card hidden border-gold px-5 py-3 text-gold sm:inline">seu ano</span>
+          </div>
+          <div className="mt-3 flex items-center gap-2 text-2xl sm:hidden">
+            <span className="text-muted">=</span>
+            <span className="card flex-1 border-gold px-4 py-2 text-center text-gold">o seu ano pessoal</span>
+          </div>
+        </div>
+      </Reveal>
+      <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-3">
+        {Array.from({ length: 9 }, (_, i) => String(i + 1)).map((k) => (
+          <div key={k} className="num-cell bg-night-2 p-5">
+            <div className="flex items-baseline gap-3">
+              <span className="num-big display text-3xl text-gold">{k}</span>
+              <span className="display text-lg">{teaser.years[k]?.name}</span>
+            </div>
+            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted">{teaser.years[k]?.keyword}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-6 max-w-[70ch] text-sm leading-relaxed text-muted">
+        E 2027 tem um detalhe: 2+0+2+7 soma <strong className="text-paper">11</strong>, um número mestre. É o clima do ano para todo mundo, de intuição e sensibilidade em alta. O seu Ano Pessoal mostra como esse 11 chega na <em>sua</em> vida.
+      </p>
+    </div>
+  </section>
+  );
+}
+
+/** Rodapé da página de campanha: só o símbolo do Instituto e o mínimo legal. */
+function RodapeEnxuto() {
+  return (
+    <footer className="no-print flex flex-col items-center gap-2 border-t border-line py-6 text-center text-[11px] text-muted">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/despertamente-simbolo-branco.png" alt="Instituto Despertamente" width={28} height={28} className="opacity-80" />
+      <p>Instituto Despertamente · <a href={`${BASE}/privacidade/`} className="underline">Privacidade</a></p>
+    </footer>
   );
 }

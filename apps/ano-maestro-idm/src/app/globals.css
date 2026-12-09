@@ -309,3 +309,6 @@ body {
 @keyframes vsl-wave { 0%, 100% { transform: scaleY(0.25); } 30% { transform: scaleY(1); } 60% { transform: scaleY(0.5); } 80% { transform: scaleY(0.85); } }
 .vsl-cap { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85); }
 .vsl-date .field { padding-inline: 0.5rem; font-size: 0.95rem; }
+
+/* Página de campanha (Landing com data-lp-anuncio): sem o rodapé grande do site. */
+body:has([data-lp-anuncio]) .site-footer-wrap { display: none; }
