@@ -48,6 +48,13 @@ if (typeof window !== "undefined" && new URLSearchParams(location.search).has("m
   };
 }
 
+// iPhone no silencioso: o navegador interno do Instagram toca o áudio "mudo" (sessão ambiente) e
+// reporta que está tocando. Com a sessão "playback" o som sai mesmo com a chave do silencioso.
+function sessaoPlayback() {
+  try { const a = (navigator as Navigator & { audioSession?: { type: string } }).audioSession; if (a) a.type = "playback"; } catch { /* navegador sem suporte */ }
+}
+if (typeof window !== "undefined") sessaoPlayback();
+
 function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObject<HTMLAudioElement | null>) {
   const [st, setSt] = useState<{ id: SegId | null; tl: Timeline | null; wi: number }>({ id: null, tl: null, wi: -1 });
   const endRef = useRef(onEnd);
@@ -249,6 +256,44 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     return () => window.removeEventListener("vsl-som-barrado", f);
   }, []);
 
+  // Primeiro toque em qualquer lugar da página, SEMPRE (não só quando o navegador avisou que barrou):
+  // no navegador do Instagram o áudio pode "tocar" sem sair som até um toque. Esse toque religa a
+  // música e recomeça a saudação dentro do gesto, que é o que destrava o som de verdade.
+  const primeiroToque = useRef(false);
+  const toqueTratado = useRef<Event | null>(null); // o mesmo toque não aciona os dois ouvintes
+  const stepRef = useRef(step);
+  useEffect(() => { stepRef.current = step; }, [step]);
+  useEffect(() => {
+    const evs = ["touchend", "click", "keydown"] as const;
+    const onFirst = (e: Event) => {
+      if (primeiroToque.current || toqueTratado.current === e) return;
+      primeiroToque.current = true;
+      toqueTratado.current = e;
+      evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
+      if ((e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return; // o próprio botão já cuida
+      sessaoPlayback();
+      const st = stepRef.current;
+      rastrear("vsl_som", { rotulo: st, meta: { como: "primeiro_toque" } });
+      vozBarrada.current = false;
+      setNeedsTap(false);
+      setMuted(false);
+      const m = music.current;
+      if (m) { m.muted = false; m.play().catch(() => {}); }
+      const v = voice.current;
+      if (!v) return;
+      v.muted = false;
+      if (st === "cover" || st === "saudacao" || st === "askName") {
+        // ainda no começo: a saudação recomeça do "oi" com som
+        if (!v.getAttribute("src")?.includes("saudacao")) v.src = `${BASE}/vsl/audio/saudacao.mp3`;
+        v.currentTime = 0;
+        v.play().catch(() => {});
+        if (st === "cover") go("saudacao");
+      } else if (v.getAttribute("src") && !v.ended) v.play().catch(() => {});
+    };
+    evs.forEach((n) => document.addEventListener(n, onFirst, { capture: true }));
+    return () => evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
+  }, [go]);
+
   // Mudo por bloqueio do navegador: o primeiro toque em qualquer lugar da página já liga a voz.
   useEffect(() => {
     if (!needsTap) return;
@@ -257,8 +302,10 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     const evs = ["touchend", "click", "keydown"] as const;
     let fired = false;
     const onFirst = (e: Event) => {
-      if (fired || (e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return;
+      if (fired || toqueTratado.current === e || (e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return;
       fired = true;
+      toqueTratado.current = e;
+      primeiroToque.current = true;
       evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
       unmute();
     };

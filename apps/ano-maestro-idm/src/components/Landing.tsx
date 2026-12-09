@@ -94,6 +94,30 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
     window.location.href = `${BASE}/checkout/?${q.toString()}`;
   };
 
+  // Bloco dos 3 planos: na página inteira e também no fim da versão "só o vídeo" (09/12/2026).
+  const planos = (
+    <section id="planes" className="band section scroll-mt-16">
+      <div className="wrap">
+        <Reveal>
+          <p className="label text-center">Seu Mapa 2027</p>
+          <h2 className="display mt-4 text-center text-4xl sm:text-5xl">Escolha como você quer viver o seu 2027</h2>
+          <p className="mt-4 text-center text-sm text-muted">Pagamento único · Acesso imediato · Pix ou cartão · {GUARANTEE_DAYS} dias de garantia</p>
+        </Reveal>
+        <div className="mt-12 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
+          {TIERS.map((t, i) => (
+            <Reveal key={t.key} delay={i * 100}><Plan t={t} onBuy={() => onBuy(t.key)} ready={phase === "done"} /></Reveal>
+          ))}
+        </div>
+        {phase !== "done" && (
+          <p className="mt-6 text-center text-sm text-muted">
+            Primeiro calcule o seu ano (grátis): o Mapa é gerado com a sua data. <button onClick={toCalc} className="text-gold underline underline-offset-4">Calcular agora</button>
+          </p>
+        )}
+        <Reveal><Compare onBuy={(t) => onBuy(t.key)} ready={phase === "done"} /></Reveal>
+      </div>
+    </section>
+  );
+
   return (
     // data-lp-anuncio: página de campanha, sem o rodapé grande do site e sem botão flutuante.
     <main data-lp-anuncio>
@@ -279,26 +303,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       </section>
 
       {/* ── 8. PLANOS ───────────────────────────────────────────────── */}
-      <section id="planes" className="band section scroll-mt-16">
-        <div className="wrap">
-          <Reveal>
-            <p className="label text-center">Seu Mapa 2027</p>
-            <h2 className="display mt-4 text-center text-4xl sm:text-5xl">Escolha como você quer viver o seu 2027</h2>
-            <p className="mt-4 text-center text-sm text-muted">Pagamento único · Acesso imediato · Pix ou cartão · {GUARANTEE_DAYS} dias de garantia</p>
-          </Reveal>
-          <div className="mt-12 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
-            {TIERS.map((t, i) => (
-              <Reveal key={t.key} delay={i * 100}><Plan t={t} onBuy={() => onBuy(t.key)} ready={phase === "done"} /></Reveal>
-            ))}
-          </div>
-          {phase !== "done" && (
-            <p className="mt-6 text-center text-sm text-muted">
-              Primeiro calcule o seu ano (grátis): o Mapa é gerado com a sua data. <button onClick={toCalc} className="text-gold underline underline-offset-4">Calcular agora</button>
-            </p>
-          )}
-          <Reveal><Compare onBuy={(t) => onBuy(t.key)} ready={phase === "done"} /></Reveal>
-        </div>
-      </section>
+      {planos}
 
       {/* ── 9. GARANTIA ─────────────────────────────────────────────── */}
       <section className="section">
@@ -350,6 +355,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       {!unlocked && (<>
         <TurmasMarquee />
         <Metodo teaser={teaser} />
+        {planos}
       </>)}
       <RodapeEnxuto />
     </main>
