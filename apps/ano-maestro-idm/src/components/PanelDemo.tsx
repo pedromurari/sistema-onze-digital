@@ -7,7 +7,7 @@
  * de verdade pelo método; as metas são ilustrativas.
  */
 import { useEffect, useRef, useState } from "react";
-import { goldenDates, personalMonths, personalYear } from "@/lib/numerology";
+import { goldenDates, personalMonths, personalYear, yearCycle } from "@/lib/numerology";
 import type { Teaser } from "@/components/Funnel";
 
 const BIRTH = { day: 14, month: 6 };
@@ -36,6 +36,9 @@ export default function PanelDemo({ teaser, birth = BIRTH, nome = NOME }: { teas
   const months = personalMonths(birth);
   const oro = goldenDates(birth).slice(0, 6);
   const y = teaser.years[String(py)];
+  const cyc = yearCycle(birth);
+  const yNow = teaser.years[String(cyc.now)];
+  const virada = `${birth.day} de ${M[birth.month - 1].toLowerCase()}`;
 
   const box = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<Tab>("ano");
@@ -107,11 +110,11 @@ export default function PanelDemo({ teaser, birth = BIRTH, nome = NOME }: { teas
 
         <div className="px-5 pt-5 sm:px-7">
           <div className="flex items-center gap-4">
-            <span className="display grid size-14 shrink-0 place-items-center rounded-full border border-gold/50 text-2xl text-gold">{py}</span>
+            <span className="display grid size-14 shrink-0 place-items-center rounded-full border border-gold/50 text-2xl text-gold">{cyc.now}</span>
             <div className="min-w-0">
               <p className="display text-2xl leading-tight">Olá, {nome}</p>
-              <p className="truncate text-sm text-muted">Ano Pessoal {py} · {y?.name}</p>
-              <p className="text-xs text-muted">Seu ano vira em {birth.day} de {M[birth.month - 1].toLowerCase()}</p>
+              <p className="truncate text-sm text-muted">Hoje você está no <span className="text-paper">Ano Pessoal {cyc.now}</span> · {yNow?.name}</p>
+              <p className="text-xs text-muted">Em {virada} de {cyc.turnYear} você entra no <span className="text-gold">Ano {cyc.next}</span></p>
             </div>
           </div>
           <div className="mt-4">
@@ -131,7 +134,7 @@ export default function PanelDemo({ teaser, birth = BIRTH, nome = NOME }: { teas
         <div className="relative h-[300px] overflow-hidden px-5 py-5 sm:px-7">
           {tab === "ano" && (
             <div key="ano" className="rise">
-              <p className="label">Seu Ano Pessoal 2027</p>
+              <p className="label">Seu Ano Pessoal 2027 · começa em {virada} de 2027</p>
               <div className="mt-2 flex items-end gap-4">
                 <span className="display shimmer text-7xl leading-none">{py}</span>
                 <div className="pb-1">

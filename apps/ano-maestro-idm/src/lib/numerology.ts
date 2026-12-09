@@ -33,6 +33,23 @@ export function personalYear(birth: BirthDate, year = TARGET_YEAR) {
   return { number: reduce(raw), raw };
 }
 
+export type Cycle = { refYear: number; now: number; next: number; turnDay: number; turnMonth: number; turnYear: number };
+
+/** Ano pessoal vigente hoje (ano do último aniversário) e o próximo, que começa no próximo aniversário. */
+export function yearCycle(birth: { day: number; month: number }, today = new Date()): Cycle {
+  const y = today.getFullYear();
+  const passed = today.getMonth() + 1 > birth.month || (today.getMonth() + 1 === birth.month && today.getDate() >= birth.day);
+  const refYear = passed ? y : y - 1;
+  return {
+    refYear,
+    now: personalYear(birth, refYear).number,
+    next: personalYear(birth, refYear + 1).number,
+    turnDay: birth.day,
+    turnMonth: birth.month,
+    turnYear: refYear + 1,
+  };
+}
+
 /** Personal Month = reduce(ano pessoal vigente naquele mês + mês do calendário). */
 export function personalMonth(py: number, calendarMonth: number): number {
   return reduce(py + calendarMonth);

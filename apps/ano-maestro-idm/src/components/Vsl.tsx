@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MONTHS } from "@/lib/copy";
-import { isValidBirth, personalYear } from "@/lib/numerology";
+import { isValidBirth, personalYear, yearCycle, type Cycle } from "@/lib/numerology";
 import { TIERS, type Tier } from "@/lib/offer";
 import { BEATS, SCRIPT, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
 import PanelDemo from "@/components/PanelDemo";
@@ -23,22 +23,6 @@ const ORDER: Step[] = ["cover", "saudacao", "askName", "data", "askDate", "conta
 
 export type VslResult = { name: string; day: number; month: number; year?: number };
 
-type Cycle = { refYear: number; now: number; next: number; turnDay: number; turnMonth: number; turnYear: number };
-
-/** Ano pessoal vigente hoje (ano do último aniversário) e o próximo, que começa no próximo aniversário. */
-function yearCycle(birth: { day: number; month: number }, today = new Date()): Cycle {
-  const y = today.getFullYear();
-  const passed = today.getMonth() + 1 > birth.month || (today.getMonth() + 1 === birth.month && today.getDate() >= birth.day);
-  const refYear = passed ? y : y - 1;
-  return {
-    refYear,
-    now: personalYear(birth, refYear).number,
-    next: personalYear(birth, refYear + 1).number,
-    turnDay: birth.day,
-    turnMonth: birth.month,
-    turnYear: refYear + 1,
-  };
-}
 
 const digits = (n: number) => String(n).split("").map(Number);
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
