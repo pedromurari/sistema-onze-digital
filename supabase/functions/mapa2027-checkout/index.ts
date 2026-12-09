@@ -164,6 +164,7 @@ async function baixar(db: Db, pedidoId: string, valorPagoCentavos: number, refer
     observacoes: `Mapa 2027 BR · ${nomeProduto(pago.produto)}${pago.bumps?.length ? ' + ' + pago.bumps.join('+') : ''} · pedido ${pago.id} · ${pago.email}`,
   });
   if (error) console.error('mapa2027 pagamentos insert', error.message);
+  if (!pago.pai_id) await registrarCrm(db, pago, agora);
   // Área de membros: conta com o e-mail da compra + produto do Mapa 2027, para
   // sempre, com os links do material guardados lá. O e-mail de boas-vindas é o
   // próprio e-mail de acesso abaixo (leva o link de criar senha), então aqui só
@@ -173,6 +174,31 @@ async function baixar(db: Db, pedidoId: string, valorPagoCentavos: number, refer
   // Pagou no cartão com Pix vivo: derruba o Pix.
   if (gateway === 'mercadopago' && pago.efi_txid) await removerCobrancaPix(AMB, pago.efi_txid);
   return 'baixa';
+}
+
+// Base de compradores no CRM (09/12/2026): o comprador do plano entra em
+// seu_numerologo_leads (aparece em leads_unificados como "comprou"). Upsell
+// (linha filha) não repete; mesmo e-mail + produto atualiza a linha existente.
+async function registrarCrm(db: Db, p: Pedido, agora: string) {
+  try {
+    const PRODUTO = 'Mapa do Ano Pessoal 2027';
+    const u = p.utm ?? {};
+    const dd = String(p.dia ?? '').padStart(2, '0'), mm = String(p.mes ?? '').padStart(2, '0');
+    const dados = {
+      produto: PRODUTO, nome: p.nome, email: String(p.email).trim().toLowerCase(), whatsapp: p.whatsapp ?? null,
+      data_nascimento: `${dd}/${mm}${p.ano ? '/' + p.ano : ''}`, status: 'comprou', comprou_at: agora, pago_at: agora,
+      link_mapa: `${SITE_IDM}/mapa/?pedido=${p.id}`,
+      utm_source: u.utm_source ?? null, utm_medium: u.utm_medium ?? null, utm_campaign: u.utm_campaign ?? null,
+      utm_content: u.utm_content ?? null, utm_term: u.utm_term ?? null,
+    };
+    const { data: ja } = await db.from('seu_numerologo_leads').select('id').eq('email', dados.email).eq('produto', PRODUTO).limit(1);
+    const { error } = ja?.length
+      ? await db.from('seu_numerologo_leads').update(dados).eq('id', ja[0].id)
+      : await db.from('seu_numerologo_leads').insert(dados);
+    if (error) console.error('mapa2027 crm', p.id, error.message);
+  } catch (e) {
+    console.error('mapa2027 crm', p.id, (e as Error).message);
+  }
 }
 
 // Um produto na área de membros por item do pedido (plano, cada bump, ou o
