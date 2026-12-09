@@ -8,7 +8,7 @@
 export type SegId =
   | "saudacao" | "data" | "conta"
   | "ano1" | "ano2" | "ano3" | "ano4" | "ano5" | "ano6" | "ano7" | "ano8" | "ano9"
-  | "ponte" | "painel" | "oferta";
+  | "ponte" | "historia" | "painel" | "oferta";
 
 /** Áudios em public/vsl/audio/<id>.mp3: voz clonada do Rodrygo (ElevenLabs), gerados por idm-motion/tools/eleven_vsl.py. */
 export const VOICE_READY = true;
@@ -40,10 +40,12 @@ export const SCRIPT: Record<SegId, string> = {
     "Nove. O ano da conclusão e da libertação. É o fim de um ciclo de nove anos. Hora de encerrar o que não serve mais, perdoar, soltar e abrir espaço. Quem tenta começar tudo do zero num ano 9 se cansa. Quem encerra bem entra no próximo ciclo leve.",
   ponte:
     "Esse é o tema do seu ano. Mas o número sozinho não diz o que fazer em cada mês. Cada um dos seus doze meses tem uma energia diferente, e o seu ano vira no seu aniversário, não em primeiro de janeiro. Fazer a coisa certa na hora errada cansa tanto quanto fazer a coisa errada.",
+  historia:
+    "Foi exatamente por isso que eu criei o Método NPS: pra que o número saísse do papel e virasse decisão no dia a dia. Desde 2008 eu trabalho com numerologia, e com o Instituto Despertamente já levei esse método pra mais de cem turmas presenciais em dez cidades do Brasil. O que eu mais ouço de quem aplica é: eu não sabia que estava fazendo a coisa certa na hora errada. Foi pensando nisso que eu montei o Mapa 2027: o seu ano inteiro, mês a mês, num painel só seu.",
   painel:
     "E olha como fica a entrega. Assim que o pagamento é aprovado, chega no seu e-mail o acesso ao seu painel. Você entra com o mesmo e-mail da compra, e o acesso é vitalício: volta quando quiser, quantas vezes quiser. Lá dentro está tudo o que o seu plano inclui, com o passo a passo pra seguir: o seu ano explicado, cada mês com o que fazer, os seus Dias de Ouro marcados, as suas metas no mês certo e, no plano mais completo, o seu Mapa das Sete Esferas pronto pra baixar. Funciona no celular e no computador.",
   oferta:
-    "Agora escolha o seu plano. Na Revelação, você recebe o seu ano explicado a fundo: o que ele traz para o amor, o trabalho e o dinheiro, o grande desafio do seu ano, três conselhos pra atravessar e a sua afirmação pra começar cada dia. No Calendário de Ouro, que é o que eu recomendo, vem tudo da Revelação e mais o painel mês a mês: você abre o mês e sabe onde colocar a sua energia, as suas metas ficam no mês certo pro seu número, e você recebe os seus onze Dias de Ouro, as datas pra começar, assinar e pedir. E no Mestre 11 vem tudo do Calendário de Ouro e mais três coisas: o seu Mapa das Sete Esferas completo, pra baixar, com alma, talento e destino; a compatibilidade do seu ano com quem você ama, com a sua família ou com o seu sócio, sem limite de pessoas; e o seu ciclo de nove anos, de onde você vem e pra onde está indo. Qualquer um dos três fica no seu painel, com acesso vitalício, e você tem sete dias de garantia. Escolha o seu e toque no botão aqui embaixo.",
+    "Agora escolha o seu plano. Na Revelação, você recebe o seu ano explicado a fundo: o que ele traz para o amor, o trabalho e o dinheiro, o grande desafio do seu ano, três conselhos pra atravessar e a sua afirmação pra começar cada dia. No Calendário de Ouro vem tudo da Revelação e mais o painel mês a mês: você abre o mês e sabe onde colocar a sua energia, as suas metas ficam no mês certo pro seu número, e você recebe os seus onze Dias de Ouro, as datas pra começar, assinar e pedir. E no Mestre 11, que é o que eu recomendo, vem tudo do Calendário de Ouro e mais três coisas: o seu Mapa das Sete Esferas completo, pra baixar, com alma, talento e destino; a compatibilidade do seu ano com quem você ama, com a sua família ou com o seu sócio, sem limite de pessoas; e o seu ciclo de nove anos, de onde você vem e pra onde está indo. Qualquer um dos três fica no seu painel, com acesso vitalício, e você tem sete dias de garantia. Escolha o seu e toque no botão aqui embaixo.",
 };
 
 export type Word = { w: string; t: number };

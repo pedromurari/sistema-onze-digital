@@ -29,8 +29,7 @@ export const TIERS: TierInfo[] = [
   {
     key: "c",
     name: "Calendário de Ouro",
-    price: 29,
-    tag: "Recomendado",
+    price: 39,
     pitch: "Para planejar o seu 2027, não só ler sobre ele.",
     items: [
       "Tudo da Revelação",
@@ -44,10 +43,11 @@ export const TIERS: TierInfo[] = [
     key: "p",
     name: "Mestre 11",
     price: 47,
+    tag: "Mais completo",
     pitch: "O ano 11 inteiro: você, o seu mapa de vida e quem você ama.",
     items: [
       "Tudo do Calendário de Ouro",
-      "Seu Mapa das 7 Esferas completo (alma, talento, destino…), que sozinho sai por R$ 47",
+      "Seu Mapa das 7 Esferas completo (alma, talento, destino…), que sozinho já custa R$ 47: aqui ele vem com todo o resto",
       "Compatibilidade 2027 sem limite: como o seu ano conversa com o do seu par, da sua família ou do seu sócio",
       "Seu ciclo de 9 anos (2026–2034): de onde você vem e para onde está indo",
     ],
