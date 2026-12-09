@@ -80,7 +80,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
       <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
         <HeroBackdrop />
-        <div className="wrap relative grid items-center gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20">
+        <div className="wrap relative grid grid-cols-1 items-center gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20">
           <div className="rise">
             <p className="hidden items-center gap-2 rounded-full border border-gold/30 sm:inline-flex bg-gold/5 px-3 py-1 text-xs text-gold-2"><span className="live-dot" /> 2027 é ano universal 11, o número mestre</p>
             <p className="label sm:mt-5">Instituto Despertamente · Numerologia NPS</p>
@@ -149,7 +149,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
 
       {/* ── 3. DOR ──────────────────────────────────────────────────── */}
       <section className="section">
-        <div className="wrap grid gap-10 md:grid-cols-[1fr_1.2fr]">
+        <div className="wrap grid grid-cols-1 gap-10 md:grid-cols-[1fr_1.2fr]">
           <Reveal>
             <p className="label">O problema</p>
             <h2 className="display mt-4 text-4xl leading-tight sm:text-5xl">Não é falta de disciplina. É <span className="text-gold">timing</span>.</h2>
@@ -208,7 +208,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
 
       {/* ── 5. PRODUTO ──────────────────────────────────────────────── */}
       <section className="section">
-        <div className="wrap grid items-center gap-12 md:grid-cols-[0.8fr_1.2fr]">
+        <div className="wrap grid grid-cols-1 items-center gap-12 md:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
             <p className="label">O Mapa 2027</p>
             <h2 className="display mt-4 text-4xl leading-tight sm:text-5xl">O seu 2027 num painel vivo, <span className="text-gold">mês a mês</span>.</h2>
@@ -232,7 +232,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
 
       {/* ── 6. AUTORIDADE ───────────────────────────────────────────── */}
       <section className="band-deep section">
-        <div className="wrap grid items-center gap-12 md:grid-cols-[0.9fr_1.1fr]">
+        <div className="wrap grid grid-cols-1 items-center gap-12 md:grid-cols-[0.9fr_1.1fr]">
           <Reveal>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`${BASE}/idm/rodrygo-seu-ano-2027.jpg`} alt="Rodrygo Murari, numerólogo do Instituto Despertamente" className="aspect-[4/5] w-full rounded-[10px] border border-line object-cover object-[center_80%]" />
@@ -261,7 +261,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
 
       {/* ── 7. PARA QUEM ────────────────────────────────────────────── */}
       <section className="section">
-        <div className="wrap grid gap-6 md:grid-cols-2">
+        <div className="wrap grid grid-cols-1 gap-6 md:grid-cols-2">
           <Reveal>
             <div className="card h-full p-8">
               <p className="label">É para você se…</p>
@@ -293,7 +293,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
             <h2 className="display mt-4 text-center text-4xl sm:text-5xl">Escolha como você quer viver o seu 2027</h2>
             <p className="mt-4 text-center text-sm text-muted">Pagamento único · Acesso imediato · Pix ou cartão · {GUARANTEE_DAYS} dias de garantia</p>
           </Reveal>
-          <div className="mt-12 grid items-stretch gap-5 md:grid-cols-3">
+          <div className="mt-12 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
             {TIERS.map((t, i) => (
               <Reveal key={t.key} delay={i * 100}><Plan t={t} onBuy={() => onBuy(t.key)} ready={phase === "done"} /></Reveal>
             ))}

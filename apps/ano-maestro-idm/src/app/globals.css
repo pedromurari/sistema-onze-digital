@@ -30,6 +30,8 @@ html,
 body {
   background: var(--night);
   color: var(--paper);
+  /* Nada pode empurrar a página para o lado no celular (08/12/2026). */
+  overflow-x: clip;
 }
 
 body {
