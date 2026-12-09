@@ -1,23 +1,23 @@
 2:"$Sreact.fragment"
-3:"/mapa-2027/_next/static/chunks/1kp6me6il9izr.js"
-4:I[39756,["$3"],"default"]
-5:I[37457,["$3"],"default"]
+3:"/mapa-2027/_next/static/chunks/2naag0b3kir3z.js"
+4:I[53377,["$3"],"default"]
+5:I[86248,["$3"],"default"]
 a:"$Sreact.suspense"
-b:"/mapa-2027/_next/static/chunks/3-rbxordnd5py.js"
-c:I[75436,["$3","$b"],"default"]
-d:I[97367,["$3"],"OutletBoundary"]
+b:"/mapa-2027/_next/static/chunks/0ajrlykbwa6k5.js"
+c:I[74040,["$3","$b"],"default"]
+d:I[53958,["$3"],"OutletBoundary"]
 10:"ViewportBoundary"
-11:I[97367,["$3"],"$10"]
+11:I[53958,["$3"],"$10"]
 12:"MetadataBoundary"
-13:I[97367,["$3"],"$12"]
-14:I[27201,["$3"],"IconMark"]
+13:I[53958,["$3"],"$12"]
+14:I[54874,["$3"],"IconMark"]
 :HL["/mapa-2027/_next/static/chunks/29384_7cz469s.css","style"]
 7:X
 7:C
 8:X
-9:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","$a",null,{"children":["$","$Lc",null,{}]}],[["$","link","0",{"rel":"stylesheet","href":"/mapa-2027/_next/static/chunks/29384_7cz469s.css","precedence":"next"}],["$","script","script-0",{"src":"/mapa-2027/_next/static/chunks/3-rbxordnd5py.js","async":true}]],["$","$Ld",null,{"children":["$","$a",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":"$@f","v":null,"s":"$8"}}]]
+9:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","$a",null,{"children":["$","$Lc",null,{}]}],[["$","link","0",{"rel":"stylesheet","href":"/mapa-2027/_next/static/chunks/29384_7cz469s.css","precedence":"next"}],["$","script","script-0",{"src":"/mapa-2027/_next/static/chunks/0ajrlykbwa6k5.js","async":true}]],["$","$Ld",null,{"children":["$","$a",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":"$@f","v":null,"s":"$8"}}]]
 1:[["children",{"s":"checkout","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@6","v":"$7","s":"$8"},"c":"$Q9"}]]
-0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$a",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Checkout · Mapa 2027 · Instituto Despertamente"}],["$","meta","1",{"name":"description","content":"As metas de janeiro somem em março porque você planeja no calendário errado. Calcule grátis o seu Ano Pessoal 2027 pelo método NPS do Instituto Despertamente."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"canonical","href":"https://institutodespertamente.com.br/mapa-2027/"}],["$","meta","4",{"property":"og:title","content":"Seu 2027 não começa no Réveillon · Instituto Despertamente"}],["$","meta","5",{"property":"og:description","content":"Calcule grátis o seu Ano Pessoal 2027, o seu melhor mês e a sua cor da virada."}],["$","meta","6",{"property":"og:locale","content":"pt_BR"}],["$","meta","7",{"property":"og:image","content":"https://institutodespertamente.com.br/mapa-2027/idm/rodrygo-seu-ano-2027.jpg"}],["$","meta","8",{"property":"og:type","content":"website"}],["$","meta","9",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","10",{"name":"twitter:title","content":"Seu 2027 não começa no Réveillon · Instituto Despertamente"}],["$","meta","11",{"name":"twitter:description","content":"Calcule grátis o seu Ano Pessoal 2027, o seu melhor mês e a sua cor da virada."}],["$","meta","12",{"name":"twitter:image","content":"https://institutodespertamente.com.br/mapa-2027/idm/rodrygo-seu-ano-2027.jpg"}],["$","link","13",{"rel":"icon","href":"/mapa-2027/idm/despertamente-simbolo-branco.png"}],["$","$L14","14",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@15","v":null,"s":"$8"}},"a":"$@16","u":"$@17","b":"Lp08XsbUbCkkzjrde60WC"}
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$a",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Checkout · Mapa 2027 · Instituto Despertamente"}],["$","meta","1",{"name":"description","content":"As metas de janeiro somem em março porque você planeja no calendário errado. Calcule grátis o seu Ano Pessoal 2027 pelo método NPS do Instituto Despertamente."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"canonical","href":"https://institutodespertamente.com.br/mapa-2027/"}],["$","meta","4",{"property":"og:title","content":"Seu 2027 não começa no Réveillon · Instituto Despertamente"}],["$","meta","5",{"property":"og:description","content":"Calcule grátis o seu Ano Pessoal 2027, o seu melhor mês e a sua cor da virada."}],["$","meta","6",{"property":"og:locale","content":"pt_BR"}],["$","meta","7",{"property":"og:image","content":"https://institutodespertamente.com.br/mapa-2027/idm/rodrygo-seu-ano-2027.jpg"}],["$","meta","8",{"property":"og:type","content":"website"}],["$","meta","9",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","10",{"name":"twitter:title","content":"Seu 2027 não começa no Réveillon · Instituto Despertamente"}],["$","meta","11",{"name":"twitter:description","content":"Calcule grátis o seu Ano Pessoal 2027, o seu melhor mês e a sua cor da virada."}],["$","meta","12",{"name":"twitter:image","content":"https://institutodespertamente.com.br/mapa-2027/idm/rodrygo-seu-ano-2027.jpg"}],["$","link","13",{"rel":"icon","href":"/mapa-2027/idm/despertamente-simbolo-branco.png"}],["$","$L14","14",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@15","v":null,"s":"$8"}},"a":"$@16","u":"$@17","b":"Dr30ry9fAphwfbPf2Pmak"}
 e:null
 17:true
 8:300
