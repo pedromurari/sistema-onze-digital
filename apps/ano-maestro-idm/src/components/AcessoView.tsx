@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { BASE } from "@/lib/pay";
 import { TIERS } from "@/lib/offer";
 import { lerAcesso, sairAcesso, type AcessoSalvo } from "@/lib/acesso";
@@ -8,8 +9,9 @@ import EntrarEmail from "@/components/EntrarEmail";
 
 /** /acesso: entrar no painel do Mapa 2027 só com o e-mail da compra. */
 export default function AcessoView() {
+  const fim = useSearchParams().get("fim") === "1";
   const [salvo, setSalvo] = useState<AcessoSalvo | null>(null);
-  useEffect(() => { setSalvo(lerAcesso()); }, []);
+  useEffect(() => { if (!fim) setSalvo(lerAcesso()); }, [fim]);
   const plano = salvo?.plano ? TIERS.find((t) => t.key === salvo.plano)?.name : undefined;
 
   return (
@@ -19,6 +21,7 @@ export default function AcessoView() {
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-40 -z-10 size-[260px] -translate-x-1/2 rounded-full border border-gold/15" />
 
       <section className="mx-auto flex min-h-[78vh] max-w-md flex-col justify-center px-5 py-16 text-center">
+        {fim && <p className="mx-auto mb-6 rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-sm text-gold-2">✦ Compra confirmada. Enviamos a confirmação para o seu e-mail.</p>}
         <p className="label text-gold">Instituto Despertamente · Mapa 2027</p>
         <h1 className="display mt-4 text-4xl leading-tight sm:text-5xl">
           Seu painel <span className="italic text-gold-2">2027</span>
@@ -39,7 +42,7 @@ export default function AcessoView() {
           </div>
         )}
 
-        {!salvo && <EntrarEmail />}
+        {!salvo && <EntrarEmail preencher={fim} />}
 
         <p className="mt-10 text-xs leading-relaxed text-muted/80">
           Comprou e não encontra? Responda o e-mail de confirmação da compra que a nossa equipe te ajuda.

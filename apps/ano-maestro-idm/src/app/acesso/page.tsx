@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import AcessoView from "@/components/AcessoView";
 
 export const metadata = {
@@ -6,5 +7,5 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <AcessoView />;
+  return <Suspense><AcessoView /></Suspense>;
 }

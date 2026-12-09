@@ -29,6 +29,12 @@ export function salvarAcesso(a: AcessoSalvo) {
   try { localStorage.setItem(KEY, JSON.stringify(a)); } catch { /* modo privado */ }
 }
 
+// E-mail da compra guardado só neste aparelho para já vir preenchido na tela
+// de entrada ao fim do funil (nunca vai na URL).
+const KEY_EMAIL = "mapa2027_email";
+export function guardarEmail(e: string) { try { localStorage.setItem(KEY_EMAIL, e.trim().toLowerCase()); } catch { /* modo privado */ } }
+export function lerEmail() { try { return localStorage.getItem(KEY_EMAIL) ?? ""; } catch { return ""; } }
+
 export function sairAcesso() {
   try { localStorage.removeItem(KEY); } catch { /* modo privado */ }
 }

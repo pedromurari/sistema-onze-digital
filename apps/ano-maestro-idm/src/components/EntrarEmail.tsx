@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BASE } from "@/lib/pay";
 import { TIERS } from "@/lib/offer";
-import { entrarComEmail, salvarAcesso, type PedidoEmail } from "@/lib/acesso";
+import { entrarComEmail, lerEmail, salvarAcesso, type PedidoEmail } from "@/lib/acesso";
 
 const nomePlano = (k: string) => TIERS.find((t) => t.key === k)?.name ?? "Mapa 2027";
 
@@ -13,8 +13,9 @@ export function abrirPainel(p: PedidoEmail) {
 }
 
 /** Campo único de e-mail + "Entrar no meu painel". Usado em /acesso e na tela SemAcesso. */
-export default function EntrarEmail({ compacto = false }: { compacto?: boolean }) {
+export default function EntrarEmail({ compacto = false, preencher = false }: { compacto?: boolean; preencher?: boolean }) {
   const [email, setEmail] = useState("");
+  useEffect(() => { if (preencher) { const e = lerEmail(); if (e) setEmail(e); } }, [preencher]);
   const [enviando, setEnviando] = useState(false);
   const [msg, setMsg] = useState("");
   const [opcoes, setOpcoes] = useState<PedidoEmail[] | null>(null);

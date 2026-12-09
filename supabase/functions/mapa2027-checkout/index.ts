@@ -127,11 +127,11 @@ async function enviarAcesso(db: Db, p: Pedido) {
   const html = `<div style="font-family:Georgia,serif;background:#141018;color:#f1e9dc;padding:28px;max-width:560px;margin:auto;border-radius:12px">
 <p style="color:#c9a45c;letter-spacing:.2em;font-size:12px;text-transform:uppercase">${ehIdm(p) ? 'Instituto Despertamente · Mapa 2027' : 'Ano Mestre 2027'}</p>
 <h1 style="font-weight:normal;font-size:26px;margin:12px 0">${primeiro}, seu pagamento foi confirmado ✦</h1>
-<p style="line-height:1.6">O seu material já está na área de membros do Instituto Despertamente, na conta do e-mail <b>${p.email}</b>:</p>
+<p style="line-height:1.6">Já está liberado no seu painel:</p>
 <ul style="line-height:1.6;padding-left:18px">${itens}</ul>
-<p style="line-height:1.6">No primeiro acesso você cria a sua senha e já cai no seu material. Depois é só entrar em institutodespertamente.com.br/login com este e-mail.</p>
-<p style="margin:20px 0"><a href="${acesso}" style="display:inline-block;background:#c9a45c;color:#141018;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Criar minha senha e acessar</a></p>
-<p style="line-height:1.6;font-size:13px;color:#bdb3a6">Acesso rápido, sem senha: ${rapido}</p>
+<p style="line-height:1.6">Para entrar não precisa de senha: abra o painel e digite só este e-mail, <b>${p.email}</b>.</p>
+<p style="margin:20px 0"><a href="${SITE_IDM}/acesso/" style="display:inline-block;background:#c9a45c;color:#141018;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Entrar no meu painel</a></p>
+<p style="line-height:1.6;font-size:13px;color:#bdb3a6">Atalhos: ${rapido}<br>O material também fica na área de membros do Instituto: <a href="${acesso}" style="color:#bdb3a6">criar senha e acessar</a>.</p>
 <p style="line-height:1.6;font-size:14px;color:#bdb3a6">Valor: R$ ${(p.valor_centavos / 100).toFixed(2).replace('.', ',')} · Pedido ${String(p.id).slice(0, 8)}<br>Garantia de 7 dias: se não fizer sentido pra você, é só responder este e-mail pedindo o reembolso.</p>
 <p style="font-size:12px;color:#8d8476">Instituto Despertamente · Método NPS · Rodrygo Murari</p></div>`;
   const r = await fetch('https://api.resend.com/emails', {

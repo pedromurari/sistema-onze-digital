@@ -7,7 +7,9 @@ import { BASE } from "@/lib/pay";
 import { MONTHS } from "@/lib/copy";
 import { readingFor } from "@/lib/content";
 import { goldenDates, isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
-import { coupleNumber } from "@/lib/life";
+import { coupleNumber, lifePath, nameNumbers } from "@/lib/life";
+import MES_ANO from "@/content/pt-mes-ano.json";
+import MES_VIDA from "@/content/pt-mes-vida.json";
 import { VIDA } from "@/lib/vida";
 import { ESF } from "@/lib/esferas";
 import { has, TIERS, tierOf, type Tier } from "@/lib/offer";
@@ -194,7 +196,7 @@ function Dashboard({ name, birth, year, tier, demo, rawN, rawD, from, extras }: 
 
       <div className="mt-4">
         {tab === "ano" && <Year py={py} />}
-        {tab === "meses" && <Months months={months} gold={gold} birth={birth} saved={saved} save={save} start={curIdx} />}
+        {tab === "meses" && <Months months={months} gold={gold} birth={birth} saved={saved} save={save} start={curIdx} nucleo={nucleoDe(rawN, birth, year)} />}
         {tab === "oro" && <Gold gold={gold} months={months} />}
         {tab === "esferas" && (
           <section className="card p-6 text-center">
@@ -253,9 +255,9 @@ function Year({ py }: { py: number }) {
   );
 }
 
-function Months({ months, gold, birth, saved, save, start }: {
+function Months({ months, gold, birth, saved, save, start, nucleo }: {
   months: number[]; gold: ReturnType<typeof goldenDates>; birth: { day: number; month: number };
-  saved: Saved; save: (s: Saved) => void; start: number;
+  saved: Saved; save: (s: Saved) => void; start: number; nucleo: Nucleo | null;
 }) {
   const r = readingFor("pt");
   const [i, setI] = useState(start);
@@ -291,6 +293,7 @@ function Months({ months, gold, birth, saved, save, start }: {
         <p className="mt-2 text-xs text-muted">{textoFase(i, birth)}</p>
         {i + 1 === birth.month && <p className="mt-2 rounded-lg bg-gold/10 px-3 py-2 text-sm text-gold-2">✦ Seu aniversário: no dia {birth.day} começa o seu Ano Pessoal 2027.</p>}
         <p className="mt-4 leading-relaxed">{mt.text}</p>
+        <MesPessoal mes={months[i]} ano={i + 1 < birth.month ? ANO_PASSADO(birth) : ANO_DE(birth, ANO_ALVO)} nucleo={nucleo} />
         <div className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
           <div className="rounded-xl border border-line p-4"><p className="label">Faça</p><ul className="mt-2 space-y-1">{mt.do.map((x) => <li key={x}>✦ {x}</li>)}</ul></div>
           <div className="rounded-xl border border-line p-4"><p className="label">Evite</p><ul className="mt-2 space-y-1">{mt.avoid.map((x) => <li key={x}>– {x}</li>)}</ul></div>
@@ -507,6 +510,38 @@ function LinhaDoAno({ birth, antes, depois }: { birth: { day: number; month: num
         {agora !== null && <div className="absolute inset-y-0 w-0.5 bg-paper" style={{ left: `${agora}%` }} title="Hoje" />}
       </div>
       <div className="mt-1 flex justify-between text-[10px] text-muted">{M.map((m) => <span key={m}>{m.slice(0, 1)}</span>)}</div>
+    </div>
+  );
+}
+
+// ---------- Mês a mês personalizado (09/12/2026) ----------
+// 1) texto do mês dentro do ano pessoal em que a pessoa está naquele mês;
+// 2) linha do número central da pessoa: Caminho de Vida (com ano de nascimento) ou Alma (pelo nome).
+type Nucleo = { n: number; rotulo: string };
+function nucleoDe(nome: string, birth: { day: number; month: number }, year?: number): Nucleo | null {
+  if (year) return { n: lifePath(birth.day, birth.month, year), rotulo: "Caminho de Vida" };
+  const limpo = (nome || "").trim();
+  if (limpo.split(/\s+/).length >= 2) return { n: nameNumbers(limpo).soul, rotulo: "Alma" };
+  return null;
+}
+function MesPessoal({ mes, ano, nucleo }: { mes: number; ano: number; nucleo: Nucleo | null }) {
+  const t1 = (MES_ANO as Record<string, string>)[`${ano}-${mes}`];
+  const t2 = nucleo ? (MES_VIDA as Record<string, string>)[`${nucleo.n}-${mes}`] : undefined;
+  if (!t1 && !t2) return null;
+  return (
+    <div className="mt-4 space-y-3">
+      {t1 && (
+        <div className="rounded-xl border border-gold/30 bg-gold/5 p-4">
+          <p className="label">Mês {mes} dentro do seu Ano Pessoal {ano}</p>
+          <p className="mt-2 leading-relaxed">{t1}</p>
+        </div>
+      )}
+      {t2 && nucleo && (
+        <div className="rounded-xl border border-line p-4">
+          <p className="label">Para o seu número de {nucleo.rotulo}: {nucleo.n}</p>
+          <p className="mt-2 leading-relaxed">{t2}</p>
+        </div>
+      )}
     </div>
   );
 }

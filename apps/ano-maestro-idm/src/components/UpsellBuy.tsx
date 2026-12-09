@@ -39,7 +39,9 @@ export default function UpsellBuy({ k, cta }: { k: UpsellKey; cta: string }) {
     const p = new URLSearchParams(q.toString());
     if (comprou) p.set("x", [...new Set([...(p.get("x") ?? "").split(",").filter(Boolean), k])].join(","));
     const destino = rota === ESFERAS ? (p.get("t") === "p" ? "mapa" : "mapa-de-vida") : rota;
-    window.location.href = `${BASE}/${destino}/?${p.toString()}`;
+    // Fim do funil (comprou ou recusou o último upsell): vai para a tela de entrar
+    // com o e-mail da compra, não direto para o painel (pedido do Pedro, 09/12/2026).
+    window.location.href = destino === "mapa" ? `${BASE}/acesso/?fim=1` : `${BASE}/${destino}/?${p.toString()}`;
   };
   const pago = (r: Resp) => { trackPurchase((r.valor_centavos ?? valor) / 100, r.pedido_id ?? filho ?? "", k); ir(PROXIMO[k]?.sim ?? "mapa", true); };
 

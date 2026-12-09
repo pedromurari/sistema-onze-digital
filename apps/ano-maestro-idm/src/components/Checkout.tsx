@@ -18,7 +18,7 @@ import { Check, ChevronDown, Copy, CreditCard, Lock, QrCode, ShieldCheck, Zap, L
 import { BUMPS, GUARANTEE_DAYS, TIERS, type Tier } from "@/lib/offer";
 import { BASE, brl, chamar, mensagemRecusa, useBrick, useConfig, usePolling, type Resp } from "@/lib/pay";
 import { trackCheckout, trackPaymentInfo, trackPurchase } from "@/lib/track";
-import { qsDe, salvarAcesso } from "@/lib/acesso";
+import { guardarEmail, qsDe, salvarAcesso } from "@/lib/acesso";
 import "@/app/checkout/checkout.css";
 
 const KEY = "am27br:pedido";
@@ -116,6 +116,7 @@ export default function Checkout() {
     p.set("t", plano);
     if (bumps.length) p.set("x", bumps.join(","));
     // Deixa o painel aberto neste aparelho para depois (acesso sem link, 09/12/2026).
+    guardarEmail(email);
     if (id) salvarAcesso({ pedido: id, qs: qsDe(p), nome: p.get("n") ?? undefined, plano });
     window.location.href = `${BASE}/prosperidade/?${p.toString()}`;
   };
