@@ -2,7 +2,8 @@
  * Rastreamento próprio do funil — site institucional (institutodespertamente.com.br) e
  * páginas públicas de checkout (sistema.institutodespertamente.com.br).
  *
- * CÓPIA IDÊNTICA em `src/lib/rastreio.ts` (app do CRM/checkout). Mudou aqui,
+ * CÓPIA IDÊNTICA em `src/lib/rastreio.ts` (app do CRM/checkout) e em
+ * `apps/ano-maestro-idm/src/lib/rastreio.ts` (Mapa 2027). Mudou aqui,
  * muda lá — os dois domínios compartilham cookies (.institutodespertamente.com.br), então o
  * mesmo visitante e a mesma campanha atravessam do site pro checkout.
  *
@@ -248,7 +249,7 @@ export function rastrear(evento: string, o: OpcoesEvento = {}) {
       meta: o.meta,
     });
     // Clique que pode sair da página e envio de formulário vão na hora.
-    const urgente = /click|submit|purchase/.test(evento);
+    const urgente = /click|submit|purchase|saida/.test(evento);
     if (urgente || fila.length >= 20) despachar();
     else if (!timer) timer = setTimeout(despachar, 2500);
   } catch { /* idem */ }

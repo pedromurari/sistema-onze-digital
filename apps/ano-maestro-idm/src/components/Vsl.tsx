@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MONTHS } from "@/lib/copy";
 import { isValidBirth, personalYear, yearCycle, type Cycle } from "@/lib/numerology";
 import { TIERS, type Tier } from "@/lib/offer";
+import { rastrear } from "@/lib/rastreio";
 import { BEATS, SCRIPT, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
 import PanelDemo from "@/components/PanelDemo";
 import type { Teaser } from "@/components/Funnel";
@@ -32,6 +33,9 @@ function track(step: string) {
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event: "vsl_step", vsl_step: step });
+  // Funil do vídeo no CRM (site_eventos): cada cena alcançada, na ordem do roteiro.
+  const ordem = (ORDER as string[]).indexOf(step);
+  if (ordem >= 0) rastrear("vsl_cena", { rotulo: step, meta: { ordem } });
 }
 
 /** Toca um trecho: devolve a linha de legenda atual e o índice da palavra falada. */
@@ -54,6 +58,7 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
     const voice = VOICE_READY ? voiceRef.current : null;
     let done = false;
     let last = -1;
+    const ouvido = new Set<string>();
     let local = timeline(SCRIPT[id]);
     const t0 = performance.now();
     if (voice) {
@@ -66,6 +71,17 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
       let i = 0;
       while (i + 1 < local.words.length && local.words[i + 1].t <= el) i++;
       if (i !== last) { last = i; setSt({ id, tl: local, wi: i }); }
+      // Quanto de cada fala foi ouvido (e os 3 primeiros segundos do gancho, na saudação).
+      if (local.dur > 0) {
+        const marcas: [number, string][] = [[0.25, "25"], [0.5, "50"], [0.75, "75"], [0.97, "100"]];
+        if (id === "saudacao") marcas.unshift([3 / local.dur, "3s"]);
+        for (const [f, nome] of marcas) {
+          if (el >= f * local.dur && !ouvido.has(nome)) {
+            ouvido.add(nome);
+            rastrear("vsl_progresso", { rotulo: `${id}:${nome}`, meta: { trecho: id, marca: nome, mudo: !!voice?.muted } });
+          }
+        }
+      }
       const ended = voice ? voice.ended || el >= local.dur : el >= local.dur;
       if (ended && !done) { done = true; clearInterval(timer); endRef.current(); }
     };
@@ -155,6 +171,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
   };
   // Toque em "ativar som": liga o som e recomeça a saudação para a pessoa ouvir desde o "oi".
   const unmute = () => {
+    rastrear("vsl_som", { rotulo: step, meta: { como: "toque" } });
     setNeedsTap(false);
     setMuted(false);
     if (music.current) { music.current.muted = false; music.current.play().catch(() => {}); }
@@ -189,8 +206,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
       };
       // ?mudo=1 simula o navegador bloqueando o som (pra testar o caminho do celular)
       const forcaMudo = new URLSearchParams(location.search).has("mudo");
-      if (m && !forcaMudo) { m.muted = false; m.play().then(() => { setMuted(false); setNeedsTap(false); }).catch(mute); } else mute();
-      setStep((s) => { if (s === "cover") { track("autoplay"); return "saudacao"; } return s; });
+      if (m && !forcaMudo) { m.muted = false; m.play().then(() => { setMuted(false); setNeedsTap(false); rastrear("vsl_som", { rotulo: "saudacao", meta: { como: "autoplay" } }); }).catch(mute); } else mute();
+      setStep((s) => { if (s === "cover") { track("saudacao"); return "saudacao"; } return s; });
     };
     const io = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) begin(); }, { threshold: 0.5 });
     io.observe(el);
@@ -217,7 +234,30 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
     return () => evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
   });
 
-  const submitName = () => { if (firstName) go("data"); };
+  const submitName = () => {
+    if (!firstName) return;
+    // Nome guardado no CRM (site_eventos.meta.nome) e, com hash, no Meta (melhora o casamento do público).
+    rastrear("vsl_nome", { pessoa: { nome: name.trim() }, meta: { nome: name.trim() }, metaEvento: "VslNome" });
+    try { localStorage.setItem("mapa2027_nome", name.trim()); } catch { /* modo privado */ }
+    go("data");
+  };
+
+  // Saída: em que cena (e em que segundo da fala) a pessoa fechou ou trocou de aba.
+  const onde = useRef({ step, t: 0 });
+  useEffect(() => { onde.current.step = step; }, [step]);
+  useEffect(() => {
+    let ultima = "";
+    const sair = () => {
+      const { step: st } = onde.current;
+      if (st === "cover" || st === ultima) return;
+      ultima = st;
+      rastrear("vsl_saida", { rotulo: st, meta: { segundo: Math.round(voice.current?.currentTime ?? 0), mudo: !!voice.current?.muted } });
+    };
+    const oculto = () => { if (document.visibilityState === "hidden") sair(); };
+    document.addEventListener("visibilitychange", oculto);
+    window.addEventListener("pagehide", sair);
+    return () => { document.removeEventListener("visibilitychange", oculto); window.removeEventListener("pagehide", sair); };
+  }, []);
   const submitDate = () => {
     if (!dateOk) return;
     onResult({ name: name.trim(), day: birth.day, month: birth.month, year: birth.year });
@@ -338,7 +378,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
           <div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-gold transition-all duration-700" style={{ width: `${progress * 100}%` }} /></div>
         )}
         {(step === "cover" || step === "askName" || step === "askDate") && (
-          <button type="button" onClick={() => { track("skip"); music.current?.pause(); onSkip(); }} className="mt-2 w-full text-center text-xs text-white/45 underline underline-offset-2">
+          <button type="button" onClick={() => { rastrear("vsl_pulou", { rotulo: step }); music.current?.pause(); onSkip(); }} className="mt-2 w-full text-center text-xs text-white/45 underline underline-offset-2">
             Prefiro calcular sem o vídeo
           </button>
         )}
@@ -545,7 +585,7 @@ function Offer({ tl, wi, onBuy }: { tl: Timeline | null; wi: number; onBuy: (t: 
   return (
     <div className="mt-16 w-full space-y-2" role="radiogroup" aria-label="Escolha o seu plano">
       {TIERS.map((t, i) => shown[i] && (
-        <button key={t.key} type="button" role="radio" aria-checked={i === sel} onClick={() => setPicked(i)}
+        <button key={t.key} type="button" role="radio" aria-checked={i === sel} onClick={() => { setPicked(i); rastrear("plano_escolhido", { rotulo: `plano_${t.key}`, valor: t.price, meta: { onde: "vsl" } }); }}
           className={`rise flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${i === sel ? "border-gold bg-gold/10 ring-1 ring-gold/70" : "border-white/15 bg-black/40"}`}>
           <span className="flex items-start gap-2.5">
             <span className={`mt-1 grid size-4 shrink-0 place-items-center rounded-full border ${i === sel ? "border-gold" : "border-white/40"}`}>

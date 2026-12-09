@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Fraunces, Poppins } from "next/font/google";
 import "./globals.css";
+import Script from "next/script";
 import Consent from "@/components/Consent";
+import Rastreio from "@/components/Rastreio";
 import { NavbarComecar } from "@/components/NavbarOficial";
 import { SiteFooter } from "@/components/SiteFooterOficial";
 import { headScript, TRACKING_ON } from "@/lib/track";
@@ -36,6 +38,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="site-main pt-[72px] print:pt-0">{children}</div>
         <div className="no-print site-chrome"><SiteFooter /></div>
         <Consent />
+        {/* Dois pixels: o do site do Instituto (o mesmo do apps/membros) e o "PIXEL - Presencial NPA"
+            (conta IDM Pelo Brasil), pra rodar a oferta em duas contas. Todo fbq('track') vai pros dois. PageView e demais eventos saem do
+            <Rastreio />: navegador + API de Conversões com o mesmo event_id, e gravados no CRM. */}
+        <Script id="meta-pixel" strategy="afterInteractive">{`
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+          n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+          document,'script','https://connect.facebook.net/en_US/fbevents.js');
+          fbq('init','1472969447740954');
+          fbq('init','1165211125501519');
+        `}</Script>
+        <Rastreio />
+        {/* Microsoft Clarity, mesmo projeto do site ("IDM Site + Checkout"): gravação de sessão e mapa de calor.
+            id NÃO pode ser "clarity" (o elemento viraria window.clarity e quebraria o snippet). */}
+        <Script id="ms-clarity-tag" strategy="afterInteractive">{`
+          (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zn1fazdtrc");
+        `}</Script>
       </body>
     </html>
   );

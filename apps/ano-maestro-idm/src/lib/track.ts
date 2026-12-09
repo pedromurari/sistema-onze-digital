@@ -1,3 +1,5 @@
+import { rastrear } from "./rastreio";
+
 declare global {
   interface Window { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void; dataLayer?: unknown[] }
 }
@@ -15,7 +17,8 @@ const dl = (event: string, ecommerce?: Record<string, unknown>) => {
   window.dataLayer.push(ecommerce ? { event, ecommerce } : { event });
 };
 
-/** Fires once per paid order of our own checkout (Pix/cartão). Value in BRL. */
+/** Fires once per paid order of our own checkout (Pix/cartão). Value in BRL.
+ *  Sai pelo rastreio do site: pixel + API de Conversões (mesmo event_id), Google Ads (compra) e site_eventos. */
 export function trackPurchase(value: number, orderId: string | undefined, key: string) {
   if (typeof window === "undefined" || !orderId) return;
   const flag = `sn_tracked_${key}_${orderId}`;
@@ -23,29 +26,28 @@ export function trackPurchase(value: number, orderId: string | undefined, key: s
   localStorage.setItem(flag, "1");
   const eventID = `${key}-${orderId}`;
   dl("purchase", { transaction_id: eventID, value, currency: "BRL", items: [{ item_id: key, item_name: key, price: value, quantity: 1 }] });
-  if (GADS_ID && GADS_LABEL) window.gtag?.("event", "conversion", { send_to: `${GADS_ID}/${GADS_LABEL}`, value, currency: "BRL", transaction_id: eventID });
-  window.fbq?.("track", "Purchase", { value, currency: "BRL", content_name: key }, { eventID });
+  rastrear("purchase", { valor: value, pedidoId: eventID, rotulo: key, metaEvento: "Purchase", metaParams: { value, currency: "BRL", content_name: key } });
 }
 
 export function trackCheckout(value: number) {
   dl("begin_checkout", { value, currency: "BRL" });
-  window.gtag?.("event", "begin_checkout", { value, currency: "BRL" });
-  window.fbq?.("track", "InitiateCheckout", { value, currency: "BRL" });
+  rastrear("checkout_view", { valor: value, metaEvento: "InitiateCheckout", metaParams: { value, currency: "BRL", content_name: "mapa-2027" } });
 }
 
 export function trackPaymentInfo(value: number, method: string) {
   dl("add_payment_info", { value, currency: "BRL", payment_type: method });
-  window.fbq?.("track", "AddPaymentInfo", { value, currency: "BRL" });
+  rastrear("checkout_submit", { valor: value, rotulo: method, metaEvento: "AddPaymentInfo", metaParams: { value, currency: "BRL" } });
 }
 
 export function trackEmail() {
   dl("sign_up", { method: "email" });
-  window.fbq?.("track", "CompleteRegistration");
+  rastrear("form_submit", { rotulo: "email", metaEvento: "CompleteRegistration" });
 }
 
-export function trackLead() {
+/** A pessoa fez a conta do Ano Pessoal (grátis): micro-conversão pra otimizar campanha. */
+export function trackLead(nome?: string) {
   dl("generate_lead");
-  window.fbq?.("track", "Lead");
+  rastrear("calculo_ano", { metaEvento: "CalculouAno", pessoa: nome ? { nome } : undefined, meta: nome ? { nome } : undefined });
 }
 
 const GRANT = { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" };

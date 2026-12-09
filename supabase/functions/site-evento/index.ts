@@ -30,6 +30,8 @@ const EVENTOS = new Set([
   'checkout_view', 'checkout_submit', 'purchase', 'scroll_25', 'scroll_50', 'scroll_75', 'scroll_90',
   'video_play', 'video_som', 'video_25', 'video_50', 'video_75', 'video_100',
   'tempo_30s', 'tempo_60s', 'tempo_180s',
+  // Mapa 2027 (09/12/2026): funil da VSL e da página longa.
+  'vsl_cena', 'vsl_progresso', 'vsl_som', 'vsl_nome', 'vsl_saida', 'vsl_pulou', 'plano_escolhido', 'secao_vista', 'calculo_ano',
 ]);
 
 // Eventos que podem ir pro Meta. Padrão + alguns personalizados úteis pra
@@ -38,7 +40,12 @@ const META_PERMITIDOS = new Set([
   'PageView', 'ViewContent', 'Contact', 'Lead', 'CompleteRegistration', 'InitiateCheckout',
   'AddPaymentInfo', 'Purchase', 'Schedule', 'SubmitApplication',
   'CliqueWhatsApp', 'CliqueCheckout', 'Rolou75', 'Assistiu50', 'Assistiu100', 'Tempo60s',
+  'VslNome', 'CalculouAno',
 ]);
+
+// Páginas que também alimentam o dataset da conta "IDM Pelo Brasil" (PIXEL - Presencial NPA),
+// pra rodar a mesma oferta em duas contas de anúncio. Token próprio (gerado pelo Pedro em 09/12/2026).
+const PIXEL_EXTRA = { id: '1165211125501519', token: 'MAPA2027_META_CAPI_TOKEN_NPA', paginas: /^\/mapa-2027(\/|$)/ };
 
 function origemPermitida(origin: string | null): boolean {
   if (!origin) return false;
@@ -46,7 +53,8 @@ function origemPermitida(origin: string | null): boolean {
     const h = new URL(origin).hostname;
     return h === 'idmpsi.com.br' || h.endsWith('.idmpsi.com.br') || h === 'localhost' ||
       h === '127.0.0.1' || h.endsWith('.vercel.app') ||
-      h === 'institutodespertamente.com.br' || h.endsWith('.institutodespertamente.com.br');
+      h === 'institutodespertamente.com.br' || h.endsWith('.institutodespertamente.com.br') ||
+      h === 'seunumerologo.com.br' || h.endsWith('.seunumerologo.com.br');
   } catch { return false; }
 }
 
@@ -97,6 +105,7 @@ Deno.serve(async (req) => {
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || undefined;
   const linhas: Record<string, unknown>[] = [];
   const paraMeta: Record<string, unknown>[] = [];
+  const paraMetaExtra: Record<string, unknown>[] = [];
 
   for (const bruto of lista) {
     const e = bruto as Record<string, any>;
@@ -145,7 +154,7 @@ Deno.serve(async (req) => {
 
       const custom = (e.meta_params && typeof e.meta_params === 'object') ? { ...e.meta_params } : {};
       if (utm.campaign) custom.utm_campaign = String(utm.campaign).slice(0, 100);
-      paraMeta.push({
+      const evMeta = {
         event_name: metaEvento,
         event_time: Math.floor(Date.now() / 1000),
         event_id: eventId,
@@ -153,7 +162,9 @@ Deno.serve(async (req) => {
         event_source_url: txt(e.url, 500) ?? `https://${txt(e.host, 120) ?? 'institutodespertamente.com.br'}${pagina}`,
         user_data,
         custom_data: custom,
-      });
+      };
+      paraMeta.push(evMeta);
+      if (PIXEL_EXTRA.paginas.test(pagina)) paraMetaExtra.push(evMeta);
     }
   }
 
@@ -170,6 +181,17 @@ Deno.serve(async (req) => {
       metaOk = r.ok;
       if (!r.ok) console.error('site-evento: Meta recusou', r.status, (await r.text()).slice(0, 300));
     } catch (err) { metaOk = false; console.error('site-evento: Meta falhou', (err as Error).message); }
+  }
+  // Segunda conta (Mapa 2027): mesmo evento, mesmo event_id, outro dataset. Falha aqui não muda meta_ok.
+  const tokenExtra = Deno.env.get(PIXEL_EXTRA.token) ?? '';
+  if (paraMetaExtra.length && tokenExtra) {
+    try {
+      const r = await fetch(`https://graph.facebook.com/${GRAPH}/${PIXEL_EXTRA.id}/events?access_token=${encodeURIComponent(tokenExtra)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: paraMetaExtra }), signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) console.error('site-evento: Meta (pixel extra) recusou', r.status, (await r.text()).slice(0, 300));
+    } catch (err) { console.error('site-evento: Meta (pixel extra) falhou', (err as Error).message); }
   }
   if (metaOk !== null) for (const l of linhas) if (l.meta_evento) l.meta_ok = metaOk;
 

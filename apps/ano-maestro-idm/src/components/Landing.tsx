@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MONTHS } from "@/lib/copy";
-import { trackCheckout, trackLead } from "@/lib/track";
+import { trackLead } from "@/lib/track";
+import { rastrear } from "@/lib/rastreio";
 import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 import { bestMonth, GUARANTEE_DAYS, TIERS, type Tier, type TierInfo } from "@/lib/offer";
 import { ESF } from "@/lib/esferas";
@@ -53,7 +54,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
 
   useEffect(() => {
     if (phase !== "calc") return;
-    const t = setTimeout(() => { setPhase("done"); trackLead(); }, 2600);
+    const t = setTimeout(() => { setPhase("done"); trackLead(name.trim() || undefined); }, 2600);
     return () => clearTimeout(t);
   }, [phase]);
 
@@ -68,7 +69,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
     setMonth(String(r.month));
     setYear(r.year ? String(r.year) : "");
     setPhase("done");
-    trackLead();
+    trackLead(r.name.trim() || undefined);
   };
 
   const toCalc = () => calcRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -76,7 +77,8 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const onBuy = (tierKey: Tier) => {
     if (phase !== "done") return toCalc();
     const tier = TIERS.find((x) => x.key === tierKey);
-    if (tier) trackCheckout(tier.price);
+    // Clique no plano (o InitiateCheckout sai na página do checkout, quando ela abre).
+    if (tier) rastrear("checkout_click", { rotulo: `plano_${tierKey}`, valor: tier.price, metaEvento: "CliqueCheckout", metaParams: { content_name: tier.name, value: tier.price, currency: "BRL" } });
     const q = new URLSearchParams({
       plano: tierKey,
       n: firstName,
