@@ -31,10 +31,10 @@ const TABS: [Tab, string][] = [["ano", "Meu ano"], ["meses", "Mês a mês"], ["o
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export default function PanelDemo({ teaser }: { teaser: Teaser }) {
-  const py = personalYear(BIRTH).number;
-  const months = personalMonths(BIRTH);
-  const oro = goldenDates(BIRTH).slice(0, 6);
+export default function PanelDemo({ teaser, birth = BIRTH, nome = NOME }: { teaser: Teaser; birth?: { day: number; month: number }; nome?: string }) {
+  const py = personalYear(birth).number;
+  const months = personalMonths(birth);
+  const oro = goldenDates(birth).slice(0, 6);
   const y = teaser.years[String(py)];
 
   const box = useRef<HTMLDivElement>(null);
@@ -109,9 +109,9 @@ export default function PanelDemo({ teaser }: { teaser: Teaser }) {
           <div className="flex items-center gap-4">
             <span className="display grid size-14 shrink-0 place-items-center rounded-full border border-gold/50 text-2xl text-gold">{py}</span>
             <div className="min-w-0">
-              <p className="display text-2xl leading-tight">Olá, {NOME}</p>
+              <p className="display text-2xl leading-tight">Olá, {nome}</p>
               <p className="truncate text-sm text-muted">Ano Pessoal {py} · {y?.name}</p>
-              <p className="text-xs text-muted">Seu ano vira em {BIRTH.day} de junho</p>
+              <p className="text-xs text-muted">Seu ano vira em {birth.day} de {M[birth.month - 1].toLowerCase()}</p>
             </div>
           </div>
           <div className="mt-4">

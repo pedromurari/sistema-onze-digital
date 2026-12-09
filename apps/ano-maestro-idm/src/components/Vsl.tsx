@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MONTHS } from "@/lib/copy";
-import { isValidBirth, personalMonths, personalYear, TARGET_YEAR } from "@/lib/numerology";
+import { isValidBirth, personalYear } from "@/lib/numerology";
 import { TIERS, type Tier } from "@/lib/offer";
-import { SCRIPT, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
+import { BEATS, SCRIPT, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
+import PanelDemo from "@/components/PanelDemo";
 import type { Teaser } from "@/components/Funnel";
 
 /*
@@ -17,10 +18,27 @@ import type { Teaser } from "@/components/Funnel";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const M = MONTHS.pt;
 
-type Step = "cover" | "saudacao" | "askName" | "data" | "askDate" | "conta" | "rev" | "ponte" | "oferta" | "fim";
-const ORDER: Step[] = ["cover", "saudacao", "askName", "data", "askDate", "conta", "rev", "ponte", "oferta", "fim"];
+type Step = "cover" | "saudacao" | "askName" | "data" | "askDate" | "conta" | "rev" | "ponte" | "painel" | "oferta" | "fim";
+const ORDER: Step[] = ["cover", "saudacao", "askName", "data", "askDate", "conta", "rev", "ponte", "painel", "oferta", "fim"];
 
 export type VslResult = { name: string; day: number; month: number; year?: number };
+
+type Cycle = { refYear: number; now: number; next: number; turnDay: number; turnMonth: number; turnYear: number };
+
+/** Ano pessoal vigente hoje (ano do último aniversário) e o próximo, que começa no próximo aniversário. */
+function yearCycle(birth: { day: number; month: number }, today = new Date()): Cycle {
+  const y = today.getFullYear();
+  const passed = today.getMonth() + 1 > birth.month || (today.getMonth() + 1 === birth.month && today.getDate() >= birth.day);
+  const refYear = passed ? y : y - 1;
+  return {
+    refYear,
+    now: personalYear(birth, refYear).number,
+    next: personalYear(birth, refYear + 1).number,
+    turnDay: birth.day,
+    turnMonth: birth.month,
+    turnYear: refYear + 1,
+  };
+}
 
 const digits = (n: number) => String(n).split("").map(Number);
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
@@ -41,7 +59,6 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
   useEffect(() => {
     if (!id) return;
     const voice = VOICE_READY ? voiceRef.current : null;
-    let raf = 0;
     let done = false;
     let last = -1;
     let local = timeline(SCRIPT[id]);
@@ -57,11 +74,12 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
       while (i + 1 < local.words.length && local.words[i + 1].t <= el) i++;
       if (i !== last) { last = i; setSt({ id, tl: local, wi: i }); }
       const ended = voice ? voice.ended || el >= local.dur : el >= local.dur;
-      if (ended && !done) { done = true; endRef.current(); return; }
-      raf = requestAnimationFrame(tick);
+      if (ended && !done) { done = true; clearInterval(timer); endRef.current(); }
     };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); voice?.pause(); };
+    // Intervalo (e não requestAnimationFrame): a legenda segue o áudio mesmo se a aba perder o foco.
+    const timer = setInterval(tick, 60);
+    tick();
+    return () => { clearInterval(timer); voice?.pause(); };
   }, [id, voiceRef]);
 
   const tl = st.id === id ? st.tl : null;
@@ -82,13 +100,18 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [muted, setMuted] = useState(false);
+  // Autoplay: navegador só deixa começar sem som. Começa mudo e pede um toque para ligar o som.
+  const [needsTap, setNeedsTap] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
   const music = useRef<HTMLAudioElement | null>(null);
   const voice = useRef<HTMLAudioElement | null>(null);
 
   const firstName = name.trim().split(/\s+/)[0] || "";
   const birth = { day: Number(day), month: Number(month), year: year.length === 4 ? Number(year) : undefined };
   const dateOk = day !== "" && month !== "" && isValidBirth(birth) && (year === "" || year.length === 4);
-  const py = dateOk ? personalYear(birth).number : 0;
+  // Regra NPS (confirmada pelo Pedro): o ano pessoal de HOJE usa o ano do último aniversário.
+  const cycle = dateOk ? yearCycle(birth) : null;
+  const py = cycle?.now ?? 0;
 
   useEffect(() => {
     const m = new Audio(`${BASE}/vsl/trilha.mp3`);
@@ -109,7 +132,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
   const next = useCallback(() => go(ORDER[ORDER.indexOf(step) + 1] ?? "fim"), [step, go]);
 
   const segId: SegId | null =
-    step === "saudacao" || step === "data" || step === "conta" || step === "ponte" || step === "oferta" ? step
+    step === "saudacao" || step === "data" || step === "conta" || step === "ponte" || step === "painel" || step === "oferta" ? step
       : step === "rev" && py ? (`ano${py}` as SegId) : null;
 
   // A conta tem animação própria: só avança quando a fala E a animação terminarem.
@@ -126,13 +149,47 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
 
   const seg = useSegment(segId, onSegEnd, voice);
 
-  const start = () => {
-    music.current?.play().catch(() => {});
+  const unlockVoice = () => {
     // Desbloqueia o áudio da voz no mesmo toque (exigência do iOS/Android).
     const v = voice.current;
     if (v) { v.src = `${BASE}/vsl/audio/saudacao.mp3`; v.play().then(() => v.pause()).catch(() => {}); }
+  };
+  const start = () => {
+    music.current?.play().catch(() => {});
+    unlockVoice();
     go("saudacao");
   };
+  // Toque em "ativar som": liga o som e recomeça a saudação para a pessoa ouvir desde o "oi".
+  const unmute = () => {
+    setNeedsTap(false);
+    setMuted(false);
+    if (music.current) { music.current.muted = false; music.current.play().catch(() => {}); }
+    unlockVoice();
+    if (step === "saudacao" || step === "cover") { setStep("cover"); setTimeout(() => go("saudacao"), 30); }
+  };
+
+  // Começa sozinho, mudo, assim que o vídeo aparece na tela.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    let started = false;
+    const begin = () => {
+      if (started) return;
+      started = true;
+      io.disconnect();
+      const m = music.current;
+      if (m) { m.muted = true; m.play().catch(() => {}); }
+      setMuted(true);
+      setNeedsTap(true);
+      setStep((s) => { if (s === "cover") { track("autoplay"); return "saudacao"; } return s; });
+    };
+    const io = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) begin(); }, { threshold: 0.5 });
+    io.observe(el);
+    // Já está na tela ao abrir (caso do celular, onde o vídeo é a primeira coisa): começa direto.
+    const r = el.getBoundingClientRect();
+    const t = setTimeout(() => { if (r.top < window.innerHeight * 0.6) begin(); }, 400);
+    return () => { clearTimeout(t); io.disconnect(); };
+  }, []);
 
   const submitName = () => { if (firstName) go("data"); };
   const submitDate = () => {
@@ -146,21 +203,34 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
   const yearInfo = py ? teaser.years[String(py)] : null;
 
   return (
-    <div className="vsl-stage relative mx-auto aspect-[9/16] w-full max-w-[420px] overflow-hidden rounded-2xl border border-gold/40 bg-[#05070f] shadow-[0_30px_80px_-30px_rgba(255,184,0,.45)] md:max-h-[78vh]">
+    <div ref={stage} className="vsl-stage relative mx-auto aspect-[9/16] w-full max-w-[420px] overflow-hidden rounded-2xl border border-gold/40 bg-[#05070f] shadow-[0_30px_80px_-30px_rgba(255,184,0,.45)] md:max-h-[78vh]">
       <StageBackdrop step={step} py={py} />
 
       {/* topo: marca + nome da pessoa */}
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between p-4">
         <span className="text-[0.65rem] uppercase tracking-[0.25em] text-gold/80">Seu Ano Pessoal 2027</span>
         {step !== "cover" && (
-          <button type="button" onClick={() => setMuted((m) => !m)} className="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-xs text-white/80" aria-label={muted ? "Ativar som" : "Tirar o som"}>
-            {muted ? "🔇" : "🔊"}
-          </button>
+          needsTap ? (
+            <button type="button" onClick={unmute} className="vsl-play rounded-full bg-gold px-3 py-1 text-xs font-bold text-night">🔊 Ativar som</button>
+          ) : (
+            <button type="button" onClick={() => setMuted((m) => !m)} className="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-xs text-white/80" aria-label={muted ? "Ativar som" : "Tirar o som"}>
+              {muted ? "🔇" : "🔊"}
+            </button>
+          )
         )}
       </div>
-      {firstName && step !== "askName" && step !== "cover" && (
-        <p key={firstName} className="rise absolute inset-x-0 top-12 z-20 text-center display text-2xl text-white/90">{firstName}</p>
+      {firstName && step !== "askName" && step !== "cover" && step !== "painel" && step !== "oferta" && step !== "fim" && (
+        <p key={firstName} className="rise absolute inset-x-0 top-[4.6rem] z-20 text-center display text-2xl text-white/90">{firstName}</p>
       )}
+
+      {needsTap && step === "saudacao" && (
+        <button type="button" onClick={unmute} className="vsl-play absolute left-1/2 top-[63%] z-40 flex whitespace-nowrap -translate-x-1/2 items-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-bold text-night shadow-2xl">
+          <span className="text-lg">🔊</span> Toque para ouvir o Rodrygo
+        </button>
+      )}
+
+      {/* barrinhas de música: sempre passando enquanto o vídeo roda */}
+      {step !== "cover" && step !== "fim" && step !== "painel" && step !== "oferta" && <Equalizer />}
 
       {/* centro da cena */}
       <div className="absolute inset-0 z-10 grid place-items-center px-6">
@@ -176,14 +246,18 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
         )}
         {(step === "saudacao" || step === "askName") && <Orb label="Rodrygo Murari" sub="Instituto Despertamente" />}
         {(step === "data" || step === "askDate") && <BirthdayRing />}
-        {step === "conta" && dateOk && <CalcScene birth={birth} onDone={onCalcDone} />}
+        {step === "conta" && dateOk && <CalcScene birth={birth} refYear={cycle!.refYear} onDone={onCalcDone} />}
         {(step === "rev" || step === "ponte") && py > 0 && yearInfo && (
           step === "rev"
-            ? <Reveal py={py} name={yearInfo.name} keyword={yearInfo.keyword} />
-            : <MonthsScene birth={birth} />
+            ? <Reveal py={py} name={yearInfo.name} keyword={yearInfo.keyword} cycle={cycle!} />
+            : <MonthsScene birth={birth} cycle={cycle!} />
         )}
-        {(step === "oferta" || step === "fim") && <Offer progress={step === "fim" ? 1 : seg.tl ? (seg.wi + 1) / seg.tl.words.length : 0} onBuy={(t) => { track(`buy_${t}`); onBuy(t); }} py={py} />}
+        {step === "painel" && <PanelScene teaser={teaser} birth={birth} name={firstName} />}
+        {(step === "oferta" || step === "fim") && <Offer tl={step === "fim" ? null : seg.tl} wi={seg.wi} onBuy={(t) => { track(`buy_${t}`); onBuy(t); }} />}
       </div>
+
+      {/* batidas: cartões que entram conforme a fala */}
+      {segId && seg.tl && (step === "saudacao" || step === "data") && <Beats seg={segId} tl={seg.tl} wi={seg.wi} />}
 
       {/* legenda */}
       {seg.tl && seg.line && step !== "oferta" && (
@@ -283,7 +357,7 @@ function Orb({ label, sub }: { label: string; sub: string }) {
           <img src={`${BASE}/idm/rodrygo-seu-ano-2027.jpg`} alt="Rodrygo Murari" className="size-full object-cover" />
         </div>
         <span className="vsl-wave absolute -bottom-1 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-night/90 px-3 py-1.5">
-          {[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ animationDelay: `${i * 0.12}s` }} />)}
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ animationDelay: `${i * 0.11}s`, animationDuration: `${0.6 + (i % 3) * 0.2}s` }} />)}
         </span>
       </div>
       <p className="mt-5 display text-2xl">{label}</p>
@@ -306,11 +380,11 @@ function BirthdayRing() {
 }
 
 /** A conta acontecendo na tela: dígitos do dia + mês + 2027, soma, redução até 1 dígito. */
-function CalcScene({ birth, onDone }: { birth: { day: number; month: number }; onDone: () => void }) {
+function CalcScene({ birth, refYear, onDone }: { birth: { day: number; month: number }; refYear: number; onDone: () => void }) {
   const groups = [
     { label: "Dia", d: digits(birth.day) },
     { label: "Mês", d: digits(birth.month) },
-    { label: "Ano", d: digits(TARGET_YEAR) },
+    { label: "Último aniversário", d: digits(refYear) },
   ];
   const raw = sum(groups.flatMap((g) => g.d));
   const reductions: number[] = [];
@@ -349,49 +423,76 @@ function CalcScene({ birth, onDone }: { birth: { day: number; month: number }; o
   );
 }
 
-function Reveal({ py, name, keyword }: { py: number; name: string; keyword: string }) {
+function Reveal({ py, name, keyword, cycle }: { py: number; name: string; keyword: string; cycle: Cycle }) {
   return (
-    <div className="-mt-20 text-center">
-      <div className="relative mx-auto grid size-52 place-items-center">
+    <div className="-mt-24 text-center">
+      <p className="text-[0.65rem] uppercase tracking-[0.25em] text-muted">Você está agora no</p>
+      <div className="relative mx-auto mt-2 grid size-48 place-items-center">
         <div className="glow absolute -inset-8 rounded-full" />
         <div className="absolute inset-0 rounded-full border-2 border-gold/50" />
-        <span className="pop display text-[8.5rem] leading-none text-gold">{py}</span>
+        <span className="pop display text-[8rem] leading-none text-gold">{py}</span>
       </div>
-      <p className="rise mt-4 display text-3xl leading-tight">{name}</p>
+      <p className="rise mt-3 display text-3xl leading-tight">{name}</p>
       <p className="mt-1 text-xs uppercase tracking-[0.25em] text-muted">{keyword}</p>
+      <p className="rise mt-3 text-sm text-white/75">
+        Até {cycle.turnDay - 1 > 0 ? `${cycle.turnDay - 1} de ${M[cycle.turnMonth - 1].toLowerCase()}` : "a véspera do seu aniversário"} de {cycle.turnYear}.
+        Em <span className="text-gold">{cycle.turnDay} de {M[cycle.turnMonth - 1].toLowerCase()}</span> você entra no <span className="text-gold">Ano {cycle.next}</span>.
+      </p>
     </div>
   );
 }
 
-function MonthsScene({ birth }: { birth: { day: number; month: number } }) {
-  const months = personalMonths(birth);
+/** Os 12 meses de 2027 com o ANO pessoal de cada um: o número troca no mês do aniversário. */
+function MonthsScene({ birth, cycle }: { birth: { day: number; month: number }; cycle: Cycle }) {
+  const before = personalYear(birth, 2026).number;
+  const after = personalYear(birth, 2027).number;
   return (
     <div className="-mt-24 w-full">
-      <p className="mb-3 text-center text-sm text-muted">Seu ano vira em <span className="text-gold">{birth.day} de {M[birth.month - 1].toLowerCase()}</span></p>
+      <p className="mb-1 text-center text-[0.65rem] uppercase tracking-[0.25em] text-muted">Seu ano pessoal em 2027, mês a mês</p>
+      <p className="mb-3 text-center text-sm text-muted">Vira em <span className="text-gold">{cycle.turnDay} de {M[birth.month - 1].toLowerCase()}</span></p>
       <div className="grid grid-cols-4 gap-2">
-        {months.map((m, i) => (
-          <div key={i} className="pop rounded-lg border p-2 text-center" style={{ animationDelay: `${i * 0.18}s`, borderColor: i + 1 === birth.month ? "rgba(255,184,0,.8)" : "rgba(255,255,255,.1)", background: i + 1 === birth.month ? "rgba(255,184,0,.12)" : "rgba(255,255,255,.03)" }}>
-            <p className="text-[0.6rem] uppercase text-muted">{M[i].slice(0, 3)}</p>
-            <p className={`display text-2xl ${i === 0 ? "text-gold" : "text-white/70 blur-[2px]"}`}>{m}</p>
-          </div>
-        ))}
+        {M.map((name, i) => {
+          const turn = i + 1 === birth.month;
+          const n = i + 1 < birth.month ? before : after;
+          return (
+            <div key={i} className="pop rounded-lg border p-2 text-center" style={{ animationDelay: `${i * 0.15}s`, borderColor: turn ? "rgba(255,184,0,.8)" : "rgba(255,255,255,.1)", background: turn ? "rgba(255,184,0,.12)" : i + 1 > birth.month ? "rgba(255,184,0,.04)" : "rgba(255,255,255,.03)" }}>
+              <p className="text-[0.6rem] uppercase text-muted">{name.slice(0, 3)}</p>
+              <p className={`display text-2xl ${i + 1 >= birth.month ? "text-gold" : "text-white/70"}`}>{turn ? `${before}→${after}` : n}</p>
+              {turn && <p className="text-[0.55rem] text-gold/80">dia {birth.day}</p>}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-function Offer({ progress, onBuy, py }: { progress: number; onBuy: (t: Tier) => void; py: number }) {
-  // Os cartões aparecem conforme o Rodrygo vai falando de cada plano.
-  const shown = [progress > 0.08, progress > 0.3, progress > 0.62];
+function Offer({ tl, wi, onBuy }: { tl: Timeline | null; wi: number; onBuy: (t: Tier) => void }) {
+  // Cada cartão entra na palavra em que o Rodrygo começa a falar daquele plano,
+  // e fica aberto (com tudo o que a pessoa recebe) até ele passar pro próximo.
+  const at = (w: string) => (tl ? tl.words.findIndex((x) => x.w.startsWith(w)) : -1);
+  const done = !tl || wi < 0 ? !tl : false;
+  const marks = [at("Revelação,"), at("Calendário"), at("Mestre")];
+  const end = at("Qualquer");
+  const shown = marks.map((m) => done || (m >= 0 && wi >= m));
+  const active = done || (end >= 0 && wi >= end) ? -1 : shown.lastIndexOf(true);
   return (
-    <div className="mt-24 w-full space-y-2">
+    <div className="mt-20 w-full space-y-2">
       {TIERS.map((t, i) => shown[i] && (
         <button key={t.key} type="button" onClick={() => onBuy(t.key)}
-          className={`rise flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left ${t.tag ? "border-gold bg-gold/10" : "border-white/15 bg-black/40"}`}>
+          className={`rise flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-all ${i === active ? "ring-1 ring-gold/70" : ""} ${t.tag ? "border-gold bg-gold/10" : "border-white/15 bg-black/40"}`}>
           <span>
             {t.tag && <span className="mb-0.5 block text-[0.6rem] font-bold uppercase tracking-[0.2em] text-gold">{t.tag}</span>}
             <span className="display block text-xl leading-tight">{t.name}</span>
-            <span className="block text-xs text-muted">{t.pitch}</span>
+            {i === active ? (
+              <span className="rise mt-1 block space-y-0.5">
+                {t.items.map((it) => (
+                  <span key={it} className="flex gap-1.5 text-[0.7rem] leading-snug text-white/85"><span className="text-gold">✓</span>{it.split(":")[0]}</span>
+                ))}
+              </span>
+            ) : (
+              <span className="block text-xs text-muted">{t.pitch}</span>
+            )}
           </span>
           <span className="shrink-0 text-right">
             <span className="display block text-2xl text-gold">R${t.price}</span>
@@ -401,10 +502,73 @@ function Offer({ progress, onBuy, py }: { progress: number; onBuy: (t: Tier) => 
       ))}
       {shown[2] && (
         <button type="button" onClick={() => onBuy("c")} className="btn btn-pulse rise mt-2 w-full">
-          Quero o meu Calendário de Ouro{py ? ` · Ano ${py}` : ""}
+          Quero o meu Calendário de Ouro
         </button>
       )}
       {shown[2] && <p className="text-center text-[0.7rem] text-white/50">Pix ou cartão · acesso na hora · 7 dias de garantia</p>}
+    </div>
+  );
+}
+
+function Beats({ seg, tl, wi }: { seg: SegId; tl: Timeline; wi: number }) {
+  const key = seg.startsWith("ano") ? "ano" : seg;
+  const list = BEATS[seg] ?? [];
+  // índice da palavra onde cada batida dispara (primeira ocorrência do gatilho)
+  const hits = list
+    .map(([trig, icon, label]) => ({ at: tl.words.findIndex((w) => w.w.startsWith(trig)), icon, label }))
+    .filter((b) => b.at >= 0 && b.at <= wi);
+  if (!hits.length) return null;
+  const shown = hits.slice(-2);
+  return (
+    <div className={`pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center gap-2 px-6 ${key === "ano" || key === "conta" ? "bottom-[9.5rem]" : "bottom-[9.5rem]"}`}>
+      {shown.map((b, i) => (
+        <div key={`${seg}-${b.at}`} className={`pop flex items-center gap-2 rounded-full border px-4 py-1.5 backdrop-blur ${i === shown.length - 1 ? "border-gold/60 bg-gold/15 text-white" : "border-white/10 bg-black/30 text-white/50"}`}>
+          <span className="text-lg">{b.icon}</span>
+          <span className="text-sm font-semibold">{b.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Entregável por dentro: login com o e-mail da compra, depois o painel abre com os dados da pessoa. */
+function PanelScene({ teaser, birth, name }: { teaser: Teaser; birth: { day: number; month: number }; name: string }) {
+  const email = `${(name || "voce").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}@email.com`;
+  const [typed, setTyped] = useState(0);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setTyped((n) => {
+      if (n >= email.length) { clearInterval(t); setTimeout(() => setOpen(true), 700); return n; }
+      return n + 1;
+    }), 70);
+    return () => clearInterval(t);
+  }, [email]);
+  if (!open) {
+    return (
+      <div className="-mt-16 w-full rise">
+        <div className="rounded-xl border border-white/15 bg-night-2 p-4 shadow-2xl">
+          <p className="text-center text-[0.6rem] uppercase tracking-[0.25em] text-gold">📩 Acesso liberado</p>
+          <p className="mt-2 text-center display text-xl">Entrar no seu Mapa 2027</p>
+          <div className="field mt-4 text-left text-sm">{email.slice(0, typed)}<span className="animate-pulse text-gold">|</span></div>
+          <div className={`btn mt-3 w-full ${typed >= email.length ? "btn-pulse" : "opacity-60"}`}>Entrar com o e-mail da compra</div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="pop absolute inset-x-3 bottom-[8.5rem] top-12 overflow-hidden rounded-xl">
+      <div style={{ width: "128%", transform: "scale(0.78)", transformOrigin: "top left" }}>
+        <PanelDemo teaser={teaser} birth={birth} nome={name || "Você"} />
+      </div>
+    </div>
+  );
+}
+
+function Equalizer() {
+  const bars = [0.55, 0.9, 0.4, 1, 0.65, 0.8, 0.45, 0.95, 0.6, 0.75, 0.5, 0.85];
+  return (
+    <div className={`vsl-eq pointer-events-none absolute left-1/2 top-[3.35rem] z-20 flex h-5 -translate-x-1/2 items-end gap-[3px]`} aria-hidden>
+      {bars.map((h, i) => <i key={i} style={{ animationDelay: `${(i * 0.137) % 0.9}s`, animationDuration: `${0.7 + (i % 4) * 0.18}s`, height: `${h * 100}%` }} />)}
     </div>
   );
 }

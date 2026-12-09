@@ -191,7 +191,8 @@ body {
 .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit, .orbit-slow, .orbit-rev, .shimmer, .glow, .pop, .rise { animation: none; }
+  /* A VSL é um vídeo: dentro dela as animações continuam (muita gente tem "reduzir animações" ligado no Windows/Android sem saber). */
+  :is(.orbit, .orbit-slow, .orbit-rev, .shimmer, .glow, .pop, .rise):not(.vsl-stage *) { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 
@@ -291,7 +292,7 @@ body {
 .zoom-img:hover img { transform: scale(1.06); }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-pulse::after, .live-dot::after, .hero-aura, .float-n, .marquee-track, .spin-border { animation: none; }
+  .btn-pulse::after, .live-dot::after, .hero-aura, .float-n { animation: none; }
 }
 
 /* Clique do cursor da demonstração do painel */
@@ -303,8 +304,8 @@ body {
 @keyframes vsl-ring { 0% { box-shadow: 0 0 0 0 rgba(255, 184, 0, 0.55); } 100% { box-shadow: 0 0 0 26px rgba(255, 184, 0, 0); } }
 .vsl-drift { animation: vsl-drift 14s ease-in-out infinite; }
 @keyframes vsl-drift { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(-22px); opacity: 1; } }
-.vsl-wave i { display: block; width: 3px; height: 12px; border-radius: 2px; background: var(--gold); animation: vsl-wave 0.9s ease-in-out infinite; }
-@keyframes vsl-wave { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.vsl-wave i { display: block; width: 3px; height: 16px; border-radius: 2px; background: var(--gold); transform-origin: bottom; animation: vsl-wave 0.9s ease-in-out infinite; }
+.vsl-eq i { display: block; width: 3px; border-radius: 2px; background: linear-gradient(to top, var(--gold), #ffe08a); transform-origin: bottom; animation: vsl-wave 0.9s ease-in-out infinite; }
+@keyframes vsl-wave { 0%, 100% { transform: scaleY(0.25); } 30% { transform: scaleY(1); } 60% { transform: scaleY(0.5); } 80% { transform: scaleY(0.85); } }
 .vsl-cap { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85); }
-@media (prefers-reduced-motion: reduce) { .vsl-play, .vsl-drift, .vsl-wave i { animation: none; } }
 .vsl-date .field { padding-inline: 0.5rem; font-size: 0.95rem; }

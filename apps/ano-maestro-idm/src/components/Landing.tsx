@@ -94,7 +94,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
       <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
         <HeroBackdrop />
-        <div className="wrap relative grid grid-cols-1 items-center gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20">
+        <div className={`wrap relative grid grid-cols-1 items-center gap-10 md:py-20 ${classic ? "py-12 md:grid-cols-[1.15fr_1fr]" : "pb-12 pt-4 md:grid-cols-[1fr_1.15fr]"}`}>
           <div className="rise">
             <p className="hidden items-center gap-2 rounded-full border border-gold/30 sm:inline-flex bg-gold/5 px-3 py-1 text-xs text-gold-2"><span className="live-dot" /> 2027 é ano universal 11, o número mestre</p>
             <p className="label sm:mt-5">Instituto Despertamente · Numerologia NPS</p>
@@ -113,7 +113,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
           </div>
 
           {!classic ? (
-            <div id="calc" ref={calcRef} className="relative scroll-mt-24">
+            <div id="calc" ref={calcRef} className="relative order-first scroll-mt-24">
               <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => setClassic(true)} />
             </div>
           ) : (
@@ -195,18 +195,24 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
             </p>
           </Reveal>
           <Reveal delay={100}>
-            <div className="mt-10 flex flex-wrap items-center gap-3 font-[family-name:var(--font-cormorant)] text-3xl sm:text-4xl">
-              {[["Dia", "14"], ["Mês", "6"], ["2027", "2+0+2+7"]].map(([l, v], i) => (
-                <span key={l} className="flex items-center gap-3">
-                  {i > 0 && <span className="text-muted">+</span>}
-                  <span className="card px-4 py-3 text-center">
-                    <span className="block font-[family-name:var(--font-manrope)] text-[10px] uppercase tracking-[0.2em] text-muted">{l}</span>
-                    {v}
+            <div className="mt-10 font-[family-name:var(--font-cormorant)]">
+              <div className="flex items-center gap-1.5 text-2xl sm:gap-3 sm:text-4xl">
+                {[["Dia", "14"], ["Mês", "6"], ["2027", "2+0+2+7"]].map(([l, v], i) => (
+                  <span key={l} className="flex items-center gap-1.5 sm:gap-3">
+                    {i > 0 && <span className="text-muted">+</span>}
+                    <span className="card whitespace-nowrap px-2.5 py-2 text-center sm:px-4 sm:py-3">
+                      <span className="block font-[family-name:var(--font-manrope)] text-[9px] uppercase tracking-[0.2em] text-muted sm:text-[10px]">{l}</span>
+                      {v}
+                    </span>
                   </span>
-                </span>
-              ))}
-              <span className="text-muted">=</span>
-              <span className="card border-gold px-5 py-3 text-gold">seu ano</span>
+                ))}
+                <span className="hidden text-muted sm:inline">=</span>
+                <span className="card hidden border-gold px-5 py-3 text-gold sm:inline">seu ano</span>
+              </div>
+              <div className="mt-3 flex items-center gap-2 text-2xl sm:hidden">
+                <span className="text-muted">=</span>
+                <span className="card flex-1 border-gold px-4 py-2 text-center text-gold">o seu ano pessoal</span>
+              </div>
             </div>
           </Reveal>
           <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-3">
@@ -265,13 +271,13 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
               <p>O Mapa 2027 é calculado com a NPS, a Numerologia Pitagórica Sistêmica, o método que o Rodrygo usa para formar numerólogos no Instituto e que ele ensina ao vivo, toda semana, na Mentoria NPS.</p>
               <p>O Instituto Despertamente forma terapeutas em psicanálise, PNL, constelação e numerologia, online e em turmas presenciais pelo Brasil.</p>
             </div>
-            <div className="mt-8 grid grid-cols-3 gap-3">
-              {["aula-sala-cheia.jpg", "turmas/turma-certificados.jpg", "turmas/14.jpg"].map((f) => (
-                <div key={f} className="zoom-img aspect-square">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${BASE}/idm/${f}`} alt="Turma do Instituto Despertamente" loading="lazy" />
-                </div>
-              ))}
+            <div className="marquee marquee-rev mt-8" style={{ ["--dur" as string]: "90s" }}>
+              <div className="marquee-track">
+                {[...TURMAS_TODAS, ...TURMAS_TODAS].map((f, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={i} src={foto(f)} alt="Turma do Instituto Despertamente" loading="lazy" className="h-28 w-auto rounded-[8px] border border-line object-cover sm:h-36" />
+                ))}
+              </div>
             </div>
           </Reveal>
         </div>
@@ -657,14 +663,17 @@ function HeroBackdrop() {
 
 const TURMAS_LARGAS = ["02", "03", "07", "10", "11", "13", "14", "17", "22", "23", "turma-certificados", "turma-escada", "turma-grupo"];
 const TURMAS_RETRATO = ["04", "05", "06", "08", "09", "12", "15", "16", "18", "19", "20", "21", "24", "25", "26", "01"];
+// Fotos das páginas do IDM Pelo Brasil (galerias das turmas presenciais), 08/12/2026.
+const TURMAS_PB = Array.from({ length: 26 }, (_, i) => `pb-${String(i + 1).padStart(2, "0")}`);
+const TURMAS_TODAS = [...TURMAS_LARGAS, ...TURMAS_PB, ...TURMAS_RETRATO];
 const foto = (f: string) => `${BASE}/idm/turmas/${f}.jpg`;
 
 function TurmasMarquee() {
-  const fotos = [...TURMAS_LARGAS, ...TURMAS_RETRATO.slice(0, 6)];
+  const fotos = TURMAS_TODAS;
   return (
     <section className="border-y border-line bg-night py-6" aria-label="Turmas presenciais do Instituto Despertamente">
       <p className="mb-4 text-center text-xs uppercase tracking-[0.22em] text-muted">Turmas presenciais do Instituto pelo Brasil</p>
-      <div className="marquee" style={{ ["--dur" as string]: "80s" }}>
+      <div className="marquee" style={{ ["--dur" as string]: "140s" }}>
         <div className="marquee-track">
           {[...fotos, ...fotos].map((f, i) => (
             // eslint-disable-next-line @next/next/no-img-element

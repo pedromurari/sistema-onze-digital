@@ -8,18 +8,18 @@
 export type SegId =
   | "saudacao" | "data" | "conta"
   | "ano1" | "ano2" | "ano3" | "ano4" | "ano5" | "ano6" | "ano7" | "ano8" | "ano9"
-  | "ponte" | "oferta";
+  | "ponte" | "painel" | "oferta";
 
 /** Troque para true quando os áudios do Rodrygo estiverem em public/vsl/audio/<id>.mp3. */
 export const VOICE_READY = false;
 
 export const SCRIPT: Record<SegId, string> = {
   saudacao:
-    "Olá, seja muito bem-vindo. Eu sou o Rodrygo Murari, do Instituto Despertamente. Em poucos minutos eu vou calcular com você o número que vai guiar o seu próximo ano. E a gente começa por quem você é. Escreve aqui embaixo o seu nome completo, do jeito que está na sua certidão de nascimento.",
+    "Olá, seja muito bem-vindo. Eu sou o Rodrygo Murari, do Instituto Despertamente. Em poucos minutos eu vou calcular com você o número do ano que você está vivendo agora. E a gente começa por quem você é. Escreve aqui embaixo o seu nome completo, do jeito que está na sua certidão de nascimento.",
   data:
     "Obrigado. O seu nome guarda a sua essência, e a gente vai usar ele no seu mapa. Mas o que mostra o tema do seu ano é outra coisa: o dia e o mês em que você nasceu. Na numerologia, o seu ano novo não começa no Réveillon. Ele começa no dia do seu aniversário. Coloca aqui embaixo a sua data de nascimento, que eu faço a conta com você agora.",
   conta:
-    "Olha a conta acontecendo. O dia em que você nasceu, mais o mês, mais o ano que está começando, somando até chegar num número só. Não é adivinhação, é matemática. E o seu número é…",
+    "Olha a conta acontecendo. O dia em que você nasceu, mais o mês, mais o ano do seu último aniversário, somando até chegar num número só. Não é adivinhação, é matemática. E o seu número é…",
   ano1:
     "Um. O ano dos novos começos. Tudo o que você plantar agora define os próximos nove anos da sua vida. É hora de iniciar, de tomar a frente, de parar de esperar permissão. Mas começar no mês errado é o que faz a meta morrer em março.",
   ano2:
@@ -40,8 +40,10 @@ export const SCRIPT: Record<SegId, string> = {
     "Nove. O ano da conclusão e da libertação. É o fim de um ciclo de nove anos. Hora de encerrar o que não serve mais, perdoar, soltar e abrir espaço. Quem tenta começar tudo do zero num ano 9 se cansa. Quem encerra bem entra no próximo ciclo leve.",
   ponte:
     "Esse é o tema do seu ano. Mas o número sozinho não diz o que fazer em cada mês. Cada um dos seus doze meses tem uma energia diferente, e o seu ano vira no seu aniversário, não em primeiro de janeiro. Fazer a coisa certa na hora errada cansa tanto quanto fazer a coisa errada.",
+  painel:
+    "E olha como fica a entrega. Assim que o pagamento é aprovado, chega no seu e-mail o acesso ao seu painel. Você entra com o mesmo e-mail da compra, e o acesso é vitalício: volta quando quiser, quantas vezes quiser. Lá dentro está tudo o que o seu plano inclui, com o passo a passo pra seguir: o seu ano explicado, cada mês com o que fazer, os seus Dias de Ouro marcados, as suas metas no mês certo e, no plano mais completo, o seu Mapa das Sete Esferas pronto pra baixar. Funciona no celular e no computador.",
   oferta:
-    "Por isso eu preparei o seu mapa completo, em três opções. Na Revelação, você entende o seu ano a fundo: amor, trabalho, dinheiro, o grande desafio e os conselhos pra atravessar. No Calendário de Ouro, que é o que eu recomendo, você recebe tudo isso mais o painel mês a mês, com as suas metas colocadas no mês certo e os seus onze Dias de Ouro, as datas pra começar, assinar e pedir. E no Mestre 11 vem o pacote completo: o seu Mapa das Sete Esferas, a compatibilidade com quem você ama e o seu ciclo de nove anos. O acesso chega na hora, e você tem sete dias de garantia. Escolhe o seu e toque no botão aqui embaixo.",
+    "Agora escolha o seu plano. Na Revelação, você recebe o seu ano explicado a fundo: o que ele traz para o amor, o trabalho e o dinheiro, o grande desafio do seu ano, três conselhos pra atravessar e a sua afirmação pra começar cada dia. No Calendário de Ouro, que é o que eu recomendo, vem tudo da Revelação e mais o painel mês a mês: você abre o mês e sabe onde colocar a sua energia, as suas metas ficam no mês certo pro seu número, e você recebe os seus onze Dias de Ouro, as datas pra começar, assinar e pedir. E no Mestre 11 vem tudo do Calendário de Ouro e mais três coisas: o seu Mapa das Sete Esferas completo, pra baixar, com alma, talento e destino; a compatibilidade do seu ano com quem você ama, com a sua família ou com o seu sócio, sem limite de pessoas; e o seu ciclo de nove anos, de onde você vem e pra onde está indo. Qualquer um dos três fica no seu painel, com acesso vitalício, e você tem sete dias de garantia. Escolha o seu e toque no botão aqui embaixo.",
 };
 
 export type Word = { w: string; t: number };
@@ -75,3 +77,23 @@ export function timeline(text: string, total?: number): Timeline {
   if (cur.length) lines.push(cur);
   return { words, dur: t + 0.3, lines };
 }
+
+/**
+ * "Batidas" visuais: quando a fala passa pela palavra-gatilho, um cartão aparece no meio
+ * da cena. Assim nunca fica só a legenda passando.
+ */
+export const BEATS: Partial<Record<SegId, [string, string, string][]>> = {
+  saudacao: [["Instituto", "🏛️", "Instituto Despertamente"], ["calcular", "🔢", "Método NPS"], ["nome", "✍️", "Seu nome completo"]],
+  data: [["essência", "✨", "Nome = essência"], ["mês", "📅", "Dia + mês"], ["Réveillon.", "🎆", "Não é o Réveillon"], ["aniversário.", "🎂", "É o seu aniversário"]],
+  conta: [["matemática.", "🧮", "Matemática, não adivinhação"]],
+  ano1: [["começos.", "🌱", "Novos começos"], ["plantar", "🧭", "Define 9 anos"], ["frente,", "🚀", "Tome a frente"], ["errado", "⚠️", "Mês certo importa"]],
+  ano2: [["parceria", "🤝", "Parceria"], ["paciência.", "⏳", "Paciência"], ["gente", "👥", "Construir junto"], ["colhe.", "🌾", "Quem espera colhe"]],
+  ano3: [["expressão.", "🎤", "Expressão"], ["criatividade,", "🎨", "Criatividade"], ["aparecer,", "📣", "Hora de aparecer"], ["movimento,", "🗓️", "Um mês para cada passo"]],
+  ano4: [["alicerces.", "🧱", "Alicerces"], ["financeira,", "💰", "Finanças em ordem"], ["rotina,", "📋", "Rotina"], ["dobro.", "📈", "Meses que rendem o dobro"]],
+  ano5: [["mudança", "🔄", "Mudança"], ["Viagem,", "✈️", "Viagens"], ["movimento.", "🌪️", "Movimento"], ["bagunça.", "🎯", "Mudar na hora certa"]],
+  ano6: [["lar", "🏡", "Lar"], ["Família,", "👨‍👩‍👧", "Família"], ["relacionamento,", "💞", "Relacionamento"], ["família.", "🗓️", "Meses do amor"]],
+  ano7: [["interior.", "🔮", "Sabedoria interior"], ["estudar,", "📚", "Estudo"], ["espiritualidade.", "🕯️", "Espiritualidade"], ["forte.", "💪", "Sai mais forte"]],
+  ano8: [["ambição", "👑", "Ambição"], ["Dinheiro,", "💰", "Dinheiro"], ["carreira,", "💼", "Carreira"], ["estratégia:", "♟️", "Estratégia"]],
+  ano9: [["conclusão", "🏁", "Conclusão"], ["ciclo", "🔁", "Fim de ciclo de 9 anos"], ["soltar", "🕊️", "Soltar"], ["leve.", "🍃", "Entrar leve no novo ciclo"]],
+  ponte: [["número", "🔢", "O número é o tema"], ["doze", "📆", "12 meses, 12 energias"], ["aniversário,", "🎂", "Vira no aniversário"], ["errada", "⏱️", "Timing"]],
+};
