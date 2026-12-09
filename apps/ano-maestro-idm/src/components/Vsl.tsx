@@ -236,7 +236,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     if (v) {
       v.muted = false;
       if (step === "saudacao") doComeco(v);
-      if (v.getAttribute("src")) v.play().catch((e) => erroAudio("ativar_som", v, e));
+      if (v.getAttribute("src")) v.play().then(() => { destravado.current = true; }).catch((e) => erroAudio("ativar_som", v, e));
     }
   };
 
@@ -277,62 +277,53 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     return () => window.removeEventListener("vsl-som-barrado", f);
   }, []);
 
-  // Primeiro toque em qualquer lugar da página, SEMPRE (não só quando o navegador avisou que barrou):
-  // no navegador do Instagram o áudio pode "tocar" sem sair som até um toque. Esse toque religa a
-  // música e recomeça a saudação dentro do gesto, que é o que destrava o som de verdade.
-  const primeiroToque = useRef(false);
-  const toqueTratado = useRef<Event | null>(null); // o mesmo toque não aciona os dois ouvintes
+  // Toque em qualquer lugar da página liga o som. O ouvinte fica ativo até o som SAIR de verdade:
+  // no Android (navegador do Instagram) rolar a tela também gera "touchend", mas não conta como
+  // gesto e o play() é recusado; nesse caso segue escutando o próximo toque (09/12/2026).
+  const destravado = useRef(false);
   const stepRef = useRef(step);
   useEffect(() => { stepRef.current = step; }, [step]);
   useEffect(() => {
-    const evs = ["touchend", "click", "keydown"] as const;
-    const onFirst = (e: Event) => {
-      if (primeiroToque.current || toqueTratado.current === e) return;
-      primeiroToque.current = true;
-      toqueTratado.current = e;
-      evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
-      if ((e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return; // o próprio botão já cuida
-      sessaoPlayback();
-      const st = stepRef.current;
-      rastrear("vsl_som", { rotulo: st, meta: { como: "primeiro_toque" } });
-      vozBarrada.current = false;
-      setNeedsTap(false);
-      setMuted(false);
-      const m = music.current;
-      if (m) { m.muted = false; m.play().catch(() => {}); }
+    const f = () => { destravado.current = false; };
+    window.addEventListener("vsl-som-barrado", f);
+    return () => window.removeEventListener("vsl-som-barrado", f);
+  }, []);
+  useEffect(() => {
+    const evs = ["click", "touchend", "pointerup", "keydown"] as const;
+    let tentando = false;
+    const onToque = (e: Event) => {
+      if (destravado.current || tentando) return;
+      if ((e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return; // o botão chama unmute()
       const v = voice.current;
       if (!v) return;
+      sessaoPlayback();
+      const st = stepRef.current;
+      const doInicio = st === "cover" || st === "saudacao" || st === "askName";
+      if (doInicio && !v.getAttribute("src")?.includes("saudacao")) v.src = `${BASE}/vsl/audio/saudacao.mp3`;
+      if (!doInicio && ( !v.getAttribute("src") || v.ended)) return;
       v.muted = false;
-      if (st === "cover" || st === "saudacao" || st === "askName") {
-        // ainda no começo: a saudação recomeça do "oi" com som
-        if (!v.getAttribute("src")?.includes("saudacao")) v.src = `${BASE}/vsl/audio/saudacao.mp3`;
-        doComeco(v);
-        v.play().catch((e) => erroAudio("primeiro_toque", v, e));
+      tentando = true;
+      v.play().then(() => {
+        tentando = false;
+        destravado.current = true;
+        if (doInicio) doComeco(v); // som liberado: a fala recomeça do início
+        vozBarrada.current = false;
+        setMuted(false); setNeedsTap(false);
+        const m = music.current;
+        if (m) { m.muted = false; m.play().catch(() => {}); }
         if (st === "cover") go("saudacao");
-      } else if (v.getAttribute("src") && !v.ended) v.play().catch(() => {});
+        rastrear("vsl_som", { rotulo: st, meta: { como: "toque_ok", evento: e.type } });
+      }).catch((err) => {
+        tentando = false;
+        erroAudio(`toque:${e.type}`, v, err);
+        // não valeu como gesto: volta a tocar mudo com legenda e espera o próximo toque
+        v.muted = true;
+        v.play().catch(() => {});
+      });
     };
-    evs.forEach((n) => document.addEventListener(n, onFirst, { capture: true }));
-    return () => evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
+    evs.forEach((n) => document.addEventListener(n, onToque, { capture: true }));
+    return () => evs.forEach((n) => document.removeEventListener(n, onToque, { capture: true }));
   }, [go]);
-
-  // Mudo por bloqueio do navegador: o primeiro toque em qualquer lugar da página já liga a voz.
-  useEffect(() => {
-    if (!needsTap) return;
-    // No toque de dedo o navegador só libera o som quando o dedo SOLTA a tela (touchend/click),
-    // não quando encosta (pointerdown). Por isso escuta o fim do toque, o clique e o teclado.
-    const evs = ["touchend", "click", "keydown"] as const;
-    let fired = false;
-    const onFirst = (e: Event) => {
-      if (fired || toqueTratado.current === e || (e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return;
-      fired = true;
-      toqueTratado.current = e;
-      primeiroToque.current = true;
-      evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
-      unmute();
-    };
-    evs.forEach((n) => document.addEventListener(n, onFirst, { capture: true }));
-    return () => evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
-  });
 
   const submitName = () => {
     if (!firstName) return;
