@@ -135,8 +135,9 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
 
   const unlockVoice = () => {
     // Desbloqueia o áudio da voz no mesmo toque (exigência do iOS/Android).
+    // Sem pausar depois: a pausa chegava atrasada e travava a fala que já tinha começado.
     const v = voice.current;
-    if (v) { v.src = `${BASE}/vsl/audio/saudacao.mp3`; v.play().then(() => v.pause()).catch(() => {}); }
+    if (v) { v.muted = false; v.src = `${BASE}/vsl/audio/saudacao.mp3`; v.play().catch(() => {}); }
   };
   const start = () => {
     music.current?.play().catch(() => {});
@@ -148,8 +149,15 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
     setNeedsTap(false);
     setMuted(false);
     if (music.current) { music.current.muted = false; music.current.play().catch(() => {}); }
-    unlockVoice();
-    if (step === "saudacao" || step === "cover") { setStep("cover"); setTimeout(() => go("saudacao"), 30); }
+    // Liga o som da fala que já está rodando (no mesmo toque, o que destrava o áudio no celular).
+    // Na saudação, volta pro começo pra pessoa ouvir desde o "oi"; nas outras cenas, só tira o mudo.
+    const v = voice.current;
+    if (step === "cover") { unlockVoice(); go("saudacao"); return; }
+    if (v) {
+      v.muted = false;
+      if (step === "saudacao") v.currentTime = 0;
+      if (v.getAttribute("src")) v.play().catch(() => {});
+    }
   };
 
   // Começa sozinho, mudo, assim que o vídeo aparece na tela.
@@ -170,7 +178,9 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
         if (v) { v.muted = true; if (v.src && v.paused) v.play().catch(() => {}); }
         setMuted(true); setNeedsTap(true);
       };
-      if (m) { m.muted = false; m.play().then(() => { setMuted(false); setNeedsTap(false); }).catch(mute); } else mute();
+      // ?mudo=1 simula o navegador bloqueando o som (pra testar o caminho do celular)
+      const forcaMudo = new URLSearchParams(location.search).has("mudo");
+      if (m && !forcaMudo) { m.muted = false; m.play().then(() => { setMuted(false); setNeedsTap(false); }).catch(mute); } else mute();
       setStep((s) => { if (s === "cover") { track("autoplay"); return "saudacao"; } return s; });
     };
     const io = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) begin(); }, { threshold: 0.5 });
