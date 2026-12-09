@@ -55,6 +55,21 @@ function sessaoPlayback() {
 }
 if (typeof window !== "undefined") sessaoPlayback();
 
+// No iPhone, mexer em currentTime antes do áudio carregar dá erro (InvalidStateError) e
+// interrompe o código antes do play(): a voz ficava parada no segundo 0 no navegador do Instagram.
+function doComeco(v: HTMLAudioElement) {
+  if (v.readyState < 1) return; // ainda não carregou: já começa do 0
+  try { v.currentTime = 0; } catch { /* iOS antes do metadata */ }
+}
+// Diagnóstico: por que a voz não tocou (vai para site_eventos como vsl_som com rotulo erro:...).
+function erroAudio(onde: string, v: HTMLAudioElement | null, e?: unknown) {
+  const err = e as { name?: string; message?: string } | undefined;
+  rastrear("vsl_som", { rotulo: `erro:${onde}`, meta: { como: "erro",
+    nome: err?.name, msg: err?.message?.slice(0, 120), media: v?.error?.code, ready: v?.readyState, rede: v?.networkState,
+    ua: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 200) : "",
+  } });
+}
+
 function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObject<HTMLAudioElement | null>) {
   const [st, setSt] = useState<{ id: SegId | null; tl: Timeline | null; wi: number }>({ id: null, tl: null, wi: -1 });
   const endRef = useRef(onEnd);
@@ -80,7 +95,7 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
         voice.play().catch(() => {});
         window.dispatchEvent(new Event("vsl-som-barrado"));
       };
-      voice.play().catch((e: DOMException) => { if (e?.name === "NotAllowedError") barrado(); });
+      voice.play().catch((e: DOMException) => { if (e?.name === "NotAllowedError") barrado(); else erroAudio(`play:${id}`, voice, e); });
       // Alguns navegadores internos nem recusam nem tocam: confere depois de um tempo.
       vigia = setTimeout(() => { if (voice.paused && voice.currentTime === 0) barrado(); }, 1800);
     }
@@ -149,7 +164,13 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     m.loop = true;
     m.volume = VOICE_READY ? 0.18 : 0.32;
     music.current = m;
-    if (VOICE_READY) voice.current = new Audio();
+    if (VOICE_READY) {
+      const v = new Audio();
+      v.preload = "auto";
+      v.setAttribute("playsinline", "");
+      v.addEventListener("error", () => erroAudio("media", v));
+      voice.current = v;
+    }
     return () => { m.pause(); };
   }, []);
 
@@ -214,8 +235,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     if (step === "cover") { unlockVoice(); go("saudacao"); return; }
     if (v) {
       v.muted = false;
-      if (step === "saudacao") v.currentTime = 0;
-      if (v.getAttribute("src")) v.play().catch(() => {});
+      if (step === "saudacao") doComeco(v);
+      if (v.getAttribute("src")) v.play().catch((e) => erroAudio("ativar_som", v, e));
     }
   };
 
@@ -285,8 +306,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
       if (st === "cover" || st === "saudacao" || st === "askName") {
         // ainda no começo: a saudação recomeça do "oi" com som
         if (!v.getAttribute("src")?.includes("saudacao")) v.src = `${BASE}/vsl/audio/saudacao.mp3`;
-        v.currentTime = 0;
-        v.play().catch(() => {});
+        doComeco(v);
+        v.play().catch((e) => erroAudio("primeiro_toque", v, e));
         if (st === "cover") go("saudacao");
       } else if (v.getAttribute("src") && !v.ended) v.play().catch(() => {});
     };
