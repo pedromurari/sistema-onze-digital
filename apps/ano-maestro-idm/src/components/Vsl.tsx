@@ -35,6 +35,15 @@ function track(step: string) {
 }
 
 /** Toca um trecho: devolve a linha de legenda atual e o índice da palavra falada. */
+// ?mudo=1: imita a regra do navegador de celular/anônimo (som recusado até o primeiro toque), pra testar.
+if (typeof window !== "undefined" && new URLSearchParams(location.search).has("mudo")) {
+  const orig = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+    if (!this.muted && !navigator.userActivation?.hasBeenActive) return Promise.reject(new DOMException("bloqueado (simulação)", "NotAllowedError"));
+    return orig.call(this);
+  };
+}
+
 function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObject<HTMLAudioElement | null>) {
   const [st, setSt] = useState<{ id: SegId | null; tl: Timeline | null; wi: number }>({ id: null, tl: null, wi: -1 });
   const endRef = useRef(onEnd);
@@ -194,13 +203,18 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip }: {
   // Mudo por bloqueio do navegador: o primeiro toque em qualquer lugar da página já liga a voz.
   useEffect(() => {
     if (!needsTap) return;
+    // No toque de dedo o navegador só libera o som quando o dedo SOLTA a tela (touchend/click),
+    // não quando encosta (pointerdown). Por isso escuta o fim do toque, o clique e o teclado.
+    const evs = ["touchend", "click", "keydown"] as const;
+    let fired = false;
     const onFirst = (e: Event) => {
-      if ((e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return;
+      if (fired || (e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return;
+      fired = true;
+      evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
       unmute();
     };
-    document.addEventListener("pointerdown", onFirst, { once: true, capture: true });
-    document.addEventListener("keydown", onFirst, { once: true, capture: true });
-    return () => { document.removeEventListener("pointerdown", onFirst, { capture: true }); document.removeEventListener("keydown", onFirst, { capture: true }); };
+    evs.forEach((n) => document.addEventListener(n, onFirst, { capture: true }));
+    return () => evs.forEach((n) => document.removeEventListener(n, onFirst, { capture: true }));
   });
 
   const submitName = () => { if (firstName) go("data"); };
