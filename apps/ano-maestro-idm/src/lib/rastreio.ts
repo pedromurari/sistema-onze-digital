@@ -213,6 +213,8 @@ function despachar() {
 /** Registra um evento. Eventos com `metaEvento` também vão pro pixel do navegador. */
 export function rastrear(evento: string, o: OpcoesEvento = {}) {
   if (!ehNavegador()) return;
+  // Teste local não vai pro CRM nem pros pixels (sujava a campanha com evento falso).
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') { console.info('[rastreio local]', evento, o.rotulo ?? '', o.metaEvento ?? ''); return; }
   if (ignorar?.test(location.pathname)) return;
   try {
     const eventId = o.metaEvento ? novoId() : undefined;
