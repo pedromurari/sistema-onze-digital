@@ -125,7 +125,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
       <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
         <HeroBackdrop />
-        <div className={`wrap relative grid grid-cols-1 items-center gap-10 ${classic ? "py-12 md:grid-cols-[1.15fr_1fr] md:py-20" : "pb-8 pt-4 md:py-10"}`}>
+        <div className={`wrap relative grid grid-cols-1 items-center ${classic ? "gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20" : "gap-4 pb-8 pt-5 md:py-10"}`}>
           {/* Com o vídeo, o texto do topo não aparece: depois da oferta, o mapa da pessoa vem logo abaixo. */}
           {classic && <div className="rise">
             <p className="hidden items-center gap-2 rounded-full border border-gold/30 sm:inline-flex bg-gold/5 px-3 py-1 text-xs text-gold-2"><span className="live-dot" /> 2027 é ano universal 11, o número mestre</p>
@@ -144,9 +144,20 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
             <div className="hidden md:block"><Countdown /></div>
           </div>}
 
+          {!classic && (
+            // 10/12/2026 (Pedro): headline e subheadline em cima do vídeo, texto literal dele.
+            <div className="text-center">
+              <h1 className="display mx-auto max-w-[24ch] text-[1.55rem] leading-[1.12] sm:text-4xl">
+                2027 já está escrito no seu número. A maioria das mulheres vai viver o ano no escuro. <span className="text-gold">Você não precisa ser uma delas.</span>
+              </h1>
+              <p className="mx-auto mt-3 max-w-[58ch] text-[0.92rem] leading-snug text-muted sm:text-lg">
+                Descubra grátis o número do seu ano e veja exatamente onde você está jogando energia fora — e onde deveria estar colocando.
+              </p>
+            </div>
+          )}
           {!classic ? (
-            <div id="calc" ref={calcRef} className="relative order-first scroll-mt-24">
-              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => setClassic(true)} onOferta={() => setVslOferta(true)} />
+            <div id="calc" ref={calcRef} className="relative scroll-mt-24">
+              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => {}} onOferta={() => setVslOferta(true)} />
               {vslOferta && phase === "done" && (
                 <button type="button" onClick={() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rise mx-auto mt-4 block text-sm text-gold underline underline-offset-4">
                   ↓ O seu mapa grátis está logo abaixo

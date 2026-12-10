@@ -5,7 +5,7 @@ import { MONTHS } from "@/lib/copy";
 import { isValidBirth, personalMonths, personalYear, yearCycle, type Cycle } from "@/lib/numerology";
 import { TIERS, type Tier } from "@/lib/offer";
 import { rastrear } from "@/lib/rastreio";
-import { BEATS, SCRIPT, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
+import { BEATS, beatsFor, SCRIPT, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
 import PanelDemo from "@/components/PanelDemo";
 import type { Teaser } from "@/components/Funnel";
 
@@ -22,6 +22,8 @@ const M = MONTHS.pt;
 type Step = "cover" | "saudacao" | "askName" | "data" | "askDate" | "conta" | "rev" | "ponte" | "historia" | "painel" | "oferta" | "fim";
 // 10/12/2026: história (32s) e painel/entrega (35s) saíram do caminho. No dia 09 a oferta só aparecia
 // aos 3min30 e 17 de 31 pessoas saíram nesses dois trechos; agora a oferta vem logo depois dos meses.
+// 10/12 (noite): versão resposta direta (copy do Pedro, literal): gancho → nome/data → conta → número →
+// texto pós-revelação (ponte) → o Rodrygo explica os planos (oferta) → cartões.
 const ORDER: Step[] = ["cover", "saudacao", "askName", "data", "askDate", "conta", "rev", "ponte", "oferta", "fim"];
 
 export type VslResult = { name: string; day: number; month: number; year?: number };
@@ -132,13 +134,15 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
   return { tl, wi, line };
 }
 
-export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
+export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onReveal }: {
   teaser: Teaser;
   onResult: (r: VslResult) => void;
   onBuy: (t: Tier) => void;
   onSkip: () => void;
   /** O vídeo chegou na oferta: a página por baixo destrava. */
   onOferta?: () => void;
+  /** O número foi revelado: a página por baixo começa a abrir (texto pós-revelação + planos). */
+  onReveal?: () => void;
 }) {
   const [step, setStep] = useState<Step>("cover");
   const [name, setName] = useState("");
@@ -149,6 +153,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
   // Autoplay: navegador só deixa começar sem som. Começa mudo e pede um toque para ligar o som.
   const [needsTap, setNeedsTap] = useState(false);
   const vozBarrada = useRef(false);
+  // "Prefiro só a conta": sem fala, só as perguntas, a conta e a revelação com legenda.
+  const semFala = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const music = useRef<HTMLAudioElement | null>(null);
   const voice = useRef<HTMLAudioElement | null>(null);
@@ -183,21 +189,24 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
 
   const go = useCallback((s: Step) => { setStep(s); track(s); }, []);
 
-  // Gancho (09/12): a pergunta do nome aparece junto com a saudação, desde o 1º segundo,
-  // em vez de esperar os ~15s da fala. Quem responde já pula para a data.
+  // 10/12 (noite): o gancho fala primeiro (texto grande na tela, legível sem som) e só no fim pede o nome.
   const askEarly = step === "saudacao" || step === "askName";
-  const viuNome = useRef(false);
   const onOfertaRef = useRef(onOferta);
   useEffect(() => { onOfertaRef.current = onOferta; }, [onOferta]);
+  const onRevealRef = useRef(onReveal);
+  useEffect(() => { onRevealRef.current = onReveal; }, [onReveal]);
   useEffect(() => {
-    if (step === "saudacao" && !viuNome.current) { viuNome.current = true; track("askName"); }
+    if (step === "rev") onRevealRef.current?.();
     if (step === "oferta" || step === "fim") onOfertaRef.current?.();
-  }, [step]);
+    // pulou o vídeo: sem a fala da data (vai direto para a pergunta)
+    if (step === "data" && semFala.current) go("askDate");
+  }, [step, go]);
   const next = useCallback(() => go(ORDER[ORDER.indexOf(step) + 1] ?? "fim"), [step, go]);
 
   const segId: SegId | null =
-    step === "saudacao" || step === "data" || step === "conta" || step === "ponte" || step === "historia" || step === "painel" || step === "oferta" ? step
-      : step === "rev" && py ? (`ano${py}` as SegId) : null;
+    step === "saudacao" || step === "data" || step === "conta" || step === "historia" || step === "painel" || step === "oferta" ? step
+      : step === "rev" && py ? (`ano${py}` as SegId)
+      : step === "ponte" && py ? (`ponte${py}` as SegId) : null;
 
   // A conta tem animação própria: só avança quando a fala E a animação terminarem.
   const conta = useRef({ calc: false, spoken: false });
@@ -212,6 +221,9 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
   }, [next]);
 
   const seg = useSegment(segId, onSegEnd, voice);
+  // A caixa do nome só aparece quando o Rodrygo pede ("Escreve aqui embaixo o seu nome completo").
+  const escreveAt = step === "saudacao" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("Escreve")) : -1;
+  const pedeNome = step === "askName" || (escreveAt >= 0 && seg.wi >= escreveAt);
 
   const unlockVoice = () => {
     // Desbloqueia o áudio da voz no mesmo toque (exigência do iOS/Android).
@@ -265,11 +277,11 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
       if (m && !forcaMudo) { m.muted = false; m.play().then(() => { if (vozBarrada.current) return; setMuted(false); setNeedsTap(false); rastrear("vsl_som", { rotulo: "saudacao", meta: { como: "autoplay" } }); }).catch(mute); } else mute();
       setStep((s) => { if (s === "cover") { track("saudacao"); return "saudacao"; } return s; });
     };
-    const io = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) begin(); }, { threshold: 0.5 });
+    const io = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) begin(); }, { threshold: 0.25 });
     io.observe(el);
     // Já está na tela ao abrir (caso do celular, onde o vídeo é a primeira coisa): começa direto.
     const r = el.getBoundingClientRect();
-    const t = setTimeout(() => { if (r.top < window.innerHeight * 0.6) begin(); }, 400);
+    const t = setTimeout(() => { if (r.top < window.innerHeight * 0.8) begin(); }, 400);
     return () => { clearTimeout(t); io.disconnect(); };
   }, []);
 
@@ -295,7 +307,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
     // primeiro, ocupava a tentativa e o pointerup/click (que valem) eram ignorados. Testado 09/12.
     const evs = ["pointerup", "click", "keydown"] as const;
     const onToque = (e: Event) => {
-      if (destravado.current) return;
+      if (destravado.current || semFala.current) return;
       if ((e.target as HTMLElement | null)?.closest?.("[data-unmute]")) return; // o botão chama unmute()
       const v = voice.current;
       if (!v) return;
@@ -352,8 +364,16 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
   const submitDate = () => {
     if (!dateOk) return;
     onResult({ name: name.trim(), day: birth.day, month: birth.month, year: birth.year });
-    conta.current = { calc: false, spoken: false };
+    conta.current = { calc: false, spoken: semFala.current };
     go("conta");
+  };
+
+  const pular = () => {
+    rastrear("vsl_pulou", { rotulo: step });
+    semFala.current = true;
+    setMuted(true);
+    onSkip();
+    go("askName");
   };
 
   const progress = Math.max(0, ORDER.indexOf(step)) / (ORDER.length - 1);
@@ -382,8 +402,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
         <p key={firstName} className="rise absolute inset-x-0 top-[4.6rem] z-20 text-center display text-2xl text-white/90">{firstName}</p>
       )}
 
-      {needsTap && step === "saudacao" && !askEarly && (
-        <button type="button" data-unmute onClick={unmute} className="vsl-play absolute left-1/2 top-[63%] z-40 flex whitespace-nowrap -translate-x-1/2 items-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-bold text-night shadow-2xl">
+      {needsTap && step === "saudacao" && (
+        <button type="button" data-unmute onClick={unmute} className="vsl-play absolute bottom-14 left-1/2 z-40 flex whitespace-nowrap -translate-x-1/2 items-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-bold text-night shadow-2xl">
           <span className="text-lg">🔊</span> Toque para ouvir o Rodrygo
         </button>
       )}
@@ -403,13 +423,13 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
             <p className="mt-1 text-xs text-white/45">2 minutos · o vídeo calcula o seu número</p>
           </div>
         )}
-        {askEarly && <HookScene tl={seg.tl} wi={seg.wi} />}
+        {step === "saudacao" && !pedeNome && <Ilustra lista={ILU_GANCHO} tl={seg.tl} wi={seg.wi} className="-mt-24" />}
         {(step === "data" || step === "askDate") && <BirthdayRing />}
         {step === "conta" && dateOk && <CalcScene birth={birth} refYear={cycle!.refYear} onDone={onCalcDone} />}
         {(step === "rev" || step === "ponte") && py > 0 && yearInfo && (
           step === "rev"
             ? <Reveal py={py} name={yearInfo.name} keyword={yearInfo.keyword} seg={segId} tl={seg.tl} wi={seg.wi} />
-            : <MonthsLocked birth={birth} cycle={cycle!} />
+            : <PonteScene now={py} next={cycle!.next} tl={seg.tl} wi={seg.wi} lista={ILU_PONTE} />
         )}
         {step === "historia" && <HistoriaScene tl={seg.tl} wi={seg.wi} />}
         {step === "painel" && <PanelScene teaser={teaser} birth={birth} name={firstName} />}
@@ -420,25 +440,20 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
       {segId && seg.tl && step === "data" && <Beats seg={segId} tl={seg.tl} wi={seg.wi} />}
 
       {/* legenda */}
-      {seg.tl && seg.line && step !== "oferta" && !askEarly && (
-        <div className={`absolute inset-x-0 ${step === "rev" || step === "ponte" ? "bottom-[5.5rem]" : "bottom-16"} z-20 px-5 text-center`}>
-          <p className={`vsl-cap mx-auto font-extrabold leading-snug ${step === "rev" || step === "ponte" ? "max-w-[30ch] text-base" : "max-w-[22ch] text-[1.35rem]"}`}>
+      {seg.tl && seg.line && step !== "oferta" && !pedeNome && (
+        <div className={`absolute inset-x-0 ${step === "rev" ? "bottom-[5.5rem]" : step === "saudacao" && needsTap ? "bottom-[7.5rem]" : "bottom-16"} z-20 px-5 text-center`}>
+          <p className={`vsl-cap mx-auto font-extrabold leading-snug ${step === "rev" ? "max-w-[30ch] text-base" : "max-w-[22ch] text-[1.35rem]"}`}>
             {seg.line.map((i) => (
-              <span key={i} className={i <= seg.wi ? (i === seg.wi ? "text-gold" : "text-white") : "text-white/35"}>{seg.tl!.words[i].w} </span>
+              i <= seg.wi && <span key={i} className={i === seg.wi ? "text-gold" : "text-white"}>{seg.tl!.words[i].w} </span>
             ))}
           </p>
         </div>
       )}
-      {seg.tl && seg.line && step === "oferta" && (
-        <p className="absolute inset-x-0 top-[4.5rem] z-20 px-5 text-center text-sm font-semibold text-white/85">
-          {seg.line.map((i) => <span key={i} className={i === seg.wi ? "text-gold" : ""}>{seg.tl!.words[i].w} </span>)}
-        </p>
-      )}
 
       {/* perguntas por cima da cena */}
-      {askEarly && (
+      {pedeNome && (
         <Ask compact title="Qual é o seu nome completo?" hint="Do jeito que está na sua certidão de nascimento.">
-          <input autoFocus={step === "askName"} className="field" placeholder="Ex.: Ana Maria Souza" value={name} maxLength={60}
+          <input autoFocus className="field" placeholder="Ex.: Ana Maria Souza" value={name} maxLength={60}
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submitName()} />
           <button type="button" className={`btn mt-3 w-full ${firstName ? "btn-pulse" : ""}`} disabled={!firstName} onClick={submitName}>Continuar</button>
         </Ask>
@@ -463,25 +478,11 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
         </Ask>
       )}
 
-      {/* botão de compra desde o resultado (10/12/2026): antes só aparecia no fim da oferta */}
-      {(step === "rev" || step === "ponte") && py > 0 && (
-        <div className="rise absolute inset-x-4 bottom-9 z-30">
-          <button type="button" onClick={() => { rastrear("cta_click", { rotulo: "vsl_ver_ano_completo", meta: { de: step } }); go("oferta"); }}
-            className="btn btn-pulse w-full text-sm">
-            Ver o meu ano completo · R${TIERS[0].price}
-          </button>
-        </div>
-      )}
 
       {/* rodapé: progresso + saída */}
       <div className="absolute inset-x-0 bottom-0 z-30 p-4">
         {step !== "cover" && (
           <div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-gold transition-all duration-700" style={{ width: `${progress * 100}%` }} /></div>
-        )}
-        {(step === "cover" || askEarly || step === "askDate") && (
-          <button type="button" onClick={() => { rastrear("vsl_pulou", { rotulo: step }); music.current?.pause(); onSkip(); }} className="mt-2 w-full text-center text-xs text-white/45 underline underline-offset-2">
-            Prefiro calcular sem o vídeo
-          </button>
         )}
       </div>
     </div>
@@ -514,32 +515,32 @@ function StageBackdrop({ step, py }: { step: Step; py: number }) {
   );
 }
 
-/** Abertura: funciona sem som. Promessa em texto grande + o Rodrygo pequeno, e a pergunta do nome logo abaixo. */
-function HookScene({ tl, wi }: { tl: Timeline | null; wi: number }) {
-  // 10/12/2026: a abertura era texto parado. Agora cada frase do gancho bate na tela junto com a voz.
-  const beats = (BEATS.saudacao ?? []).map(([trig, icon, label]) => ({ at: tl ? tl.words.findIndex((w) => w.w.startsWith(trig)) : -1, icon, label }));
-  const cur = tl ? beats.filter((b) => b.at >= 0 && b.at <= wi).pop() : undefined;
+type Ilu = [gatilho: string, icone: string];
+// Ilustração de cada momento da fala (só imagem, nenhum texto inventado). Gatilhos em ordem de fala.
+const ILU_GANCHO: Ilu[] = [["mulher", "👩"], ["planos…", "📋"], ["perguntando", "🤔"], ["fluíram…", "🌀"], ["presta", "👀"], ["2027", "📅"], ["Universal", "11"], ["reativa,", "😣"], ["forçando", "⛔"], ["aberto.", "🚪"], ["minutos", "⏱️"], ["importante", "✨"], ["Escreve", "✍️"]];
+const ILU_PONTE: Ilu[] = [["Hoje", "🔢"], ["explica", "💭"], ["aniversário", "🎂"], ["reger", "👑"], ["relacionamento.", "💞"], ["dinheiro.", "💰"], ["filhos.", "👧"], ["cansada.", "😮‍💨"], ["maioria", "👥"], ["fecha", "🚪"], ["Forçando", "⛔"], ["Começando", "🌑"], ["cobrando", "😔"], ["fluíram.", "🔁"], ["mais", "🙋‍♀️"], ["escuro.", "🔦"], ["genérico.", "📄"], ["painel", "📱"], ["mês", "📆"], ["datas", "🌟"], ["Universal", "11"], ["R$", "💳"], ["jantar", "🍽️"], ["esquece", "💨"], ["outro", "🗓️"], ["timing.", "⏱️"], ["escolha", "⚖️"], ["fechar", "⚠️"]];
+
+/** Ilustração animada que troca conforme a fala: entra suave, flutua, um anel pulsa na troca. Sem exagero. */
+function Ilustra({ lista, tl, wi, className = "" }: { lista: Ilu[]; tl: Timeline | null; wi: number; className?: string }) {
+  if (!tl) return null;
+  let from = 0;
+  const hits = lista.map(([g, ic]) => {
+    const at = tl.words.findIndex((w, i) => i >= from && w.w.startsWith(g));
+    if (at >= 0) from = at + 1;
+    return { at, ic };
+  }).filter((h) => h.at >= 0 && h.at <= wi);
+  const cur = hits.pop();
+  if (!cur) return null;
+  const num = /^\d+$/.test(cur.ic);
   return (
-    <div className="absolute inset-x-0 top-11 px-5 text-center">
-      <div className="mx-auto flex w-fit items-center gap-2.5 rounded-full border border-gold/30 bg-black/40 py-1 pl-1 pr-3.5">
-        <span className="vsl-wave-ring relative block size-9 overflow-hidden rounded-full border border-gold/60">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${BASE}/idm/rodrygo-seu-ano-2027.jpg`} alt="Rodrygo Murari" className="size-full object-cover" />
-        </span>
-        <span className="text-left leading-tight">
-          <span className="block text-sm font-bold">Rodrygo Murari</span>
-          <span className="block text-[0.6rem] uppercase tracking-[0.18em] text-muted">Instituto Despertamente</span>
+    <div className={`relative grid w-full place-items-center ${className}`}>
+      <div className="ilu-glow absolute size-48 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,184,0,.35) 0%, rgba(255,184,0,0) 70%)" }} />
+      <div key={`r${cur.at}`} className="ilu-ring absolute size-36 rounded-full border-2 border-gold/50" />
+      <div key={cur.at} className="ilu-in relative grid size-36 place-items-center rounded-full border border-gold/40 bg-night/60 backdrop-blur-sm">
+        <span className="ilu-float block">
+          {num ? <span className="display text-7xl text-gold">{cur.ic}</span> : <span className="text-7xl leading-none">{cur.ic}</span>}
         </span>
       </div>
-      {cur ? (
-        <div key={cur.label} className="pop mt-5">
-          <p className="text-5xl leading-none">{cur.icon}</p>
-          <p className="mt-2 display text-[1.9rem] leading-[1.08] text-gold">{cur.label}</p>
-        </div>
-      ) : (
-        <p className="rise mt-4 display text-[1.7rem] leading-[1.1]">O seu 2027<br /><span className="text-gold">não começa em janeiro.</span></p>
-      )}
-      {!cur && <p className="mt-2 text-sm leading-snug text-white/70">Descubra agora, grátis, o número do seu ano.</p>}
     </div>
   );
 }
@@ -637,7 +638,7 @@ function CalcScene({ birth, refYear, onDone }: { birth: { day: number; month: nu
 
 function Reveal({ py, name, keyword, seg, tl, wi }: { py: number; name: string; keyword: string; seg: SegId | null; tl: Timeline | null; wi: number }) {
   // O espelho (10/12/2026): o que a pessoa provavelmente viveu no ano dela entra na tela frase a frase.
-  const hits = (seg ? BEATS[seg] ?? [] : [])
+  const hits = (seg ? beatsFor(seg) : [])
     .map(([trig, icon, label]) => ({ at: tl ? tl.words.findIndex((w) => w.w.startsWith(trig)) : -1, icon, label }))
     .filter((b) => b.at >= 0 && b.at <= wi);
   return (
@@ -686,6 +687,26 @@ function MonthsScene({ birth, cycle }: { birth: { day: number; month: number }; 
   );
 }
 
+/** Pós-revelação: hoje (Ano X) → aniversário (Ano Y) no alto e a ilustração que acompanha a fala. */
+function PonteScene({ now, next, tl, wi, lista }: { now: number; next: number; tl: Timeline | null; wi: number; lista: Ilu[] }) {
+  return (
+    <div className="w-full text-center">
+      <div className="absolute inset-x-0 top-14 flex items-center justify-center gap-4">
+        <div>
+          <p className="text-[0.6rem] uppercase tracking-[0.2em] text-muted">Hoje</p>
+          <p className="display text-4xl leading-none text-white/70">{now}</p>
+        </div>
+        <span className="display text-2xl text-gold">→</span>
+        <div>
+          <p className="text-[0.6rem] uppercase tracking-[0.2em] text-gold">Aniversário 2027</p>
+          <p className="display text-5xl leading-none text-gold">{next}</p>
+        </div>
+      </div>
+      <Ilustra lista={lista} tl={tl} wi={wi} className="-mt-6" />
+    </div>
+  );
+}
+
 const PEDE: Record<number, string> = { 1: "começar", 2: "parcerias", 3: "se mostrar", 4: "organizar", 5: "mudar", 6: "cuidar", 7: "recolher", 8: "colher", 9: "encerrar" };
 
 /** Os 12 meses da pessoa com o número de cada um; o que cada mês pede fica trancado (abre no plano). */
@@ -722,7 +743,7 @@ function Offer({ tl, wi, onBuy }: { tl: Timeline | null; wi: number; onBuy: (t: 
   // 10/12/2026: os 3 cartões e o botão aparecem no 1º segundo (antes o botão só vinha aos ~40s da fala);
   // a fala só destaca o plano de que está falando. Selecionado de saída: o de entrada (Calendário).
   const marks = [at("Calendário"), at("Mestre")];
-  const end = at("Pagamento");
+  const end = at("garantia.");
   const shown = marks.map(() => true);
   const falando = marks.map((m) => done || (m >= 0 && wi >= m)).lastIndexOf(true);
   const speaking = done || (end >= 0 && wi >= end) ? -1 : falando;
@@ -732,10 +753,10 @@ function Offer({ tl, wi, onBuy }: { tl: Timeline | null; wi: number; onBuy: (t: 
   const open = speaking >= 0 ? speaking : sel;
   const chosen = TIERS[sel];
   return (
-    <div className="mt-16 w-full space-y-2" role="radiogroup" aria-label="Escolha o seu plano">
+    <div className="mt-8 w-full space-y-1.5" role="radiogroup" aria-label="Escolha o seu plano">
       {TIERS.map((t, i) => shown[i] && (
         <button key={t.key} type="button" role="radio" aria-checked={i === sel} onClick={() => { setPicked(i); rastrear("plano_escolhido", { rotulo: `plano_${t.key}`, valor: t.price, meta: { onde: "vsl" } }); }}
-          className={`rise flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${i === sel ? "border-gold bg-gold/10 ring-1 ring-gold/70" : "border-white/15 bg-black/40"}`}>
+          className={`rise flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-all ${i === sel ? "border-gold bg-gold/10 ring-1 ring-gold/70" : "border-white/15 bg-black/40"}`}>
           <span className="flex items-start gap-2.5">
             <span className={`mt-1 grid size-4 shrink-0 place-items-center rounded-full border ${i === sel ? "border-gold" : "border-white/40"}`}>
               {i === sel && <span className="size-2 rounded-full bg-gold" />}
@@ -746,32 +767,31 @@ function Offer({ tl, wi, onBuy }: { tl: Timeline | null; wi: number; onBuy: (t: 
               {i === open ? (
                 <span className="rise mt-1 block space-y-0.5">
                   {t.items.map((it) => (
-                    <span key={it} className="flex gap-1.5 text-[0.7rem] leading-snug text-white/85"><span className="text-gold">✓</span>{it.split(":")[0]}</span>
+                    <span key={it} className="flex gap-1.5 text-[0.68rem] leading-[1.3] text-white/90"><span className="text-gold">✓</span>{it}</span>
                   ))}
                 </span>
               ) : null}
             </span>
           </span>
           <span className="shrink-0 text-right">
-            <span className="display block text-2xl text-gold">R${t.price}</span>
+            <span className="display block text-xl text-gold">R${t.price}</span>
             <span className="text-[0.65rem] text-white/60">à vista</span>
           </span>
         </button>
       ))}
       {(
-        <button type="button" onClick={() => onBuy(chosen.key)} className="btn btn-pulse rise mt-2 w-full">
+        <button type="button" onClick={() => onBuy(chosen.key)} className="btn btn-pulse rise mt-1 w-full !py-3">
           {chosen.cta} · R${chosen.price}
         </button>
       )}
-      <p className="text-center text-[0.7rem] font-semibold text-gold/90">📱 Painel no celular e no computador · acesso vitalício · todo dia</p>
-      <p className="text-center text-[0.7rem] text-white/50">Pagamento único · Pix ou cartão · 7 dias de garantia</p>
+            <p className="text-center text-[0.7rem] text-white/50">Pagamento único · Pix ou cartão · 7 dias de garantia</p>
     </div>
   );
 }
 
 function Beats({ seg, tl, wi }: { seg: SegId; tl: Timeline; wi: number }) {
   const key = seg.startsWith("ano") ? "ano" : seg;
-  const list = BEATS[seg] ?? [];
+  const list = beatsFor(seg);
   // índice da palavra onde cada batida dispara (primeira ocorrência do gatilho)
   const hits = list
     .map(([trig, icon, label]) => ({ at: tl.words.findIndex((w) => w.w.startsWith(trig)), icon, label }))

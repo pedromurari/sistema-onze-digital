@@ -6,6 +6,7 @@ import Consent from "@/components/Consent";
 import Rastreio from "@/components/Rastreio";
 import { NavbarComecar } from "@/components/NavbarOficial";
 import { SiteFooter } from "@/components/SiteFooterOficial";
+import ChromeGate from "@/components/ChromeGate";
 import { headScript, TRACKING_ON } from "@/lib/track";
 
 // Mesmas fontes do site institucional (Fraunces + Poppins do apps/membros).
@@ -34,9 +35,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`${fraunces.variable} ${poppins.variable}`}>
       <head>{TRACKING_ON && <script dangerouslySetInnerHTML={{ __html: headScript() }} />}</head>
       <body className="min-h-dvh">
-        <div className="no-print site-chrome"><NavbarComecar /></div>
+        <ChromeGate><div className="no-print site-chrome"><NavbarComecar /></div></ChromeGate>
         <div className="site-main pt-[72px] print:pt-0">{children}</div>
-        <div className="no-print site-chrome site-footer-wrap"><SiteFooter /></div>
+        <ChromeGate><div className="no-print site-chrome site-footer-wrap"><SiteFooter /></div></ChromeGate>
         <Consent />
         {/* Dois pixels: o do site do Instituto (o mesmo do apps/membros) e o "PIXEL - Presencial NPA"
             (conta IDM Pelo Brasil), pra rodar a oferta em duas contas. Todo fbq('track') vai pros dois. PageView e demais eventos saem do

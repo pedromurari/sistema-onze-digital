@@ -312,3 +312,16 @@ body {
 
 /* Página de campanha (Landing com data-lp-anuncio): sem o rodapé grande do site. */
 body:has([data-lp-anuncio]) .site-footer-wrap { display: none; }
+/* 10/12/2026: landing de campanha não parece o site do Instituto: sem menu e sem o respiro dele. */
+body:has([data-lp-anuncio]) .site-chrome { display: none; }
+body:has([data-lp-anuncio]) .site-main { padding-top: 0; }
+
+/* 10/12/2026: ilustração animada da VSL (gancho e pós-revelação). Discreta: entra, flutua, troca. */
+@keyframes ilu-in { from { opacity: 0; transform: scale(0.7) translateY(12px); filter: blur(6px); } to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); } }
+@keyframes ilu-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes ilu-glow { 0%, 100% { opacity: 0.35; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.08); } }
+@keyframes ilu-ring { from { transform: scale(0.6); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
+.ilu-in { animation: ilu-in 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.ilu-float { animation: ilu-float 3.2s ease-in-out infinite; }
+.ilu-glow { animation: ilu-glow 2.6s ease-in-out infinite; }
+.ilu-ring { animation: ilu-ring 1.4s ease-out both; }
