@@ -54,13 +54,13 @@ export const BUMPS: Bump[] = [
     key: "planner",
     name: "Planner 2027 para imprimir",
     price: 9.9,
-    pitch: "Os 12 meses do seu ano em páginas prontas para imprimir: tema do mês, metas e check-in. Para deixar na geladeira, na agenda ou na mesa de cabeceira.",
+    pitch: "Os seus 12 meses em páginas prontas para imprimir, com o tema de cada mês, as suas metas e um check-in. Para deixar na geladeira ou na agenda.",
   },
   {
     key: "casal",
     name: "Mapa do Casal 2027",
     price: 14.9,
-    pitch: "Coloque a data de quem você ama e veja a energia que vocês compartilham em 2027: onde fluem, onde travam e um ritual para fazer juntos.",
+    pitch: "Coloque a data de quem você ama e veja como o ano de vocês dois conversa: onde fluem, onde travam e um ritual para fazer juntos.",
     hideFor: "p",
   },
 ];

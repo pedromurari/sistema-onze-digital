@@ -256,3 +256,6 @@ body:has(.wck) .site-main { padding-top: 0 !important; }
 .wck-data-ok b { color: var(--ink); }
 .wck-data-ok .wck-link { margin: 0 0 0 6px; font-size: 13px; }
 .wck .wck-bloco { margin-bottom: 18px; }
+.wck-bump-txt { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+.wck-bump-cta { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--gold); }
+.wck-bump-cta.on { color: #22c55e; }

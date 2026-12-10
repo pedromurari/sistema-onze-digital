@@ -22,12 +22,17 @@ import { guardarEmail, qsDe, salvarAcesso } from "@/lib/acesso";
 import "@/app/checkout/checkout.css";
 
 const KEY = "am27br:pedido";
+// 10/12/2026: o navegador (principalmente o do Instagram) recarrega a página quando a pessoa vai
+// no app do banco e volta. Guardamos o Pix gerado para a tela voltar direto nele, com o mesmo código.
+const PIX_KEY = "am27br:pix";
+const PIX_VALIDO_MS = 60 * 60 * 1000;
+type PixSalvo = { pedido: string; pix: NonNullable<Resp["pix"]>; total: number; plano: Tier; nome: string; email: string; dia: string; mes: string; ano: string; bumps: string[]; ts: number };
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 // 10/12/2026: tela do Pix refeita. Antes o código Pix numa linha só empurrava a tela pra fora
 // (valor e botão sumiam no celular). Agora: valor, botão grande de copiar, código em caixa
 // que quebra linha, 3 passos curtos e o QR só para quem quiser (no celular ninguém lê QR da própria tela).
-function BlocoPix({ pix, valor }: { pix: NonNullable<Resp["pix"]>; valor: number }) {
+function BlocoPix({ pix, valor, onNovo }: { pix: NonNullable<Resp["pix"]>; valor: number; onNovo: () => void }) {
   const [copiado, setCopiado] = useState(false);
   const [verQr, setVerQr] = useState(false);
   const qr = pix.qr_code_base64 ? (pix.qr_code_base64.startsWith("data:") ? pix.qr_code_base64 : `data:image/png;base64,${pix.qr_code_base64}`) : null;
@@ -59,6 +64,7 @@ function BlocoPix({ pix, valor }: { pix: NonNullable<Resp["pix"]>; valor: number
       )}
       <div><span className="wck-espera"><span className="wck-pulso" /> Aguardando o pagamento. Esta tela atualiza sozinha.</span></div>
       <p className="wck-small" style={{ marginTop: 10 }}>Pagou e fechou a tela? O acesso chega no seu e-mail assim que o Pix cair.</p>
+      <button type="button" className="wck-link" style={{ fontSize: 12, color: "var(--ink-3)" }} onClick={onNovo}>Voltar e mudar o pedido</button>
     </div>
   );
 }
@@ -108,7 +114,18 @@ export default function Checkout() {
     iniciado.current = true;
     trackCheckout(precoPlano / 100);
   }, [precoPlano]);
-  useEffect(() => { try { setPedido(localStorage.getItem(KEY)); } catch {} }, []);
+  const [valorPix, setValorPix] = useState<number | null>(null);
+  useEffect(() => {
+    try {
+      setPedido(localStorage.getItem(KEY));
+      const salvo = JSON.parse(localStorage.getItem(PIX_KEY) ?? "null") as PixSalvo | null;
+      if (salvo && salvo.plano === plano && Date.now() - salvo.ts < PIX_VALIDO_MS) {
+        setPedido(salvo.pedido); setPix(salvo.pix); setValorPix(salvo.total);
+        setNome(salvo.nome); setEmail(salvo.email); setDia(salvo.dia); setMes(salvo.mes); setAno(salvo.ano); setBumps(salvo.bumps);
+      } else if (salvo) localStorage.removeItem(PIX_KEY);
+    } catch {}
+  }, []);
+  const novoPedido = () => { try { localStorage.removeItem(PIX_KEY); } catch {} setPix(null); setValorPix(null); };
 
   const dadosOk = nome.trim().length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && Number(dia) >= 1 && Number(mes) >= 1;
 
@@ -118,7 +135,7 @@ export default function Checkout() {
   });
 
   const aposPago = (r: Resp) => {
-    try { localStorage.removeItem(KEY); } catch {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem(PIX_KEY); } catch {}
     const id = r.pedido_id ?? pedido ?? "";
     trackPurchase((r.valor_centavos ?? total) / 100, id, "mapa");
     const p = new URLSearchParams();
@@ -146,6 +163,10 @@ export default function Checkout() {
       guardar(r.pedido_id);
       if (r.status === "pago") return aposPago(r);
       setPix(r.pix ?? null);
+      if (r.pix && r.pedido_id) {
+        const salvo: PixSalvo = { pedido: r.pedido_id, pix: r.pix, total, plano, nome, email, dia, mes, ano, bumps, ts: Date.now() };
+        try { localStorage.setItem(PIX_KEY, JSON.stringify(salvo)); } catch {}
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) { setErro((e as Error).message); } finally { setEnviando(false); }
   }
@@ -231,7 +252,7 @@ export default function Checkout() {
 
         <main className="wck-card">
           {pix ? (
-            <BlocoPix pix={pix} valor={total} />
+            <BlocoPix pix={pix} valor={valorPix ?? total} onNovo={novoPedido} />
           ) : (
             <>
               <h1 className="serif wck-h1" style={{ marginBottom: 18 }}>Libere o seu 2027 agora</h1>
@@ -295,6 +316,8 @@ export default function Checkout() {
                       <span className="wck-check">{on && <Check className="h-4 w-4" strokeWidth={3} />}</span>
                       <span style={{ flex: 1 }}>
                         <span className="wck-bump-titulo">Sim, quero {b.name} <span className="wck-bump-preco">+ {brl(precoBump(b.key))}</span></span>
+                        <span className="wck-bump-txt">{b.pitch}</span>
+                        <span className={`wck-bump-cta ${on ? "on" : ""}`}>{on ? "✓ Adicionado ao seu pedido" : "👆 Toque aqui para adicionar à sua compra"}</span>
                       </span>
                     </label>
                   );
