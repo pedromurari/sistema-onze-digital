@@ -82,10 +82,12 @@ export function FormularioAcesso({ modo }: { modo: Modo }) {
     setErro('');
     if (!email) return setErro('Escreva o seu e-mail acima e clique de novo.');
     if (!supabaseConfigurado) return;
-    await criarClienteNavegador().auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?voltar=/dashboard/configuracoes`
-    });
-    setAviso('Se existir uma conta com esse e-mail, o link para criar uma nova senha chega em instantes.');
+    // Envio proprio (function senha-recuperar), porque o e-mail padrao do
+    // Supabase nao entrega para endereco de fora do time.
+    await criarClienteNavegador()
+      .functions.invoke('senha-recuperar', { body: { email } })
+      .catch(() => null);
+    setAviso('Se existir uma conta com esse e-mail, o link para criar uma nova senha chega em instantes. Ele vale por 1 hora.');
   }
 
   return (

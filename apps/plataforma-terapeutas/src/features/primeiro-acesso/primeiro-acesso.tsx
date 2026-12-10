@@ -7,7 +7,7 @@ import { IconEye, IconEyeOff, IconLock } from '@tabler/icons-react';
 import { Logotipo } from '@/components/logo';
 import { criarClienteNavegador } from '@/lib/supabase/client';
 
-type Info = { nome: string; email: string; valido: boolean };
+type Info = { nome: string; email: string; valido: boolean; tipo?: string };
 
 const campo =
   'mt-1.5 w-full rounded-xl border border-[#E1DACE] bg-white px-4 py-3 text-[#101B2D] outline-none transition focus:border-[#2F4A6D] focus:ring-4 focus:ring-[#2F4A6D]/15';
@@ -62,9 +62,13 @@ export function PrimeiroAcesso({ token }: { token: string }) {
             <p className='py-8 text-center text-[#5C6B8A]'>Carregando...</p>
           ) : !info || !info.valido ? (
             <div className='py-4 text-center'>
-              <h1 className='font-titulo text-3xl'>{info ? 'Este link já foi usado.' : 'Link inválido.'}</h1>
+              <h1 className='font-titulo text-3xl'>{info ? (info.tipo === 'recuperacao' ? 'Este link expirou ou já foi usado.' : 'Este link já foi usado.') : 'Link inválido.'}</h1>
               <p className='mt-2 text-[#5C6B8A]'>
-                {info ? 'A sua senha já foi criada. Entre com o seu e-mail e senha.' : 'Confira se copiou o link inteiro ou peça um novo para a equipe do IDM.'}
+                {info
+                  ? info.tipo === 'recuperacao'
+                    ? 'O link de nova senha vale por 1 hora e só funciona uma vez. Peça outro na tela de entrar.'
+                    : 'A sua senha já foi criada. Entre com o seu e-mail e senha.'
+                  : 'Confira se copiou o link inteiro ou peça um novo para a equipe do IDM.'}
               </p>
               <Link href='/entrar' className='mt-6 inline-block rounded-full bg-[#101B2D] px-6 py-3 font-semibold text-[#FBF7F2]'>
                 Entrar
@@ -75,7 +79,9 @@ export function PrimeiroAcesso({ token }: { token: string }) {
               <div>
                 <h1 className='font-titulo text-3xl'>Olá{primeiroNome ? `, ${primeiroNome}` : ''}.</h1>
                 <p className='mt-1 text-[#5C6B8A]'>
-                  O seu consultório na Despertaweb já está pronto. Crie a sua senha para entrar. Ela é só sua: nem a equipe do IDM fica sabendo.
+                  {info.tipo === 'recuperacao'
+                    ? 'Escolha a sua nova senha. Ela é só sua: nem a equipe do IDM fica sabendo.'
+                    : 'O seu consultório na Despertaweb já está pronto. Crie a sua senha para entrar. Ela é só sua: nem a equipe do IDM fica sabendo.'}
                 </p>
               </div>
               <div className='rounded-xl bg-[#EAEEF5] px-4 py-3 text-sm'>
@@ -83,7 +89,7 @@ export function PrimeiroAcesso({ token }: { token: string }) {
                 <span className='font-semibold break-all'>{info.email}</span>
               </div>
               <label className='text-sm font-medium'>
-                Crie uma senha
+                {info.tipo === 'recuperacao' ? 'Nova senha' : 'Crie uma senha'}
                 <div className='relative'>
                   <input className={campo} type={ver ? 'text' : 'password'} autoComplete='new-password' value={senha} onChange={(e) => setSenha(e.target.value)} placeholder='Pelo menos 8 caracteres' required />
                   <button type='button' onClick={() => setVer((v) => !v)} className='absolute top-1/2 right-3 mt-0.5 -translate-y-1/2 text-[#5C6B8A]' aria-label={ver ? 'Esconder senha' : 'Mostrar senha'}>
