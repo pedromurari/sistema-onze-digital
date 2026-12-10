@@ -18,7 +18,7 @@ export default function Page() {
       Object.entries(r.years).map(([k, y]) => [k, { name: y.name, keyword: y.keyword, teaser: firstSentences(y.summary) }]),
     ),
     months: Object.fromEntries(
-      Object.entries(r.months).map(([k, m]) => [k, { name: m.name, keyword: m.keyword, text: m.text }]),
+      Object.entries(r.months).map(([k, m]) => [k, { name: m.name, keyword: m.keyword, text: m.text, do: m.do[0], avoid: m.avoid[0] }]),
     ),
   };
 

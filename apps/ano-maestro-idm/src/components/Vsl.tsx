@@ -155,6 +155,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [resp, setResp] = useState<Record<string, string>>({});
+  const dor = resp.dor ?? "dinheiro"; // 1ª pergunta: escolhe a fala da oferta
   const tema = (resp.quer ?? "Recomeco") as Tema;
   const [reacao, setReacao] = useState<string | null>(null);
   const [ultima, setUltima] = useState<string | null>(null);
@@ -226,7 +227,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   const next = useCallback(() => go(ORDER[ORDER.indexOf(step) + 1] ?? "fim"), [step, go]);
 
   const segId: SegId | null =
-    step === "saudacao" || step === "data" || step === "conta" || step === "historia" || step === "painel" || step === "oferta" ? step
+    step === "saudacao" || step === "data" || step === "conta" || step === "historia" || step === "painel" ? step
+      : step === "oferta" ? (`oferta${dor.charAt(0).toUpperCase()}${dor.slice(1)}` as SegId)
       : step === "rev" && py ? (`ano${py}` as SegId)
       : step === "askName" ? "nome"
       : step === "quiz" && perg && !reacao ? (`perg${PERGUNTAS.indexOf(perg) + 1}` as SegId)
@@ -249,8 +251,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   // A caixa do nome só aparece quando o Rodrygo pede ("Escreve aqui embaixo o seu nome completo").
   const escreveAt = step === "saudacao" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("Escreve")) : -1;
   const pedeNome = step === "askName" || (escreveAt >= 0 && seg.wi >= escreveAt);
-  // Oferta: enquanto o painel está na tela (antes do "Você recebe o seu Mapa das Sete Esferas").
-  const tudoAt = step === "oferta" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("Tudo")) : -1;
+  // Oferta: enquanto o painel está na tela (antes do "Custa menos que um jantar", quando entra o cartão do preço).
+  const tudoAt = step === "oferta" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("Custa")) : -1;
   const emPainel = step === "oferta" && !!seg.tl && (tudoAt < 0 || seg.wi < tudoAt);
 
   const unlockVoice = () => {
@@ -502,7 +504,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
         )}
         {step === "historia" && <HistoriaScene tl={seg.tl} wi={seg.wi} />}
         {step === "painel" && <PanelScene teaser={teaser} birth={birth} name={firstName} />}
-        {(step === "oferta" || step === "fim") && <OfertaScene tl={step === "fim" ? null : seg.tl} wi={seg.wi} teaser={teaser} birth={birth} name={firstName} onBuy={(t) => { track(`buy_${t}`); onBuy(t); }} />}
+        {(step === "oferta" || step === "fim") && <OfertaScene tl={step === "fim" ? null : seg.tl} wi={seg.wi} teaser={teaser} birth={birth} dor={dor} onBuy={(t) => { track(`buy_${t}`); onBuy(t); }} />}
       </div>
 
       {step === "ponte" && (
@@ -517,7 +519,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
         <div className="absolute inset-x-4 bottom-7 z-30">
           <button type="button" onClick={() => { track("buy_p"); onBuy("p"); }}
             className="btn btn-pulse rise w-full !py-3 text-base">
-            Quero o meu 2027 · R${TIERS[0].price}
+            Abrir o meu 2027 · R${TIERS[0].price}
           </button>
         </div>
       )}
@@ -809,55 +811,56 @@ function MonthsLocked({ tl, wi, birth, resp }: { tl: Timeline | null; wi: number
   );
 }
 
-/** Abre a oferta (Pedro, 10/12/2026): o que é numerologia, o método e as turmas, antes de mostrar o painel. */
-const FOTOS_METODO = ["turma-certificados", "02", "07", "turma-grupo", "11", "17", "turma-escada"];
-function MetodoScene({ tl, wi }: { tl: Timeline; wi: number }) {
-  const [f, setF] = useState(0);
-  const at = (w: string) => { const i = tl.words.findIndex((x) => x.w.startsWith(w)); return i >= 0 && wi >= i; };
-  const metodo = at("método");
-  const gente = at("milhares");
-  useEffect(() => {
-    if (!metodo) return;
-    const t = setInterval(() => setF((n) => (n + 1) % FOTOS_METODO.length), 1900);
-    return () => clearInterval(t);
-  }, [metodo]);
+/**
+ * Oferta de ~25s (10/12/2026, noite): abre janeiro da pessoa de verdade, depois mostra os outros 11 trancados
+ * e, em "Custa menos que um jantar", o cartão com o preço.
+ */
+const BONUS: Record<string, string> = {
+  dinheiro: "✨ + 11 dias de ouro já marcados",
+  trabalho: "✨ + 11 dias de ouro já marcados",
+  amor: "❤️ + o seu ano comparado com o de quem você ama",
+  casa: "🤲 Quando avançar e quando se recolher",
+};
+function OfertaScene({ tl, wi, teaser, birth, dor, onBuy }: { tl: Timeline | null; wi: number; teaser: Teaser; birth: { day: number; month: number }; dor: string; onBuy: (t: Tier) => void }) {
+  const at = (w: string) => { const i = tl ? tl.words.findIndex((x) => x.w.startsWith(w)) : -1; return i >= 0 && wi >= i; };
+  if (!tl || at("Custa")) return <Offer onBuy={onBuy} />;
+  if (at("outros")) {
+    return (
+      <div className="rise absolute inset-x-4 top-14">
+        <p className="mb-3 text-center display text-[1.35rem] leading-tight">Os seus <span className="text-gold">12 meses</span> de 2027</p>
+        <div className="grid grid-cols-4 gap-2">
+          {M.map((nm, i) => (
+            <div key={nm} className={`pop rounded-lg border py-3 text-center ${i === 0 ? "border-gold bg-gold/20" : "border-white/12 bg-white/[0.04]"}`} style={{ animationDelay: `${i * 0.06}s` }}>
+              <p className={`text-[0.6rem] uppercase ${i === 0 ? "text-gold" : "text-muted"}`}>{nm.slice(0, 3)}</p>
+              {i === 0 ? <p className="display text-xl leading-6 text-gold">{personalMonths(birth)[0]}</p> : <p className="text-base">🔒</p>}
+            </div>
+          ))}
+        </div>
+        {at("junto") || at("cada") ? <p className="pop mt-4 rounded-xl border border-gold/50 bg-gold/15 px-3 py-3 text-center text-[0.95rem] font-bold leading-snug">{BONUS[dor] ?? BONUS.dinheiro}</p> : null}
+      </div>
+    );
+  }
+  const n = personalMonths(birth)[0];
+  const jan = teaser.months[String(n)];
   return (
-    <div className="absolute inset-x-5 top-16 text-center">
-      {!metodo ? (
-        <div className="rise">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.28em] text-gold">Isso é</p>
-          <p className="mt-1 display text-[2.5rem] leading-none">Numerologia</p>
-          <div className="mt-6 flex justify-center gap-1.5">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-              <span key={n} className="pop grid size-7 place-items-center rounded-full border border-gold/40 bg-gold/10 text-sm font-bold text-gold" style={{ animationDelay: `${n * 0.12}s` }}>{n}</span>
-            ))}
-          </div>
-          <p className="mt-5 text-sm text-white/75">O estudo dos números que você carrega desde que nasceu</p>
+    <div className="pop absolute inset-x-4 top-14 rounded-2xl border border-gold/60 bg-night-2 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[0.62rem] font-bold uppercase tracking-[0.22em] text-gold">🔓 Janeiro de 2027</p>
+          <p className="mt-1 display text-[1.5rem] leading-tight">{jan.name.split("·").pop()?.trim()}</p>
         </div>
-      ) : (
-        <div className="rise">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.28em] text-gold">Método NPS</p>
-          <p className="mt-1 display text-[1.65rem] leading-tight">Numerologia Pitagórica</p>
-          <div className="relative mt-4 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-gold/40">
-            {FOTOS_METODO.map((x, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={x} src={`${BASE}/idm/turmas/${x}.jpg`} alt="" className="absolute inset-0 size-full object-cover transition-all duration-700" style={{ opacity: i === f ? 1 : 0, transform: i === f ? "scale(1.08)" : "scale(1)" }} />
-            ))}
-          </div>
-          <p className="mt-3 min-h-[1.5rem] text-[0.95rem] font-bold">{gente && <span className="pop inline-block"><span className="text-gold">Milhares</span> de mulheres e homens no Brasil e no mundo</span>}</p>
-        </div>
-      )}
+        <span className="display text-[3rem] leading-none text-gold">{n}</span>
+      </div>
+      <div className={`mt-3 rounded-xl border px-3 py-2 transition-all duration-500 ${at("Aqui") ? "border-gold/50 bg-gold/10" : "border-white/10 opacity-40"}`}>
+        <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-gold">O que esse mês pede</p>
+        <p className="mt-0.5 text-[0.85rem] font-semibold leading-snug">{jan.do}</p>
+      </div>
+      <div className={`mt-2 rounded-xl border px-3 py-2 transition-all duration-500 ${at("melhor") ? "border-white/40 bg-white/10" : "border-white/10 opacity-40"}`}>
+        <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-white/70">Melhor não forçar</p>
+        <p className="mt-0.5 text-[0.85rem] font-semibold leading-snug">{jan.avoid}</p>
+      </div>
     </div>
   );
-}
-
-/** Oferta (10/12/2026, noite): o painel funcionando na tela enquanto o Rodrygo mostra o que tem dentro; no "Você recebe" (bônus) entra o cartão com tudo. */
-function OfertaScene({ tl, wi, teaser, birth, name, onBuy }: { tl: Timeline | null; wi: number; teaser: Teaser; birth: { day: number; month: number }; name: string; onBuy: (t: Tier) => void }) {
-  const tudo = tl ? tl.words.findIndex((w) => w.w.startsWith("Tudo")) : -1;
-  const libera = tl ? tl.words.findIndex((w) => w.w.startsWith("liberamos")) : -1;
-  if (tl && libera > 0 && wi < libera) return <MetodoScene tl={tl} wi={wi} />;
-  if (tl && (tudo < 0 || wi < tudo)) return <PanelScene teaser={teaser} birth={birth} name={name} />;
-  return <Offer onBuy={onBuy} />;
 }
 
 function Offer({ onBuy }: { onBuy: (t: Tier) => void }) {
@@ -883,7 +886,7 @@ function Offer({ onBuy }: { onBuy: (t: Tier) => void }) {
         </div>
       </div>
       <button type="button" onClick={() => onBuy(o.key)} className="btn btn-pulse rise w-full !py-3 text-base">
-        Quero o meu 2027 · R${o.price}
+        Abrir o meu 2027 · R${o.price}
       </button>
       <p className="text-center text-[0.7rem] text-white/60">Pix ou cartão · acesso na hora · 7 dias de garantia</p>
     </div>

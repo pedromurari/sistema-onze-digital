@@ -9,7 +9,7 @@ import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
 
 export type Teaser = {
   years: Record<string, { name: string; keyword: string; teaser: string }>;
-  months: Record<string, { name: string; keyword: string; text: string }>;
+  months: Record<string, { name: string; keyword: string; text: string; do?: string; avoid?: string }>;
   universal: { title: string; text: string };
 };
 
