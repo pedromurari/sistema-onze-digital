@@ -325,3 +325,45 @@ body:has([data-lp-anuncio]) .site-main { padding-top: 0; }
 .ilu-float { animation: ilu-float 3.2s ease-in-out infinite; }
 .ilu-glow { animation: ilu-glow 2.6s ease-in-out infinite; }
 .ilu-ring { animation: ilu-ring 1.4s ease-out both; }
+
+/* 10/12/2026 (2): cenas animadas da VSL no estilo dos anúncios (traço dourado que se desenha). */
+.dr { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dr 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@keyframes dr { to { stroke-dashoffset: 0; } }
+.fi { opacity: 0; animation: fi 0.35s ease-out forwards; }
+@keyframes fi { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cena-in { animation: cena-in 0.45s ease-out both; }
+@keyframes cena-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.pop-svg { transform-box: fill-box; transform-origin: center; animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.eco { transform-box: fill-box; transform-origin: center; animation: eco 1.6s ease-out infinite; }
+@keyframes eco { from { transform: scale(1); opacity: 0.35; } to { transform: scale(1.35); opacity: 0; } }
+.gira { animation: gira 6s linear infinite; transform-box: view-box; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.orbita { transform-box: view-box; animation: gira 4s linear infinite; }
+.empurra { animation: empurra 0.5s ease-in-out infinite alternate; }
+@keyframes empurra { to { transform: translateX(8px); } }
+.abre { transform-box: view-box; animation: abre 1.2s ease-out 0.4s both; }
+@keyframes abre { from { transform: scaleX(1.7); } to { transform: scaleX(1); } }
+.brilho, .pisca { animation: brilho 1.6s ease-in-out infinite; }
+@keyframes brilho { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.5; } }
+.pisca { animation-duration: 0.9s; }
+.ponteiro { transform-box: view-box; animation: gira 2.4s linear infinite; }
+.sobe { offset-path: path("M40 220 H90 V185 H140 V150 H190 V115 H240 V80 H280"); animation: sobe 1.8s ease-in-out 0.4s both; }
+@keyframes sobe { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.fecha-janela { transform-box: view-box; animation: fecha 0.6s ease-in 1.4s forwards; }
+@keyframes fecha { to { transform: scale(0.8); opacity: 0.3; } }
+.cursor { animation: cursor 1.3s ease-in-out forwards; }
+@keyframes cursor { from { transform: translate(130px, 200px); } to { transform: translate(240px, 60px); } }
+.murcha { transform-box: view-box; animation: murcha 1.4s ease-in 0.4s forwards; }
+@keyframes murcha { to { transform: rotate(-60deg); opacity: 0.5; } }
+.acende { opacity: 0; animation: fi 1.2s ease-out 0.3s forwards; }
+.estrela { transform-box: view-box; opacity: 0; animation: estrela 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
+@keyframes estrela { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+.balanca-tag { transform-box: view-box; animation: balanca 2.4s ease-in-out infinite alternate; }
+.balanca { transform-box: view-box; animation: balanca 2.2s ease-in-out infinite alternate; }
+@keyframes balanca { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.some { animation: some 2.2s ease-in 0.6s forwards; }
+@keyframes some { to { opacity: 0.25; filter: blur(3px); transform: translateY(-10px); } }
+.apaga { stroke-dasharray: 1; animation: apaga 0.5s ease-in forwards; }
+@keyframes apaga { to { stroke-dashoffset: 1; opacity: 0.2; } }
+.drena { transform-box: view-box; animation: drena 1.8s ease-in 0.3s forwards; }
+@keyframes drena { from { transform: scaleY(1); fill: #ffb800; } to { transform: scaleY(0.12); fill: #e0584c; } }

@@ -7,6 +7,7 @@ import { TIERS, type Tier } from "@/lib/offer";
 import { rastrear } from "@/lib/rastreio";
 import { BEATS, beatsFor, SCRIPT, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
 import PanelDemo from "@/components/PanelDemo";
+import { CenaAnimada, CENAS_GANCHO, CENAS_PONTE } from "@/components/VslCenas";
 import type { Teaser } from "@/components/Funnel";
 
 /*
@@ -403,6 +404,13 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
       )}
 
       {needsTap && step === "saudacao" && (
+        <button type="button" data-unmute onClick={unmute} aria-label="Assistir com som" className="absolute inset-0 z-30 grid place-items-center bg-black/35">
+          <span className="vsl-play grid size-24 place-items-center rounded-full bg-gold text-night shadow-2xl">
+            <svg viewBox="0 0 24 24" className="ml-1 size-10" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          </span>
+        </button>
+      )}
+      {needsTap && step === "saudacao" && (
         <button type="button" data-unmute onClick={unmute} className="vsl-play absolute bottom-14 left-1/2 z-40 flex whitespace-nowrap -translate-x-1/2 items-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-bold text-night shadow-2xl">
           <span className="text-lg">🔊</span> Toque para ouvir o Rodrygo
         </button>
@@ -423,13 +431,13 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
             <p className="mt-1 text-xs text-white/45">2 minutos · o vídeo calcula o seu número</p>
           </div>
         )}
-        {step === "saudacao" && !pedeNome && <Ilustra lista={ILU_GANCHO} tl={seg.tl} wi={seg.wi} className="-mt-24" />}
+        {step === "saudacao" && !pedeNome && <div className="-mt-20 w-full"><CenaAnimada lista={CENAS_GANCHO} tl={seg.tl} wi={seg.wi} /></div>}
         {(step === "data" || step === "askDate") && <BirthdayRing />}
         {step === "conta" && dateOk && <CalcScene birth={birth} refYear={cycle!.refYear} onDone={onCalcDone} />}
         {(step === "rev" || step === "ponte") && py > 0 && yearInfo && (
           step === "rev"
             ? <Reveal py={py} name={yearInfo.name} keyword={yearInfo.keyword} seg={segId} tl={seg.tl} wi={seg.wi} />
-            : <PonteScene now={py} next={cycle!.next} tl={seg.tl} wi={seg.wi} lista={ILU_PONTE} />
+            : <div className="-mt-16 w-full"><CenaAnimada lista={CENAS_PONTE} tl={seg.tl} wi={seg.wi} now={py} next={cycle!.next} /></div>
         )}
         {step === "historia" && <HistoriaScene tl={seg.tl} wi={seg.wi} />}
         {step === "painel" && <PanelScene teaser={teaser} birth={birth} name={firstName} />}
@@ -515,35 +523,6 @@ function StageBackdrop({ step, py }: { step: Step; py: number }) {
   );
 }
 
-type Ilu = [gatilho: string, icone: string];
-// Ilustração de cada momento da fala (só imagem, nenhum texto inventado). Gatilhos em ordem de fala.
-const ILU_GANCHO: Ilu[] = [["mulher", "👩"], ["planos…", "📋"], ["perguntando", "🤔"], ["fluíram…", "🌀"], ["presta", "👀"], ["2027", "📅"], ["Universal", "11"], ["reativa,", "😣"], ["forçando", "⛔"], ["aberto.", "🚪"], ["minutos", "⏱️"], ["importante", "✨"], ["Escreve", "✍️"]];
-const ILU_PONTE: Ilu[] = [["Hoje", "🔢"], ["explica", "💭"], ["aniversário", "🎂"], ["reger", "👑"], ["relacionamento.", "💞"], ["dinheiro.", "💰"], ["filhos.", "👧"], ["cansada.", "😮‍💨"], ["maioria", "👥"], ["fecha", "🚪"], ["Forçando", "⛔"], ["Começando", "🌑"], ["cobrando", "😔"], ["fluíram.", "🔁"], ["mais", "🙋‍♀️"], ["escuro.", "🔦"], ["genérico.", "📄"], ["painel", "📱"], ["mês", "📆"], ["datas", "🌟"], ["Universal", "11"], ["R$", "💳"], ["jantar", "🍽️"], ["esquece", "💨"], ["outro", "🗓️"], ["timing.", "⏱️"], ["escolha", "⚖️"], ["fechar", "⚠️"]];
-
-/** Ilustração animada que troca conforme a fala: entra suave, flutua, um anel pulsa na troca. Sem exagero. */
-function Ilustra({ lista, tl, wi, className = "" }: { lista: Ilu[]; tl: Timeline | null; wi: number; className?: string }) {
-  if (!tl) return null;
-  let from = 0;
-  const hits = lista.map(([g, ic]) => {
-    const at = tl.words.findIndex((w, i) => i >= from && w.w.startsWith(g));
-    if (at >= 0) from = at + 1;
-    return { at, ic };
-  }).filter((h) => h.at >= 0 && h.at <= wi);
-  const cur = hits.pop();
-  if (!cur) return null;
-  const num = /^\d+$/.test(cur.ic);
-  return (
-    <div className={`relative grid w-full place-items-center ${className}`}>
-      <div className="ilu-glow absolute size-48 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,184,0,.35) 0%, rgba(255,184,0,0) 70%)" }} />
-      <div key={`r${cur.at}`} className="ilu-ring absolute size-36 rounded-full border-2 border-gold/50" />
-      <div key={cur.at} className="ilu-in relative grid size-36 place-items-center rounded-full border border-gold/40 bg-night/60 backdrop-blur-sm">
-        <span className="ilu-float block">
-          {num ? <span className="display text-7xl text-gold">{cur.ic}</span> : <span className="text-7xl leading-none">{cur.ic}</span>}
-        </span>
-      </div>
-    </div>
-  );
-}
 
 /** Autoridade: quem é o Rodrygo e o peso do Instituto; os números acendem conforme ele fala. */
 function HistoriaScene({ tl, wi }: { tl: Timeline | null; wi: number }) {
@@ -687,25 +666,6 @@ function MonthsScene({ birth, cycle }: { birth: { day: number; month: number }; 
   );
 }
 
-/** Pós-revelação: hoje (Ano X) → aniversário (Ano Y) no alto e a ilustração que acompanha a fala. */
-function PonteScene({ now, next, tl, wi, lista }: { now: number; next: number; tl: Timeline | null; wi: number; lista: Ilu[] }) {
-  return (
-    <div className="w-full text-center">
-      <div className="absolute inset-x-0 top-14 flex items-center justify-center gap-4">
-        <div>
-          <p className="text-[0.6rem] uppercase tracking-[0.2em] text-muted">Hoje</p>
-          <p className="display text-4xl leading-none text-white/70">{now}</p>
-        </div>
-        <span className="display text-2xl text-gold">→</span>
-        <div>
-          <p className="text-[0.6rem] uppercase tracking-[0.2em] text-gold">Aniversário 2027</p>
-          <p className="display text-5xl leading-none text-gold">{next}</p>
-        </div>
-      </div>
-      <Ilustra lista={lista} tl={tl} wi={wi} className="-mt-6" />
-    </div>
-  );
-}
 
 const PEDE: Record<number, string> = { 1: "começar", 2: "parcerias", 3: "se mostrar", 4: "organizar", 5: "mudar", 6: "cuidar", 7: "recolher", 8: "colher", 9: "encerrar" };
 
