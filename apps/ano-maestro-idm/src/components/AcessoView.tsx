@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BASE } from "@/lib/pay";
-import { TIERS } from "@/lib/offer";
+import { TIERS_ALL as TIERS } from "@/lib/offer";
 import { lerAcesso, sairAcesso, type AcessoSalvo } from "@/lib/acesso";
 import EntrarEmail from "@/components/EntrarEmail";
 

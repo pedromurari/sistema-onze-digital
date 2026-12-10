@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BASE } from "@/lib/pay";
-import { TIERS } from "@/lib/offer";
+import { TIERS_ALL as TIERS } from "@/lib/offer";
 import { entrarComEmail, lerEmail, salvarAcesso, type PedidoEmail } from "@/lib/acesso";
 
 const nomePlano = (k: string) => TIERS.find((t) => t.key === k)?.name ?? "Mapa 2027";

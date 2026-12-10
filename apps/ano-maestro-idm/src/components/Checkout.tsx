@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Copy, CreditCard, Lock, QrCode, ShieldCheck, Zap, Loader2 } from "lucide-react";
-import { BUMPS, GUARANTEE_DAYS, TIERS, type Tier } from "@/lib/offer";
+import { BUMPS, GUARANTEE_DAYS, TIERS, TIERS_ALL, type Tier } from "@/lib/offer";
 import { BASE, brl, chamar, mensagemRecusa, useBrick, useConfig, usePolling, type Resp } from "@/lib/pay";
 import { trackCheckout, trackPaymentInfo, trackPurchase } from "@/lib/track";
 import { guardarEmail, qsDe, salvarAcesso } from "@/lib/acesso";
@@ -72,8 +72,8 @@ function BlocoPix({ pix, valor, onNovo }: { pix: NonNullable<Resp["pix"]>; valor
 export default function Checkout() {
   const q = useSearchParams();
   const cfg = useConfig();
-  const plano = (["c", "p"].includes(q.get("plano") ?? "") ? q.get("plano") : "c") as Tier; // "e" saiu de venda em 10/12/2026
-  const tier = TIERS.find((t) => t.key === plano)!;
+  const plano = (["c", "p"].includes(q.get("plano") ?? "") ? q.get("plano") : "p") as Tier; // "e" saiu de venda em 10/12/2026
+  const tier = TIERS_ALL.find((t) => t.key === plano)!;
   const [dd, mm] = (q.get("d") ?? "").split("-").map(Number);
   const yq = Number(q.get("y")) || 0;
 
@@ -215,17 +215,17 @@ export default function Checkout() {
             <img src={`${BASE}/idm/capa-mapa-2027.png`} alt="Mapa do Ano Pessoal 2027" style={{ objectPosition: "center 40%" }} />
             <div className="wck-capa-txt">
               <span className="wck-pill">Método NPS · Instituto Despertamente</span>
-              <p className="serif" style={{ marginTop: 8 }}>Mapa 2027 · {tier.name}</p>
+              <p className="serif" style={{ marginTop: 8 }}>{tier.name.startsWith("Mapa") ? tier.name : `Mapa 2027 · ${tier.name}`}</p>
             </div>
           </div>
           <ul className="wck-inclui">
             {tier.items.map((it) => <li key={it}><Check className="h-4 w-4" /> {it}</li>)}
           </ul>
-          <div className="wck-plano-troca">
+          {TIERS.length > 1 && <div className="wck-plano-troca">
             {TIERS.map((t) => (
               <a key={t.key} href={trocaPlano(t.key)} className={t.key === plano ? "on" : ""}><b>{brl(cfg?.planos[t.key] ?? Math.round(t.price * 100))}</b>{t.name}</a>
             ))}
-          </div>
+          </div>}
           <div className="wck-linhas">
             <div className="wck-linha"><span>{tier.name}</span><span>{brl(precoPlano)}</span></div>
             {bumps.map((b) => <div key={b} className="wck-linha"><span>{BUMPS.find((x) => x.key === b)?.name}</span><span>+ {brl(precoBump(b))}</span></div>)}

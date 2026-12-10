@@ -12,7 +12,7 @@ import MES_ANO from "@/content/pt-mes-ano.json";
 import MES_VIDA from "@/content/pt-mes-vida.json";
 import { VIDA } from "@/lib/vida";
 import { ESF } from "@/lib/esferas";
-import { has, TIERS, tierOf, type Tier } from "@/lib/offer";
+import { has, TIERS_ALL as TIERS, tierOf, type Tier } from "@/lib/offer";
 import { Carregando, SemAcesso, tierDe, useCompra } from "@/components/Guard";
 import PrintButton from "@/components/PrintButton";
 import Imprint from "@/components/Imprint";

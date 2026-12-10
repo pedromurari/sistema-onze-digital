@@ -12,37 +12,41 @@ export type TierInfo = {
   cta: string;
 };
 
-// 10/12/2026: 2 planos (Calendário R$29 e Mestre 11 R$44). A Revelação (R$19) saiu de venda:
-// ela não abria os meses, que é o que o vídeo mostra. O tier "e" continua existindo para quem já comprou.
-export const TIERS: TierInfo[] = [
-  {
-    key: "c",
-    name: "Calendário de Ouro",
-    price: 29,
-    pitch: "Para quem quer clareza e timing.",
-    items: [
-      "Seu Ano Pessoal 2027 explicado de verdade: amor, trabalho, dinheiro e o grande desafio",
-      "Painel mês a mês: você abre o mês e sabe onde colocar energia",
-      "Metas alinhadas ao seu número (menos força de vontade, mais timing)",
-      "Seus 11 Dias de Ouro: as datas pra agir",
-    ],
-    cta: "Quero o Calendário de Ouro",
-  },
-  {
-    key: "p",
-    name: "Mestre 11",
-    price: 44,
-    tag: "Mais recomendado",
-    pitch: "Para quem quer o mapa completo + quem ama.",
-    items: [
-      "Tudo do Calendário de Ouro",
-      "Mapa das 7 Esferas completo (alma, talento, destino…) — sozinho já custa R$ 47",
-      "Compatibilidade 2027 sem limite: como o seu ano conversa com o do seu par, família ou sócio",
-      "Seu ciclo de 9 anos (2026–2034): de onde você vem e pra onde está indo",
-    ],
-    cta: "Quero o Mestre 11 (recomendado)",
-  },
-];
+// 10/12/2026 (noite): oferta única de R$44 com tudo (decisão do Pedro). Os dois planos ao lado um do
+// outro travavam a decisão e ninguém clicava. "c" (Calendário R$29) e "e" continuam existindo só para
+// quem já comprou: TIERS_ALL serve para mostrar o nome do plano; TIERS é o que está à venda.
+const CALENDARIO: TierInfo = {
+  key: "c",
+  name: "Calendário de Ouro",
+  price: 29,
+  pitch: "Para quem quer clareza e timing.",
+  items: [
+    "Seu Ano Pessoal 2027 explicado de verdade: amor, trabalho, dinheiro e o grande desafio",
+    "Painel mês a mês: você abre o mês e sabe onde colocar energia",
+    "Metas alinhadas ao seu número (menos força de vontade, mais timing)",
+    "Seus 11 Dias de Ouro: as datas pra agir",
+  ],
+  cta: "Quero o Calendário de Ouro",
+};
+const COMPLETO: TierInfo = {
+  key: "p",
+  name: "Mapa 2027 Completo",
+  price: 44,
+  tag: "Tudo num painel só seu",
+  pitch: "O seu 2027 inteiro num painel só seu.",
+  items: [
+    "Seu Ano Pessoal 2027 explicado de verdade: amor, trabalho, dinheiro e o grande desafio",
+    "Painel mês a mês: você abre o mês e sabe onde colocar energia e onde não forçar",
+    "Seus 11 Dias de Ouro: as datas pra agir",
+    "Metas alinhadas ao seu número (menos força de vontade, mais timing)",
+    "Mapa das 7 Esferas completo (alma, talento, destino…), que sozinho custa R$ 47",
+    "Compatibilidade 2027 sem limite: o seu ano com o do seu par, família ou sócio",
+    "Seu ciclo de 9 anos (2026–2034): de onde você vem e pra onde está indo",
+  ],
+  cta: "Quero o meu Mapa 2027",
+};
+export const TIERS_ALL: TierInfo[] = [CALENDARIO, COMPLETO];
+export const TIERS: TierInfo[] = [COMPLETO];
 
 export const GUARANTEE_DAYS = 7;
 
