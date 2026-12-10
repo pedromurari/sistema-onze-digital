@@ -79,15 +79,17 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const toCalc = () => calcRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   const onBuy = (tierKey: Tier) => {
-    if (phase !== "done") return toCalc();
     const tier = TIERS.find((x) => x.key === tierKey);
     // Clique no plano (o InitiateCheckout sai na página do checkout, quando ela abre).
-    if (tier) rastrear("checkout_click", { rotulo: `plano_${tierKey}`, valor: tier.price, metaEvento: "CliqueCheckout", metaParams: { content_name: tier.name, value: tier.price, currency: "BRL" } });
+    if (tier) rastrear("checkout_click", { rotulo: `plano_${tierKey}`, valor: tier.price, meta: { com_numero: phase === "done" }, metaEvento: "CliqueCheckout", metaParams: { content_name: tier.name, value: tier.price, currency: "BRL" } });
     const q = new URLSearchParams({
       plano: tierKey,
-      n: firstName,
-      d: `${String(birth.day).padStart(2, "0")}-${String(birth.month).padStart(2, "0")}`,
-      ...(birth.year ? { y: String(birth.year) } : {}),
+      // Quem ainda não fez a conta também compra: o checkout pede nome e data (10/12/2026).
+      ...(phase === "done" ? {
+        n: firstName,
+        d: `${String(birth.day).padStart(2, "0")}-${String(birth.month).padStart(2, "0")}`,
+        ...(birth.year ? { y: String(birth.year) } : {}),
+      } : {}),
     });
     new URLSearchParams(window.location.search).forEach((v, k) => {
       if (k.startsWith("utm_") || k === "gclid" || k === "fbclid") q.set(k, v);
@@ -106,12 +108,12 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </Reveal>
         <div className="mx-auto mt-12 grid max-w-md grid-cols-1 items-stretch gap-5">
           {TIERS.map((t, i) => (
-            <Reveal key={t.key} delay={i * 100}><Plan t={t} onBuy={() => onBuy(t.key)} ready={phase === "done"} /></Reveal>
+            <Reveal key={t.key} delay={i * 100}><Plan t={t} onBuy={() => onBuy(t.key)} /></Reveal>
           ))}
         </div>
         {phase !== "done" && (
           <p className="mt-6 text-center text-sm text-muted">
-            Primeiro calcule o seu ano (grátis): o Mapa é gerado com a sua data. <button onClick={toCalc} className="text-gold underline underline-offset-4">Calcular agora</button>
+            Quer ver o seu número antes? É grátis. <button onClick={toCalc} className="text-gold underline underline-offset-4">Calcular agora</button>
           </p>
         )}
       </div>
@@ -197,6 +199,8 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       </section>
 
       {unlocked && (<>
+      {/* Preço logo abaixo do vídeo: quem rolava na oferta saía antes de achar o botão (10/12/2026). */}
+      {planos}
       <TurmasMarquee />
 
       {/* ── 2. RESULTADO ────────────────────────────────────────────── */}
@@ -312,9 +316,6 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
           </Reveal>
         </div>
       </section>
-
-      {/* ── 8. PLANOS ───────────────────────────────────────────────── */}
-      {planos}
 
       {/* ── 9. GARANTIA ─────────────────────────────────────────────── */}
       <section className="section">
@@ -461,7 +462,7 @@ function Result({ teaser, firstName, birth }: { teaser: Teaser; firstName: strin
   );
 }
 
-function Plan({ t, onBuy, ready }: { t: TierInfo; onBuy: () => void; ready: boolean }) {
+function Plan({ t, onBuy }: { t: TierInfo; onBuy: () => void }) {
   const hero = !!t.tag;
   const card = (
     <article className={`card relative flex h-full flex-col p-7 ${hero ? "border-0 bg-deep" : ""}`}>
@@ -473,7 +474,7 @@ function Plan({ t, onBuy, ready }: { t: TierInfo; onBuy: () => void; ready: bool
         {t.items.map((i) => <li key={i} className="flex gap-3"><span className="text-gold">✓</span><span>{i}</span></li>)}
       </ul>
       <button onClick={onBuy} className={`mt-7 w-full ${hero ? "btn btn-pulse" : "btn-line"}`}>
-        {ready ? t.cta : "Calcule seu ano primeiro"}
+        {t.cta}
       </button>
     </article>
   );

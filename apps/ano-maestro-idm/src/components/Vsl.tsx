@@ -211,6 +211,18 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
     // pulou o vídeo: sem a fala da data (vai direto para a pergunta)
     if (step === "data" && semFala.current) go("askDate");
   }, [step, go]);
+  // No navegador do Instagram o vídeo passava ~185px do fim da tela: respostas e botões ficavam cortados e
+  // 16 de 50 pessoas saíam na 1ª pergunta (10/12/2026). Enquadra o vídeo nas cenas com botão, só se ele já está à vista.
+  useEffect(() => {
+    if (!["quiz", "askName", "ponte", "oferta", "fim"].includes(step)) return;
+    const el = stage.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const foco = document.activeElement?.tagName;
+    if (foco === "INPUT" || foco === "SELECT") return;
+    const visivel = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    if (visivel > 120 && r.bottom > window.innerHeight + 4) el.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [step]);
   const next = useCallback(() => go(ORDER[ORDER.indexOf(step) + 1] ?? "fim"), [step, go]);
 
   const segId: SegId | null =
@@ -239,8 +251,6 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   const pedeNome = step === "askName" || (escreveAt >= 0 && seg.wi >= escreveAt);
   // Oferta: enquanto o painel está na tela (antes do "Você recebe o seu Mapa das Sete Esferas").
   const tudoAt = step === "oferta" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("Tudo")) : -1;
-  const liberaAt = step === "oferta" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("liberamos")) : -1;
-  const noMetodo = liberaAt > 0 && seg.wi < liberaAt;
   const emPainel = step === "oferta" && !!seg.tl && (tudoAt < 0 || seg.wi < tudoAt);
 
   const unlockVoice = () => {
@@ -503,7 +513,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
           </button>
         </div>
       )}
-      {step === "oferta" && emPainel && !noMetodo && (
+      {step === "oferta" && emPainel && (
         <div className="absolute inset-x-4 bottom-7 z-30">
           <button type="button" onClick={() => { track("buy_p"); onBuy("p"); }}
             className="btn btn-pulse rise w-full !py-3 text-base">

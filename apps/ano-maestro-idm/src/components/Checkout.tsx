@@ -328,7 +328,7 @@ export default function Checkout() {
                 <div style={{ marginTop: 22 }}>
                   {!dadosOk ? (
                     <>
-                      <button type="button" className="wck-btn" disabled>Preencha nome e e-mail</button>
+                      <button type="button" className="wck-btn" disabled>{nome.trim().length > 1 && Number(dia) >= 1 && Number(mes) >= 1 ? "Preencha o seu e-mail" : "Preencha os seus dados acima"}</button>
                     </>
                   ) : metodo === "pix" ? (
                     <button type="button" className="wck-btn" onClick={() => void pagarPix()} disabled={enviando}>
