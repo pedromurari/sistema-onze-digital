@@ -15,37 +15,37 @@ export const VOICE_READY = true;
 
 export const SCRIPT: Record<SegId, string> = {
   saudacao:
-    "O seu ano não começa quando o calendário muda. Começa no dia do seu aniversário, e é por isso que tanta meta morre no meio do caminho. Eu sou o Rodrygo Murari, do Instituto Despertamente, e agora eu vou calcular com você o número do ano que você está vivendo. Escreve aqui embaixo o seu nome completo, do jeito que está na sua certidão de nascimento.",
+    "Se a sua meta morre no meio do caminho, talvez o problema não seja disciplina. Existe um número que mostra o que cada fase do seu ano pede, e ele sai da sua data de nascimento. Escreve aqui embaixo o seu nome completo, que eu calculo o seu agora, com você.",
   data:
     "Obrigado. O seu nome guarda a sua essência, e ele entra no seu mapa. Mas o tema do seu ano vem da sua data: o dia e o mês em que você nasceu. Coloca aqui embaixo a sua data de nascimento, que eu faço a conta com você agora.",
   conta:
     "Olha a conta acontecendo. O dia em que você nasceu, mais o mês, mais o ano do seu último aniversário, somando até chegar num número só. Não é adivinhação, é matemática. E o seu número é…",
   ano1:
-    "Um. O ano dos novos começos. Tudo o que você plantar agora define os próximos nove anos da sua vida. É hora de iniciar, de tomar a frente, de parar de esperar permissão. Mas começar no mês errado é o que faz a meta morrer em março.",
+    "Um. Você está no ano dos começos. É bem provável que nos últimos meses tenha sentido uma vontade forte de mudar alguma coisa, de começar algo seu, e ao mesmo tempo a sensação de estar sozinho nessa decisão. Não é coincidência: é o que o ano um pede. O que você começar agora marca os próximos nove anos.",
   ano2:
-    "Dois. O ano da parceria e da paciência. Não é ano de forçar sozinho, é ano de construir com gente do seu lado e respeitar o tempo das coisas. Quem tenta acelerar um ano 2 se frustra. Quem sabe esperar o momento certo colhe.",
+    "Dois. O ano da parceria e da paciência. É bem provável que as coisas tenham andado mais devagar do que você queria, e que as pessoas à sua volta tenham pesado mais nas suas decisões. Não é falta de força: o ano dois pede paciência e aliança. Quem força, se frustra. Quem espera o momento certo, colhe.",
   ano3:
-    "Três. O ano da expressão. A sua voz, a sua criatividade, as suas conexões ficam em evidência. É ano de aparecer, de falar, de se mostrar. Mas existe um mês certo pra cada movimento, e errar o momento faz a energia se espalhar à toa.",
+    "Três. O ano da expressão. É bem provável que você tenha sentido vontade de falar mais, de aparecer, de criar, e ao mesmo tempo a energia se espalhando em muitas frentes. É o que o ano três faz: abre muitas portas. O segredo é saber em que mês entrar em cada uma.",
   ano4:
-    "Quatro. O ano dos alicerces. É ano de construir a base: organizar a vida financeira, criar rotina, planejar a longo prazo. Não é o ano mais rápido, mas é o que sustenta todos os outros. E tem meses em que construir rende o dobro.",
+    "Quatro. O ano dos alicerces. É bem provável que você tenha sentido um peso de responsabilidade maior, mais trabalho do que resultado, e a sensação de estar sempre arrumando alguma coisa. É o ano quatro construindo a base dos próximos. É lento, mas tem meses em que o esforço rende o dobro.",
   ano5:
-    "Cinco. O ano da mudança e da liberdade. Viagem, troca de rumo, coisa nova batendo na porta. É um ano de movimento. O perigo é mudar tudo ao mesmo tempo e terminar o ano sem nada no lugar. Saber quando mudar é o que separa liberdade de bagunça.",
+    "Cinco. O ano da mudança. É bem provável que a sua vida tenha andado agitada, com novidade, imprevisto e uma vontade grande de sair do lugar. O perigo do ano cinco é mudar tudo ao mesmo tempo e terminar sem nada no lugar. Saber quando mudar é o que separa liberdade de bagunça.",
   ano6:
-    "Seis. O ano do lar e do cuidado. Família, relacionamento, casa e responsabilidade com quem você ama ganham força. É um ano bonito pra quem sabe cuidar sem se anular. E existem meses certos pra decidir sobre amor e família.",
+    "Seis. O ano do lar e do cuidado. É bem provável que família, relacionamento e casa tenham pedido muito de você, e que você tenha cuidado de todo mundo, às vezes esquecendo de si. É o ano seis: um ano bonito pra quem aprende a cuidar sem se anular.",
   ano7:
-    "Sete. O ano da sabedoria interior. É ano de olhar pra dentro, estudar, se aprofundar e se reconectar com a sua espiritualidade. Quem tenta viver um ano 7 correndo se esgota. Quem entende o ritmo dele sai muito mais forte.",
+    "Sete. O ano da introspecção. É bem provável que você tenha sentido vontade de ficar mais quieto, de entender a vida mais a fundo, e um certo cansaço de gente e de barulho. Não é tristeza: é o ano sete pedindo pra você olhar pra dentro. Quem vive esse ano correndo se esgota.",
   ano8:
-    "Oito. O ano da ambição responsável. Dinheiro, carreira, reconhecimento e poder de decisão ficam em evidência. É ano de colher o que você construiu e de assumir o seu lugar. Mas o oito cobra estratégia: tem mês pra avançar e mês pra segurar.",
+    "Oito. O ano da colheita e do poder pessoal. É bem provável que dinheiro, trabalho e decisões importantes tenham ocupado a sua cabeça, com mais cobrança e também mais oportunidade. O ano oito cobra estratégia e devolve resultado. Tem mês pra avançar e mês pra segurar, e errar isso custa caro.",
   ano9:
-    "Nove. O ano da conclusão e da libertação. É o fim de um ciclo de nove anos. Hora de encerrar o que não serve mais, perdoar, soltar e abrir espaço. Quem tenta começar tudo do zero num ano 9 se cansa. Quem encerra bem entra no próximo ciclo leve.",
+    "Nove. O ano do encerramento. É bem provável que coisas, pessoas e situações tenham saído da sua vida, ou que você sinta uma fase terminando sem saber qual vem depois. É o fim de um ciclo de nove anos. Quem tenta começar tudo do zero agora se cansa. Quem encerra bem entra no próximo ciclo leve.",
   ponte:
-    "Esse é o tema do seu ano. Mas o número sozinho não diz o que fazer em cada mês. Cada um dos seus doze meses tem uma energia diferente, e o seu ano vira no seu aniversário, não em primeiro de janeiro. Fazer a coisa certa na hora errada cansa tanto quanto fazer a coisa errada.",
+    "Esse é o tema do seu ano. Mas o número sozinho não decide nada: quem decide é o mês. Cada um dos seus doze meses tem um número, e cada número pede uma coisa. Começar no mês de encerrar é o que faz a meta morrer no meio do caminho. Não é falta de disciplina, é timing. Os seus meses já estão calculados aqui.",
   historia:
     "Foi exatamente por isso que eu criei o Método NPS: pra que o número saísse do papel e virasse decisão no dia a dia. Desde 2008 eu trabalho com numerologia, e com o Instituto Despertamente já levei esse método pra mais de cem turmas presenciais em dez cidades do Brasil. O que eu mais ouço de quem aplica é: eu não sabia que estava fazendo a coisa certa na hora errada. Foi pensando nisso que eu montei o Mapa 2027: o seu ano inteiro, mês a mês, num painel só seu.",
   painel:
     "E olha como fica a entrega. Assim que o pagamento é aprovado, chega no seu e-mail o acesso ao seu painel. Você entra com o mesmo e-mail da compra, e o acesso é vitalício: volta quando quiser, quantas vezes quiser. Lá dentro está tudo o que o seu plano inclui, com o passo a passo pra seguir: o seu ano explicado, cada mês com o que fazer, os seus Dias de Ouro marcados, as suas metas no mês certo e, no plano mais completo, o seu Mapa das Sete Esferas pronto pra baixar. Funciona no celular e no computador.",
   oferta:
-    "Agora escolha o seu plano. Na Revelação, você recebe o seu ano explicado a fundo: o que ele traz para o amor, o trabalho e o dinheiro, o grande desafio do seu ano, três conselhos pra atravessar e a sua afirmação pra começar cada dia. No Calendário de Ouro vem tudo da Revelação e mais o painel mês a mês: você abre o mês e sabe onde colocar a sua energia, as suas metas ficam no mês certo pro seu número, e você recebe os seus onze Dias de Ouro, as datas pra começar, assinar e pedir. E no Mestre 11, que é o que eu recomendo, vem tudo do Calendário de Ouro e mais três coisas: o seu Mapa das Sete Esferas completo, pra baixar, com alma, talento e destino; a compatibilidade do seu ano com quem você ama, com a sua família ou com o seu sócio, sem limite de pessoas; e o seu ciclo de nove anos, de onde você vem e pra onde está indo. Qualquer um dos três fica no seu painel, com acesso vitalício, e você tem sete dias de garantia. Escolha o seu e toque no botão aqui embaixo.",
+    "Pra abrir os seus meses, você tem dois caminhos. O Calendário de Ouro é um painel só seu, que abre no celular e no computador, com acesso vitalício. Todo dia você pode entrar e ver o que o seu mês pede, as suas metas no momento certo e os seus onze Dias de Ouro, pra começar, assinar e pedir. No Mestre 11 vem tudo isso, mais o seu Mapa das Sete Esferas, o seu ciclo de nove anos e a compatibilidade com quem você ama. Pagamento único, sem mensalidade, e sete dias de garantia: se não fizer sentido, devolvemos tudo. Escolha o seu e toque no botão aqui embaixo.",
 };
 
 export type Word = { w: string; t: number };
@@ -85,17 +85,17 @@ export function timeline(text: string, total?: number): Timeline {
  * da cena. Assim nunca fica só a legenda passando.
  */
 export const BEATS: Partial<Record<SegId, [string, string, string][]>> = {
-  saudacao: [["muda.", "📅", "Não é o calendário"], ["aniversário,", "🎂", "É o seu aniversário"], ["caminho.", "🎯", "Meta no meio do caminho"], ["Instituto", "🏛️", "Instituto Despertamente"], ["calcular", "🔢", "Método NPS"], ["nome", "✍️", "Seu nome completo"]],
+  saudacao: [["meta", "🎯", "A meta morre no meio do caminho?"], ["disciplina.", "🙅", "Não é falta de disciplina"], ["fase", "🔢", "Um número mostra cada fase"], ["nascimento.", "🎂", "Sai da sua data de nascimento"], ["nome", "✍️", "Escreva o seu nome"]],
   data: [["essência,", "✨", "Nome = essência"], ["mês", "📅", "Dia + mês"], ["nasceu.", "🎂", "A sua data"]],
   conta: [["matemática.", "🧮", "Matemática, não adivinhação"]],
-  ano1: [["começos.", "🌱", "Novos começos"], ["plantar", "🧭", "Define 9 anos"], ["frente,", "🚀", "Tome a frente"], ["errado", "⚠️", "Mês certo importa"]],
-  ano2: [["parceria", "🤝", "Parceria"], ["paciência.", "⏳", "Paciência"], ["gente", "👥", "Construir junto"], ["colhe.", "🌾", "Quem espera colhe"]],
-  ano3: [["expressão.", "🎤", "Expressão"], ["criatividade,", "🎨", "Criatividade"], ["aparecer,", "📣", "Hora de aparecer"], ["movimento,", "🗓️", "Um mês para cada passo"]],
-  ano4: [["alicerces.", "🧱", "Alicerces"], ["financeira,", "💰", "Finanças em ordem"], ["rotina,", "📋", "Rotina"], ["dobro.", "📈", "Meses que rendem o dobro"]],
-  ano5: [["mudança", "🔄", "Mudança"], ["Viagem,", "✈️", "Viagens"], ["movimento.", "🌪️", "Movimento"], ["bagunça.", "🎯", "Mudar na hora certa"]],
-  ano6: [["lar", "🏡", "Lar"], ["Família,", "👨‍👩‍👧", "Família"], ["relacionamento,", "💞", "Relacionamento"], ["família.", "🗓️", "Meses do amor"]],
-  ano7: [["interior.", "🔮", "Sabedoria interior"], ["estudar,", "📚", "Estudo"], ["espiritualidade.", "🕯️", "Espiritualidade"], ["forte.", "💪", "Sai mais forte"]],
-  ano8: [["ambição", "👑", "Ambição"], ["Dinheiro,", "💰", "Dinheiro"], ["carreira,", "💼", "Carreira"], ["estratégia:", "♟️", "Estratégia"]],
-  ano9: [["conclusão", "🏁", "Conclusão"], ["ciclo", "🔁", "Fim de ciclo de 9 anos"], ["soltar", "🕊️", "Soltar"], ["leve.", "🍃", "Entrar leve no novo ciclo"]],
-  ponte: [["número", "🔢", "O número é o tema"], ["doze", "📆", "12 meses, 12 energias"], ["aniversário,", "🎂", "Vira no aniversário"], ["errada", "⏱️", "Timing"]],
+  ano1: [["mudar", "🔄", "Vontade de mudar algo"], ["seu,", "🌱", "Começar algo seu"], ["sozinho", "🧍", "Sozinho na decisão"], ["nove", "🧭", "Marca os próximos 9 anos"]],
+  ano2: [["devagar", "🐢", "Tudo mais devagar"], ["pessoas", "👥", "Os outros pesando nas decisões"], ["paciência", "⏳", "Pede paciência e aliança"], ["colhe.", "🌾", "Quem espera colhe"]],
+  ano3: [["falar", "🎤", "Vontade de falar e aparecer"], ["espalhando", "🌪️", "Energia espalhada"], ["portas.", "🚪", "Muitas portas abertas"], ["mês", "🗓️", "Um mês para cada porta"]],
+  ano4: [["responsabilidade", "🏋️", "Peso de responsabilidade"], ["resultado,", "⚖️", "Mais trabalho que resultado"], ["arrumando", "🧱", "Sempre arrumando algo"], ["dobro.", "📈", "Meses que rendem o dobro"]],
+  ano5: [["agitada,", "🌪️", "Vida agitada"], ["imprevisto", "⚡", "Imprevistos"], ["lugar.", "✈️", "Vontade de sair do lugar"], ["bagunça.", "🎯", "Mudar na hora certa"]],
+  ano6: [["família,", "🏡", "Família e casa pedindo muito"], ["todo", "🤲", "Cuidando de todo mundo"], ["si.", "🪞", "Esquecendo de si"], ["anular.", "💛", "Cuidar sem se anular"]],
+  ano7: [["quieto,", "🤫", "Vontade de ficar quieto"], ["fundo,", "🔮", "Entender a vida a fundo"], ["barulho.", "🔇", "Cansaço de gente e barulho"], ["dentro.", "🕯️", "Olhar para dentro"]],
+  ano8: [["dinheiro,", "💰", "Dinheiro na cabeça"], ["cobrança", "📋", "Mais cobrança"], ["oportunidade.", "🚀", "Mais oportunidade"], ["segurar,", "♟️", "Mês de avançar e de segurar"]],
+  ano9: [["saído", "🚪", "Coisas e pessoas saindo"], ["terminando", "🏁", "Uma fase terminando"], ["ciclo", "🔁", "Fim de um ciclo de 9 anos"], ["leve.", "🍃", "Encerrar para entrar leve"]],
+  ponte: [["mês.", "📆", "Quem decide é o mês"], ["doze", "🔢", "12 meses, 12 números"], ["timing.", "⏱️", "Não é disciplina, é timing"]],
 };

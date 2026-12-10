@@ -50,8 +50,8 @@ const uuidOk = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]
 // ── Catálogo (centavos) ─────────────────────────────────────────────────
 const PLANOS: Record<string, { nome: string; c: number }> = {
   e: { nome: 'Mapa 2027 Revelação', c: 1900 },
-  c: { nome: 'Mapa 2027 Calendário de Ouro', c: 3900 },
-  p: { nome: 'Mapa 2027 Mestre 11', c: 4700 },
+  c: { nome: 'Mapa 2027 Calendário de Ouro', c: 2900 }, // 10/12/2026: era 3900
+  p: { nome: 'Mapa 2027 Mestre 11', c: 4400 }, // 10/12/2026: era 4700
 };
 const BUMPS: Record<string, { nome: string; c: number; naoCom?: string }> = {
   planner: { nome: 'Planner 2027 para imprimir', c: 990 },

@@ -54,7 +54,7 @@ function BlocoPix({ pix, valor }: { pix: NonNullable<Resp["pix"]>; valor: number
 export default function Checkout() {
   const q = useSearchParams();
   const cfg = useConfig();
-  const plano = (["e", "c", "p"].includes(q.get("plano") ?? "") ? q.get("plano") : "c") as Tier;
+  const plano = (["c", "p"].includes(q.get("plano") ?? "") ? q.get("plano") : "c") as Tier; // "e" saiu de venda em 10/12/2026
   const tier = TIERS.find((t) => t.key === plano)!;
   const [dd, mm] = (q.get("d") ?? "").split("-").map(Number);
   const yq = Number(q.get("y")) || 0;

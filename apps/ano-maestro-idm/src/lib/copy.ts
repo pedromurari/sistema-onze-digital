@@ -5,7 +5,7 @@ export const MONTHS: Record<Lang, string[]> = {
   pt: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
 };
 
-export const PRICE = { now: "R$ 19" };
+export const PRICE = { now: "R$ 29" };
 
 const pt = {
   meta: {
@@ -59,7 +59,7 @@ const pt = {
       "O desafio do seu ano e 3 ações concretas para atravessá-lo",
       "Sua afirmação do ano e o seu Mapa em PDF para imprimir ou guardar",
     ],
-    cta: "Quero meu Mapa 2027 por R$ 19",
+    cta: "Quero meu Mapa 2027 por R$ 29",
     secure: "Pagamento único · sem assinatura · acesso imediato · Pix ou cartão",
     guarantee: "Garantia incondicional de 7 dias: se o seu Mapa não fizer sentido para você, é só pedir e devolvemos 100% do valor. Sem perguntas.",
   },

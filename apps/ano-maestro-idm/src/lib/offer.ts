@@ -12,27 +12,16 @@ export type TierInfo = {
   cta: string;
 };
 
+// 10/12/2026: 2 planos (Calendário R$29 e Mestre 11 R$44). A Revelação (R$19) saiu de venda:
+// ela não abria os meses, que é o que o vídeo mostra. O tier "e" continua existindo para quem já comprou.
 export const TIERS: TierInfo[] = [
-  {
-    key: "e",
-    name: "Revelação",
-    price: 19,
-    pitch: "Para saber o que o número do seu ano revela.",
-    items: [
-      "Seu Ano Pessoal 2027 explicado a fundo: chega de atravessar o ano no escuro",
-      "O que ele traz para o amor, o trabalho e o dinheiro, e o seu mundo interior",
-      "O grande desafio do seu ano e 3 conselhos para atravessá-lo",
-      "Sua afirmação 2027 para começar cada dia",
-    ],
-    cta: "Quero a Revelação",
-  },
   {
     key: "c",
     name: "Calendário de Ouro",
-    price: 39,
+    price: 29,
     pitch: "Para planejar o seu 2027, não só ler sobre ele.",
     items: [
-      "Tudo da Revelação",
+      "Seu Ano Pessoal 2027 explicado a fundo: amor, trabalho, dinheiro e o grande desafio do ano",
       "Painel interativo mês a mês: você abre o mês e sabe onde colocar a sua energia",
       "Suas metas de cada mês alinhadas ao seu número: menos força de vontade, mais timing",
       "Seus 11 Dias de Ouro: as datas para começar, assinar ou pedir",
@@ -42,7 +31,7 @@ export const TIERS: TierInfo[] = [
   {
     key: "p",
     name: "Mestre 11",
-    price: 47,
+    price: 44,
     tag: "Mais completo",
     pitch: "O ano 11 inteiro: você, o seu mapa de vida e quem você ama.",
     items: [

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MONTHS } from "@/lib/copy";
-import { isValidBirth, personalYear, yearCycle, type Cycle } from "@/lib/numerology";
+import { isValidBirth, personalMonths, personalYear, yearCycle, type Cycle } from "@/lib/numerology";
 import { TIERS, type Tier } from "@/lib/offer";
 import { rastrear } from "@/lib/rastreio";
 import { BEATS, SCRIPT, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
@@ -20,7 +20,9 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const M = MONTHS.pt;
 
 type Step = "cover" | "saudacao" | "askName" | "data" | "askDate" | "conta" | "rev" | "ponte" | "historia" | "painel" | "oferta" | "fim";
-const ORDER: Step[] = ["cover", "saudacao", "askName", "data", "askDate", "conta", "rev", "ponte", "historia", "painel", "oferta", "fim"];
+// 10/12/2026: história (32s) e painel/entrega (35s) saíram do caminho. No dia 09 a oferta só aparecia
+// aos 3min30 e 17 de 31 pessoas saíram nesses dois trechos; agora a oferta vem logo depois dos meses.
+const ORDER: Step[] = ["cover", "saudacao", "askName", "data", "askDate", "conta", "rev", "ponte", "oferta", "fim"];
 
 export type VslResult = { name: string; day: number; month: number; year?: number };
 
@@ -376,7 +378,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
           )
         )}
       </div>
-      {firstName && step !== "askName" && step !== "cover" && step !== "historia" && step !== "painel" && step !== "oferta" && step !== "fim" && (
+      {firstName && step !== "askName" && step !== "cover" && step !== "rev" && step !== "ponte" && step !== "historia" && step !== "painel" && step !== "oferta" && step !== "fim" && (
         <p key={firstName} className="rise absolute inset-x-0 top-[4.6rem] z-20 text-center display text-2xl text-white/90">{firstName}</p>
       )}
 
@@ -387,7 +389,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
       )}
 
       {/* barrinhas de música: sempre passando enquanto o vídeo roda */}
-      {step !== "cover" && step !== "fim" && step !== "painel" && step !== "oferta" && !askEarly && <Equalizer />}
+      {step !== "cover" && step !== "fim" && step !== "ponte" && step !== "painel" && step !== "oferta" && !askEarly && <Equalizer />}
 
       {/* centro da cena */}
       <div className="absolute inset-0 z-10 grid place-items-center px-6">
@@ -401,13 +403,13 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
             <p className="mt-1 text-xs text-white/45">2 minutos · o vídeo calcula o seu número</p>
           </div>
         )}
-        {askEarly && <HookScene />}
+        {askEarly && <HookScene tl={seg.tl} wi={seg.wi} />}
         {(step === "data" || step === "askDate") && <BirthdayRing />}
         {step === "conta" && dateOk && <CalcScene birth={birth} refYear={cycle!.refYear} onDone={onCalcDone} />}
         {(step === "rev" || step === "ponte") && py > 0 && yearInfo && (
           step === "rev"
-            ? <Reveal py={py} name={yearInfo.name} keyword={yearInfo.keyword} cycle={cycle!} />
-            : <MonthsScene birth={birth} cycle={cycle!} />
+            ? <Reveal py={py} name={yearInfo.name} keyword={yearInfo.keyword} seg={segId} tl={seg.tl} wi={seg.wi} />
+            : <MonthsLocked birth={birth} cycle={cycle!} />
         )}
         {step === "historia" && <HistoriaScene tl={seg.tl} wi={seg.wi} />}
         {step === "painel" && <PanelScene teaser={teaser} birth={birth} name={firstName} />}
@@ -419,8 +421,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
 
       {/* legenda */}
       {seg.tl && seg.line && step !== "oferta" && !askEarly && (
-        <div className="absolute inset-x-0 bottom-16 z-20 px-5 text-center">
-          <p className="vsl-cap mx-auto max-w-[22ch] text-[1.35rem] font-extrabold leading-snug">
+        <div className={`absolute inset-x-0 ${step === "rev" || step === "ponte" ? "bottom-[5.5rem]" : "bottom-16"} z-20 px-5 text-center`}>
+          <p className={`vsl-cap mx-auto font-extrabold leading-snug ${step === "rev" || step === "ponte" ? "max-w-[30ch] text-base" : "max-w-[22ch] text-[1.35rem]"}`}>
             {seg.line.map((i) => (
               <span key={i} className={i <= seg.wi ? (i === seg.wi ? "text-gold" : "text-white") : "text-white/35"}>{seg.tl!.words[i].w} </span>
             ))}
@@ -459,6 +461,16 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta }: {
           )}
           <button type="button" className={`btn mt-3 w-full ${dateOk ? "btn-pulse" : ""}`} disabled={!dateOk} onClick={submitDate}>Fazer a minha conta</button>
         </Ask>
+      )}
+
+      {/* botão de compra desde o resultado (10/12/2026): antes só aparecia no fim da oferta */}
+      {(step === "rev" || step === "ponte") && py > 0 && (
+        <div className="rise absolute inset-x-4 bottom-9 z-30">
+          <button type="button" onClick={() => { rastrear("cta_click", { rotulo: "vsl_ver_ano_completo", meta: { de: step } }); go("oferta"); }}
+            className="btn btn-pulse w-full text-sm">
+            Ver o meu ano completo · R${TIERS[0].price}
+          </button>
+        </div>
       )}
 
       {/* rodapé: progresso + saída */}
@@ -503,7 +515,10 @@ function StageBackdrop({ step, py }: { step: Step; py: number }) {
 }
 
 /** Abertura: funciona sem som. Promessa em texto grande + o Rodrygo pequeno, e a pergunta do nome logo abaixo. */
-function HookScene() {
+function HookScene({ tl, wi }: { tl: Timeline | null; wi: number }) {
+  // 10/12/2026: a abertura era texto parado. Agora cada frase do gancho bate na tela junto com a voz.
+  const beats = (BEATS.saudacao ?? []).map(([trig, icon, label]) => ({ at: tl ? tl.words.findIndex((w) => w.w.startsWith(trig)) : -1, icon, label }));
+  const cur = tl ? beats.filter((b) => b.at >= 0 && b.at <= wi).pop() : undefined;
   return (
     <div className="absolute inset-x-0 top-11 px-5 text-center">
       <div className="mx-auto flex w-fit items-center gap-2.5 rounded-full border border-gold/30 bg-black/40 py-1 pl-1 pr-3.5">
@@ -516,8 +531,15 @@ function HookScene() {
           <span className="block text-[0.6rem] uppercase tracking-[0.18em] text-muted">Instituto Despertamente</span>
         </span>
       </div>
-      <p className="rise mt-4 display text-[1.7rem] leading-[1.1]">O seu 2027<br /><span className="text-gold">não começa em janeiro.</span></p>
-      <p className="rise mt-2 text-sm leading-snug text-white/80">Começa no seu aniversário. Descubra agora, grátis, o número do seu ano.</p>
+      {cur ? (
+        <div key={cur.label} className="pop mt-5">
+          <p className="text-5xl leading-none">{cur.icon}</p>
+          <p className="mt-2 display text-[1.9rem] leading-[1.08] text-gold">{cur.label}</p>
+        </div>
+      ) : (
+        <p className="rise mt-4 display text-[1.7rem] leading-[1.1]">O seu 2027<br /><span className="text-gold">não começa em janeiro.</span></p>
+      )}
+      {!cur && <p className="mt-2 text-sm leading-snug text-white/70">Descubra agora, grátis, o número do seu ano.</p>}
     </div>
   );
 }
@@ -613,21 +635,28 @@ function CalcScene({ birth, refYear, onDone }: { birth: { day: number; month: nu
   );
 }
 
-function Reveal({ py, name, keyword, cycle }: { py: number; name: string; keyword: string; cycle: Cycle }) {
+function Reveal({ py, name, keyword, seg, tl, wi }: { py: number; name: string; keyword: string; seg: SegId | null; tl: Timeline | null; wi: number }) {
+  // O espelho (10/12/2026): o que a pessoa provavelmente viveu no ano dela entra na tela frase a frase.
+  const hits = (seg ? BEATS[seg] ?? [] : [])
+    .map(([trig, icon, label]) => ({ at: tl ? tl.words.findIndex((w) => w.w.startsWith(trig)) : -1, icon, label }))
+    .filter((b) => b.at >= 0 && b.at <= wi);
   return (
-    <div className="-mt-14 text-center">
-      <div className="relative mx-auto mt-2 grid size-40 place-items-center">
+    <div className="-mt-28 text-center">
+      <div className="relative mx-auto mt-2 grid size-28 place-items-center">
         <div className="glow absolute -inset-8 rounded-full" />
         <div className="absolute inset-0 rounded-full border-2 border-gold/50" />
-        <span className="pop display text-[6.5rem] leading-none text-gold">{py}</span>
+        <span className="pop display text-[4.75rem] leading-none text-gold">{py}</span>
       </div>
-      <p className="mt-4 text-[0.65rem] uppercase tracking-[0.25em] text-muted">Você está agora no Ano {py}</p>
-      <p className="rise mt-1 display text-3xl leading-tight">{name}</p>
+      <p className="mt-3 text-[0.65rem] uppercase tracking-[0.25em] text-muted">Você está agora no Ano {py}</p>
+      <p className="rise mt-1 display text-2xl leading-tight">{name}</p>
       <p className="mt-1 text-xs uppercase tracking-[0.25em] text-muted">{keyword}</p>
-      <p className="rise mt-3 text-sm text-white/75">
-        Até {cycle.turnDay - 1 > 0 ? `${cycle.turnDay - 1} de ${M[cycle.turnMonth - 1].toLowerCase()}` : "a véspera do seu aniversário"} de {cycle.turnYear}.
-        Em <span className="text-gold">{cycle.turnDay} de {M[cycle.turnMonth - 1].toLowerCase()}</span> você entra no <span className="text-gold">Ano {cycle.next}</span>.
-      </p>
+      <ul className="mx-auto mt-3 w-fit space-y-1.5 text-left">
+        {hits.map((h) => (
+          <li key={h.at} className="pop flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-sm font-semibold">
+            <span>{h.icon}</span><span>{h.label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -657,17 +686,47 @@ function MonthsScene({ birth, cycle }: { birth: { day: number; month: number }; 
   );
 }
 
+const PEDE: Record<number, string> = { 1: "começar", 2: "parcerias", 3: "se mostrar", 4: "organizar", 5: "mudar", 6: "cuidar", 7: "recolher", 8: "colher", 9: "encerrar" };
+
+/** Os 12 meses da pessoa com o número de cada um; o que cada mês pede fica trancado (abre no plano). */
+function MonthsLocked({ birth, cycle }: { birth: { day: number; month: number; year?: number }; cycle: Cycle }) {
+  const ms = personalMonths(birth, 2027);
+  const comeco = ms.indexOf(1);
+  return (
+    <div className="-mt-32 w-full">
+      <p className="mb-1 text-center text-[0.65rem] uppercase tracking-[0.25em] text-muted">Os seus 12 meses de 2027</p>
+      <p className="mb-2 text-center text-xs text-muted">O seu ano vira em <span className="text-gold">{cycle.turnDay} de {M[birth.month - 1].toLowerCase()}</span></p>
+      <div className="grid grid-cols-4 gap-1.5">
+        {M.map((nm, i) => (
+          <div key={i} className="pop rounded-lg border p-1.5 text-center" style={{ animationDelay: `${i * 0.12}s`, borderColor: i === comeco ? "rgba(255,184,0,.8)" : "rgba(255,255,255,.12)", background: i === comeco ? "rgba(255,184,0,.12)" : "rgba(255,255,255,.03)" }}>
+            <p className="text-[0.6rem] uppercase text-muted">{nm.slice(0, 3)}</p>
+            <p className="display text-xl leading-tight text-gold">{ms[i]}</p>
+            <p className="select-none text-[0.55rem] text-white/70 blur-[3px]">{PEDE[ms[i]] ?? "—"}</p>
+            <p className="text-[0.6rem]">🔒</p>
+          </div>
+        ))}
+      </div>
+      {comeco >= 0 && (
+        <p className="rise mt-2 text-center text-xs font-semibold text-white">O seu mês de <span className="text-gold">começar</span> já está marcado. 🔒</p>
+      )}
+    </div>
+  );
+}
+
 function Offer({ tl, wi, onBuy }: { tl: Timeline | null; wi: number; onBuy: (t: Tier) => void }) {
   // Cada cartão entra na palavra em que o Rodrygo começa a falar daquele plano,
   // e fica aberto (com tudo o que a pessoa recebe) até ele passar pro próximo.
   // Tocar num cartão só seleciona; quem compra é o botão amarelo, com o plano escolhido.
   const at = (w: string) => (tl ? tl.words.findIndex((x) => x.w.startsWith(w)) : -1);
   const done = !tl;
-  const marks = [at("Revelação,"), at("Calendário"), at("Mestre")];
-  const end = at("Qualquer");
-  const shown = marks.map((m) => done || (m >= 0 && wi >= m));
-  const speaking = done || (end >= 0 && wi >= end) ? -1 : shown.lastIndexOf(true);
-  const hero = TIERS.findIndex((t) => t.tag);
+  // 10/12/2026: os 3 cartões e o botão aparecem no 1º segundo (antes o botão só vinha aos ~40s da fala);
+  // a fala só destaca o plano de que está falando. Selecionado de saída: o de entrada (Calendário).
+  const marks = [at("Calendário"), at("Mestre")];
+  const end = at("Pagamento");
+  const shown = marks.map(() => true);
+  const falando = marks.map((m) => done || (m >= 0 && wi >= m)).lastIndexOf(true);
+  const speaking = done || (end >= 0 && wi >= end) ? -1 : falando;
+  const hero = 0;
   const [picked, setPicked] = useState<number | null>(null);
   const sel = picked ?? (speaking >= 0 ? speaking : hero);
   const open = speaking >= 0 ? speaking : sel;
@@ -699,12 +758,13 @@ function Offer({ tl, wi, onBuy }: { tl: Timeline | null; wi: number; onBuy: (t: 
           </span>
         </button>
       ))}
-      {shown[2] && (
+      {(
         <button type="button" onClick={() => onBuy(chosen.key)} className="btn btn-pulse rise mt-2 w-full">
           {chosen.cta} · R${chosen.price}
         </button>
       )}
-      {shown[2] && <p className="text-center text-[0.7rem] text-white/50">Pix ou cartão · 7 dias de garantia</p>}
+      <p className="text-center text-[0.7rem] font-semibold text-gold/90">📱 Painel no celular e no computador · acesso vitalício · todo dia</p>
+      <p className="text-center text-[0.7rem] text-white/50">Pagamento único · Pix ou cartão · 7 dias de garantia</p>
     </div>
   );
 }

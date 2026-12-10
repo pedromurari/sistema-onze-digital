@@ -45,9 +45,10 @@ export function trackEmail() {
 }
 
 /** A pessoa fez a conta do Ano Pessoal (grátis): micro-conversão pra otimizar campanha. */
-export function trackLead(nome?: string) {
+export function trackLead(nome?: string, extra?: { nascimento?: string; ano?: number; ano2027?: number }) {
   dl("generate_lead");
-  rastrear("calculo_ano", { metaEvento: "CalculouAno", pessoa: nome ? { nome } : undefined, meta: nome ? { nome } : undefined });
+  // 10/12/2026: guarda também a data e o número, para o relatório do funil (antes só o nome).
+  rastrear("calculo_ano", { metaEvento: "CalculouAno", pessoa: nome ? { nome } : undefined, meta: { ...(nome ? { nome } : {}), ...(extra ?? {}) } });
 }
 
 const GRANT = { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" };

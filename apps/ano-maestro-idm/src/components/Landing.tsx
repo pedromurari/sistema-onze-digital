@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MONTHS } from "@/lib/copy";
 import { trackLead } from "@/lib/track";
 import { rastrear } from "@/lib/rastreio";
-import { isValidBirth, personalMonths, personalYear } from "@/lib/numerology";
+import { isValidBirth, personalMonths, personalYear, yearCycle } from "@/lib/numerology";
 import { bestMonth, GUARANTEE_DAYS, TIERS, type Tier, type TierInfo } from "@/lib/offer";
 import { ESF } from "@/lib/esferas";
 import PanelDemo from "@/components/PanelDemo";
@@ -72,7 +72,8 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
     setMonth(String(r.month));
     setYear(r.year ? String(r.year) : "");
     setPhase("done");
-    trackLead(r.name.trim() || undefined);
+    const nasc = `${String(r.day).padStart(2, "0")}/${String(r.month).padStart(2, "0")}${r.year ? "/" + r.year : ""}`;
+    trackLead(r.name.trim() || undefined, { nascimento: nasc, ano: yearCycle({ day: r.day, month: r.month }).now, ano2027: personalYear({ day: r.day, month: r.month }, 2027).number });
   };
 
   const toCalc = () => calcRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -103,7 +104,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
           <h2 className="display mt-4 text-center text-4xl sm:text-5xl">Escolha como você quer viver o seu 2027</h2>
           <p className="mt-4 text-center text-sm text-muted">Pagamento único · Acesso imediato · Pix ou cartão · {GUARANTEE_DAYS} dias de garantia</p>
         </Reveal>
-        <div className="mt-12 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
+        <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 items-stretch gap-5 md:grid-cols-2">
           {TIERS.map((t, i) => (
             <Reveal key={t.key} delay={i * 100}><Plan t={t} onBuy={() => onBuy(t.key)} ready={phase === "done"} /></Reveal>
           ))}
@@ -559,11 +560,11 @@ const ROWS: [string, number][] = [
   ["Seu Ano Pessoal 2027 a fundo", 0],
   ["Amor, trabalho, dinheiro e mundo interior", 0],
   ["Seu grande desafio + afirmação do ano", 0],
-  ["Painel mês a mês com as suas metas", 1],
-  ["Seus 11 Dias de Ouro", 1],
-  ["Mapa das 7 Esferas (R$ 47 sozinho)", 2],
-  ["Compatibilidade 2027 sem limite", 2],
-  ["Seu ciclo de 9 anos (2026–2034)", 2],
+  ["Painel mês a mês com as suas metas", 0],
+  ["Seus 11 Dias de Ouro", 0],
+  ["Mapa das 7 Esferas (R$ 47 sozinho)", 1],
+  ["Compatibilidade 2027 sem limite", 1],
+  ["Seu ciclo de 9 anos (2026–2034)", 1],
 ];
 
 function Compare({ onBuy, ready }: { onBuy: (t: TierInfo) => void; ready: boolean }) {
