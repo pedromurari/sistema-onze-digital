@@ -6,12 +6,13 @@
  */
 
 .wck {
-  --bg: #08090d;
-  --card: #0f1117;
-  --card-2: #13151d;
-  --field: #0a0c11;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-2: rgba(255, 255, 255, 0.16);
+  /* 10/12/2026: mesmo azul da página do vídeo (band-deep #09122C), a pedido do Pedro: menos "dark", mais familiar */
+  --bg: #09122c;
+  --card: #0f1b3d;
+  --card-2: #13224a;
+  --field: #0a1430;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-2: rgba(255, 255, 255, 0.2);
   --ink: #f2f2f3;
   --ink-2: #dcdde2;
   --ink-3: #b4b6be;
@@ -24,7 +25,7 @@
   min-height: 100vh;
   background:
     radial-gradient(900px 500px at 85% -10%, rgba(255, 184, 0, 0.09), transparent 60%),
-    radial-gradient(700px 400px at -10% 30%, rgba(9, 18, 44, 0.9), transparent 70%),
+    radial-gradient(700px 400px at -10% 30%, rgba(40, 70, 150, 0.35), transparent 70%),
     var(--bg);
   color: var(--ink);
   font-family: var(--font-manrope), -apple-system, 'Segoe UI', sans-serif;
@@ -39,7 +40,7 @@
 /* ── Topo ─────────────────────────────────────────────────────────── */
 .wck-top {
   border-bottom: 1px solid var(--line);
-  background: rgba(8, 9, 13, 0.7);
+  background: rgba(9, 18, 44, 0.85);
   backdrop-filter: blur(10px);
   position: sticky; top: 0; z-index: 20;
 }
@@ -78,7 +79,7 @@
 /* ── Resumo do pedido ─────────────────────────────────────────────── */
 .wck-capa { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; margin: -6px -6px 20px; }
 .wck-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.wck-capa::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(8, 9, 13, 0.92)); }
+.wck-capa::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(9, 18, 44, 0.92)); }
 .wck-capa-txt { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; }
 .wck-capa-txt .serif { font-size: 26px; line-height: 1.05; }
 .wck-pill {

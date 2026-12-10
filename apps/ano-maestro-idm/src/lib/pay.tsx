@@ -83,7 +83,7 @@ export function useBrick(opts: {
           visual: {
             hideFormTitle: true,
             texts: { formSubmit: `Pagar ${(opts.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}` },
-            style: { theme: "dark", customVariables: { baseColor: "#FFB800", formBackgroundColor: "#0c0e14" } },
+            style: { theme: "dark", customVariables: { baseColor: "#FFB800", formBackgroundColor: "#0f1b3d" } },
           },
         },
         callbacks: {
