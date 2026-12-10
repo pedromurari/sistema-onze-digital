@@ -79,7 +79,12 @@ export function useBrick(opts: {
         initialization: { amount: opts.valorCentavos / 100, payer: { email: emailRef.current } },
         customization: {
           paymentMethods: { maxInstallments: 1 },
-          visual: { style: { theme: "dark", customVariables: { baseColor: "#FFB800", formBackgroundColor: "#0c0e14" } } },
+          // 10/12/2026: sem título repetido e com o valor no botão (o Pedro achou a tela do cartão confusa).
+          visual: {
+            hideFormTitle: true,
+            texts: { formSubmit: `Pagar ${(opts.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}` },
+            style: { theme: "dark", customVariables: { baseColor: "#FFB800", formBackgroundColor: "#0c0e14" } },
+          },
         },
         callbacks: {
           onReady: () => {},

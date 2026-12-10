@@ -24,29 +24,41 @@ import "@/app/checkout/checkout.css";
 const KEY = "am27br:pedido";
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
+// 10/12/2026: tela do Pix refeita. Antes o código Pix numa linha só empurrava a tela pra fora
+// (valor e botão sumiam no celular). Agora: valor, botão grande de copiar, código em caixa
+// que quebra linha, 3 passos curtos e o QR só para quem quiser (no celular ninguém lê QR da própria tela).
 function BlocoPix({ pix, valor }: { pix: NonNullable<Resp["pix"]>; valor: number }) {
   const [copiado, setCopiado] = useState(false);
+  const [verQr, setVerQr] = useState(false);
   const qr = pix.qr_code_base64 ? (pix.qr_code_base64.startsWith("data:") ? pix.qr_code_base64 : `data:image/png;base64,${pix.qr_code_base64}`) : null;
+  const copiar = async () => {
+    try { await navigator.clipboard.writeText(pix.copia_e_cola); } catch {
+      const t = document.createElement("textarea"); t.value = pix.copia_e_cola; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch {} t.remove();
+    }
+    setCopiado(true); setTimeout(() => setCopiado(false), 3000);
+  };
   return (
     <div className="wck-pix">
-      <p className="wck-eyebrow">Total no Pix</p>
+      <p className="wck-eyebrow">Pix gerado · falta só pagar</p>
       <p className="serif wck-pix-valor">{brl(valor)}</p>
-      <div className="wck-copia">
-        <code>{pix.copia_e_cola}</code>
-        <button type="button" className="wck-btn"
-          onClick={async () => { try { await navigator.clipboard.writeText(pix.copia_e_cola); setCopiado(true); setTimeout(() => setCopiado(false), 2500); } catch {} }}>
-          {copiado ? <><Check className="h-4 w-4" /> Copiado</> : <><Copy className="h-4 w-4" /> Copiar</>}
-        </button>
-      </div>
+      <button type="button" className={`wck-btn ${copiado ? "ok" : ""}`} onClick={() => void copiar()}>
+        {copiado ? <><Check className="h-5 w-5" /> Código copiado! Agora cole no seu banco</> : <><Copy className="h-5 w-5" /> Copiar código Pix</>}
+      </button>
+      <p className="wck-pix-codigo" onClick={() => void copiar()}>{pix.copia_e_cola}</p>
       <ol className="wck-passos-pix">
-        <li><b>1</b>Copie o código acima</li>
-        <li><b>2</b>No app do seu banco, escolha Pix copia e cola</li>
-        <li><b>3</b>Cole, confira o valor e confirme</li>
+        <li><b>1</b>Abra o app do seu banco</li>
+        <li><b>2</b>Escolha <b className="txt">Pix copia e cola</b> e cole o código</li>
+        <li><b>3</b>Confirme. O acesso libera na hora</li>
       </ol>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {qr && <div className="wck-qr"><img src={qr} alt="QR Code do Pix" /></div>}
+      {qr && (
+        verQr
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <div className="wck-qr"><img src={qr} alt="QR Code do Pix" /></div>
+          : <button type="button" className="wck-link" onClick={() => setVerQr(true)}><QrCode className="h-4 w-4" /> Pagar pelo QR Code</button>
+      )}
       <div><span className="wck-espera"><span className="wck-pulso" /> Aguardando o pagamento. Esta tela atualiza sozinha.</span></div>
-      <p className="wck-small" style={{ marginTop: 12 }}>Pagou e fechou a tela? Sem problema: o acesso chega no seu e-mail assim que o Pix cair.</p>
+      <p className="wck-small" style={{ marginTop: 10 }}>Pagou e fechou a tela? O acesso chega no seu e-mail assim que o Pix cair.</p>
     </div>
   );
 }
@@ -72,6 +84,7 @@ export default function Checkout() {
   const [pedido, setPedido] = useState<string | null>(null);
   const [pix, setPix] = useState<Resp["pix"]>(null);
   const [resumoAberto, setResumoAberto] = useState(false);
+  const [editaData, setEditaData] = useState(!(dd && mm));
   const [analise, setAnalise] = useState(false);
   const iniciado = useRef(false);
 
@@ -221,31 +234,24 @@ export default function Checkout() {
             <BlocoPix pix={pix} valor={total} />
           ) : (
             <>
-              <p className="wck-eyebrow">Checkout</p>
-              <h1 className="serif wck-h1" style={{ marginTop: 8, marginBottom: 28 }}>Libere o seu 2027 agora</h1>
+              <h1 className="serif wck-h1" style={{ marginBottom: 18 }}>Libere o seu 2027 agora</h1>
 
               <section className="wck-bloco">
-                <div className="wck-passo"><span className="wck-passo-n">1</span><h2>Seus dados</h2></div>
-                <div className="wck-campos">
+                                <div className="wck-campos">
                   <div className="wck-campo">
                     <label htmlFor="wck-nome">Seu nome</label>
                     <input id="wck-nome" type="text" autoComplete="name" placeholder="Como você gosta de ser chamado(a)" value={nome} onChange={(e) => setNome(e.target.value)} />
                   </div>
-                  <div className="wck-campos dois">
-                    <div className="wck-campo">
-                      <label htmlFor="wck-email">E-mail</label>
-                      <input id="wck-email" type="email" inputMode="email" autoComplete="email" placeholder="o acesso chega aqui" value={email} onChange={(e) => setEmail(e.target.value)} />
-                    </div>
-                    <div className="wck-campo">
-                      <label htmlFor="wck-wpp">WhatsApp (opcional)</label>
-                      <input id="wck-wpp" type="tel" inputMode="tel" autoComplete="tel" placeholder="(11) 91234-5678" value={whats} onChange={(e) => setWhats(e.target.value)} />
-                    </div>
+                  <div className="wck-campo">
+                    <label htmlFor="wck-email">Seu melhor e-mail</label>
+                    <input id="wck-email" type="email" inputMode="email" autoComplete="email" placeholder="o acesso chega aqui" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
                 </div>
               </section>
 
+              {editaData ? (
               <section className="wck-bloco">
-                <div className="wck-passo"><span className="wck-passo-n">2</span><h2>Sua data de nascimento</h2></div>
+                <label className="wck-rotulo">Sua data de nascimento</label>
                 <div className="wck-campo">
                   <div className="wck-data">
                     <select value={dia} onChange={(e) => setDia(e.target.value)} aria-label="Dia">
@@ -261,12 +267,14 @@ export default function Checkout() {
                       {Array.from({ length: 90 }, (_, i) => String(new Date().getFullYear() - 14 - i)).map((a) => <option key={a} value={a}>{a}</option>)}
                     </select>
                   </div>
-                  <p className="wck-dica">É com ela que o seu painel calcula o seu Ano Pessoal, os 12 meses e os seus Dias de Ouro.</p>
-                </div>
+                                  </div>
               </section>
+              ) : (
+                <p className="wck-data-ok">Data de nascimento: <b>{dia} de {MESES[Number(mes) - 1]}</b> <button type="button" className="wck-link" onClick={() => setEditaData(true)}>alterar</button></p>
+              )}
 
               <section className="wck-bloco">
-                <div className="wck-passo"><span className="wck-passo-n">3</span><h2>Pagamento</h2></div>
+                <label className="wck-rotulo">Como você quer pagar?</label>
 
                 <div className="wck-metodos">
                   <button type="button" className={`wck-metodo ${metodo === "pix" ? "on" : ""}`} onClick={() => setMetodo("pix")}>
@@ -287,7 +295,6 @@ export default function Checkout() {
                       <span className="wck-check">{on && <Check className="h-4 w-4" strokeWidth={3} />}</span>
                       <span style={{ flex: 1 }}>
                         <span className="wck-bump-titulo">Sim, quero {b.name} <span className="wck-bump-preco">+ {brl(precoBump(b.key))}</span></span>
-                        <span className="wck-small" style={{ display: "block", marginTop: 4, color: "var(--ink-2)" }}>{b.pitch}</span>
                       </span>
                     </label>
                   );
@@ -298,8 +305,7 @@ export default function Checkout() {
                 <div style={{ marginTop: 22 }}>
                   {!dadosOk ? (
                     <>
-                      <button type="button" className="wck-btn" disabled>Preencha os dados acima</button>
-                      <p className="wck-small" style={{ textAlign: "center", marginTop: 10 }}>O pagamento libera assim que nome, e-mail e data estiverem preenchidos.</p>
+                      <button type="button" className="wck-btn" disabled>Preencha nome e e-mail</button>
                     </>
                   ) : metodo === "pix" ? (
                     <button type="button" className="wck-btn" onClick={() => void pagarPix()} disabled={enviando}>

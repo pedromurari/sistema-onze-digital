@@ -236,3 +236,23 @@ body:has(.wck) .site-main { padding-top: 0 !important; }
 .wck .wck-plano-troca a { flex: 1; text-align: center; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 6px; font-size: 12.5px; color: var(--ink-3); text-decoration: none; line-height: 1.25; }
 .wck .wck-plano-troca a.on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
 .wck .wck-plano-troca a b { display: block; font-size: 14px; color: var(--ink); }
+
+/* 10/12/2026: checkout enxuto + Pix que cabe no celular */
+.wck-pix, .wck-card, main.wck-card { min-width: 0; }
+.wck-pix .wck-btn { margin-top: 4px; }
+.wck-pix .wck-btn.ok { background: #22c55e; color: #04130a; }
+.wck-pix-valor { font-size: 36px; margin: 4px 0 14px; }
+.wck-pix-codigo {
+  margin: 12px 0 0; padding: 10px 12px; font-size: 11px; line-height: 1.45; color: var(--ink-3);
+  background: var(--field); border: 1px dashed var(--line-2); border-radius: 10px;
+  word-break: break-all; text-align: left; font-family: ui-monospace, Menlo, monospace;
+  max-height: 4.4em; overflow: hidden; cursor: pointer;
+}
+.wck-passos-pix { margin-top: 14px; gap: 4px; }
+.wck-passos-pix b.txt { color: var(--ink); margin: 0; }
+.wck-link { background: none; border: 0; color: var(--gold); font: inherit; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+.wck-rotulo { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 8px; }
+.wck-data-ok { font-size: 13.5px; color: var(--ink-2); margin: -6px 0 18px; }
+.wck-data-ok b { color: var(--ink); }
+.wck-data-ok .wck-link { margin: 0 0 0 6px; font-size: 13px; }
+.wck .wck-bloco { margin-bottom: 18px; }
