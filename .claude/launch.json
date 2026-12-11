@@ -4,32 +4,182 @@
     {
       "name": "sistema-11ds-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 8080
     },
     {
       "name": "franqueadora-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "E:/idmpc-franqueadora", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "E:/idmpc-franqueadora",
+        "run",
+        "dev"
+      ],
       "port": 8090
     },
     {
       "name": "gratuito-45-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "E:/gratuito-45/curso-gratuito-45-1", "run", "dev", "--", "--port", "8100"],
+      "runtimeArgs": [
+        "--prefix",
+        "E:/gratuito-45/curso-gratuito-45-1",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "8100"
+      ],
       "port": 8100
     },
     {
       "name": "gratuito-47-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "E:/gratuito-47/curso-gratuito-47-1", "run", "dev", "--", "--port", "8101"],
+      "runtimeArgs": [
+        "--prefix",
+        "E:/gratuito-47/curso-gratuito-47-1",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "8101"
+      ],
       "port": 8101
     },
     {
       "name": "membros-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "E:/onze-digital-main/apps/membros", "run", "dev", "--", "--port", "8110"],
+      "runtimeArgs": [
+        "--prefix",
+        "E:/onze-digital-main/apps/membros",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "8110"
+      ],
       "port": 8110
+    },
+    {
+      "name": "turmas-idmpb-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "E:/IDMPELOBRASIL-TURMAS",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "8120"
+      ],
+      "port": 8120
+    },
+    {
+      "name": "plataforma-terapeutas-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "E:/onze-digital-main/apps/plataforma-terapeutas",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "8130"
+      ],
+      "port": 8130
+    },
+    {
+      "name": "video-lousa-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/pedro/.claude/skills/hyperframes/scripts/plugin-cli.mjs",
+        "preview",
+        "E:/idm-motion/ads/lousa-pnl",
+        "--port",
+        "3002",
+        "--foreground",
+        "--no-open"
+      ],
+      "port": 3002
+    },
+    {
+      "name": "video-virginia-d-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/pedro/.claude/skills/hyperframes/scripts/plugin-cli.mjs",
+        "preview",
+        "E:/idm-motion/cortes/virginia-edipo/corte-d",
+        "--port",
+        "3003",
+        "--foreground",
+        "--no-open"
+      ],
+      "port": 3003
+    },
+    {
+      "name": "seu-numerologo-dev",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8140",
+        "--directory",
+        "E:/onze-digital-main/apps/seu-numerologo"
+      ],
+      "port": 8140
+    },
+    {
+      "name": "pv-franquia-dev",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8150",
+        "--directory",
+        "E:/pv-franquia/franquia"
+      ],
+      "port": 8150
+    },
+    {
+      "name": "mapa-2027-vsl-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "E:/onze-wt-vsl/apps/ano-maestro-idm",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "8160"
+      ],
+      "port": 8160,
+      "url": "http://localhost:8160"
+    },
+    {
+      "name": "mapa2027-static",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8123",
+        "--directory",
+        "E:/idm-motion/tmp/srv"
+      ],
+      "port": 8123
+    },
+    {
+      "name": "painel-ceo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "apps/painel-ceo"
+      ],
+      "port": 8130
     }
   ]
 }
