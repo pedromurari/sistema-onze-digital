@@ -58,3 +58,6 @@ supabase/.branches/
 
 # scratch pra producao de video/transcricao (nao commitar)
 .scratch-cortes/
+
+# Campanha com nome de aluno -- nao versionar (dado de cliente)
+docs/painel-ceo/campanha-*.md
