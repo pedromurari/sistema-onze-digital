@@ -29,7 +29,11 @@ const SITE_IDM = 'https://institutodespertamente.com.br/mapa-2027';
 const ehIdm = (p: Pedido) => p?.utm?._site === 'idm';
 const siteDe = (p: Pedido) => (ehIdm(p) ? SITE_IDM : SITE);
 const AMB: AmbienteEfi = Deno.env.get('MAPA2027_EFI_AMBIENTE') === 'homolog' ? 'homolog' : 'producao';
-const PIX_VALIDADE_S = 24 * 60 * 60;
+// 11/12/2026 (Pedro): era 24h. Produto de impulso de R$ 44 nao precisa de codigo valido um
+// dia inteiro -- so cria chance de a pessoa voltar num Pix velho. 15 min: curto pra expirar
+// antes de ela sumir, e folgado pra quem esta no app do banco agora (senha, biometria,
+// conferir, confirmar). Vencido, a tela avisa e gera outro sozinha.
+const PIX_VALIDADE_S = 15 * 60;
 
 const cors = {
   'Access-Control-Allow-Origin': '*',

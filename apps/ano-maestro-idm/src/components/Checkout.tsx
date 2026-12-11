@@ -35,6 +35,16 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 function BlocoPix({ pix, valor, onNovo }: { pix: NonNullable<Resp["pix"]>; valor: number; onNovo: () => void }) {
   const [copiado, setCopiado] = useState(false);
   const [verQr, setVerQr] = useState(false);
+  // 11/12/2026: o codigo vence (PIX_VALIDADE_S na function). Sem isto a tela seguia mostrando um
+  // Pix morto e a pessoa levava "QR Code invalido" no banco, sem entender nada.
+  const vence = Date.parse(pix.expira_em ?? "");
+  const [resta, setResta] = useState(() => (Number.isFinite(vence) ? Math.max(0, Math.round((vence - Date.now()) / 1000)) : -1));
+  useEffect(() => {
+    if (!Number.isFinite(vence)) return;
+    const t = setInterval(() => setResta(Math.max(0, Math.round((vence - Date.now()) / 1000))), 1000);
+    return () => clearInterval(t);
+  }, [vence]);
+  const relogio = `${Math.floor(resta / 60)}:${String(resta % 60).padStart(2, "0")}`;
   const qr = pix.qr_code_base64 ? (pix.qr_code_base64.startsWith("data:") ? pix.qr_code_base64 : `data:image/png;base64,${pix.qr_code_base64}`) : null;
   const copiar = async () => {
     try { await navigator.clipboard.writeText(pix.copia_e_cola); } catch {
@@ -43,6 +53,17 @@ function BlocoPix({ pix, valor, onNovo }: { pix: NonNullable<Resp["pix"]>; valor
     }
     setCopiado(true); setTimeout(() => setCopiado(false), 3000);
   };
+  if (resta === 0) return (
+    <div className="wck-pix">
+      <p className="wck-eyebrow">Este código Pix venceu</p>
+      <p className="serif wck-pix-valor">{brl(valor)}</p>
+      <p className="wck-small" style={{ margin: "10px 0 16px" }}>
+        Código Pix tem prazo. Toque abaixo que eu gero um novo agora, com os seus mesmos dados.
+      </p>
+      <button type="button" className="wck-btn" onClick={onNovo}>Gerar um Pix novo</button>
+    </div>
+  );
+
   return (
     <div className="wck-pix">
       <p className="wck-eyebrow">Pix gerado · falta só pagar</p>
@@ -63,6 +84,7 @@ function BlocoPix({ pix, valor, onNovo }: { pix: NonNullable<Resp["pix"]>; valor
           : <button type="button" className="wck-link" onClick={() => setVerQr(true)}><QrCode className="h-4 w-4" /> Pagar pelo QR Code</button>
       )}
       <div><span className="wck-espera"><span className="wck-pulso" /> Aguardando o pagamento. Esta tela atualiza sozinha.</span></div>
+      {resta > 0 && <p className="wck-small" style={{ marginTop: 8 }}>Este código vale por mais <b style={{ color: "var(--gold)" }}>{relogio}</b>. Depois disso eu gero outro pra você aqui mesmo.</p>}
       <p className="wck-small" style={{ marginTop: 10 }}>Pagou e fechou a tela? O acesso chega no seu e-mail assim que o Pix cair.</p>
       <button type="button" className="wck-link" style={{ fontSize: 12, color: "var(--ink-3)" }} onClick={onNovo}>Voltar e mudar o pedido</button>
     </div>
