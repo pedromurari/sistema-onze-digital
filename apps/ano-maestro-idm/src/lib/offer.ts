@@ -113,3 +113,15 @@ export const OFERTAS: Record<Dor, OfertaDor> = {
   },
 };
 export const ofertaDe = (dor: string | null | undefined): OfertaDor | null => OFERTAS[dor as Dor] ?? null;
+
+/**
+ * 11/12/2026 (Pedro): o card do video segue com os 3 itens da dor dela -- enxuto, como ele pediu
+ * em 10/12. Mas no CHECKOUT a pessoa ja decidiu pagar, e ali ver so 3 de 7 esconde valor. Entao o
+ * resumo do pedido leva os 3 dela + os 4 que nao aparecem em nenhum deles (os indices 0, 1 e 4 de
+ * COMPLETO sao a versao generica dos 3 da dor, por isso ficam de fora).
+ */
+export const itensCheckout = (dor: string | null | undefined): string[] => {
+  const o = ofertaDe(dor);
+  const extras = [COMPLETO.items[2], COMPLETO.items[3], COMPLETO.items[5], COMPLETO.items[6]];
+  return o ? [...o.items, ...extras] : COMPLETO.items;
+};

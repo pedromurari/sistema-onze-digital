@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Copy, CreditCard, Lock, QrCode, ShieldCheck, Zap, Loader2 } from "lucide-react";
-import { BUMPS, GUARANTEE_DAYS, ofertaDe, TIERS, TIERS_ALL, type Tier } from "@/lib/offer";
+import { BUMPS, GUARANTEE_DAYS, itensCheckout, ofertaDe, TIERS, TIERS_ALL, type Tier } from "@/lib/offer";
 import { BASE, brl, chamar, mensagemRecusa, useBrick, useConfig, usePolling, type Resp } from "@/lib/pay";
 import { trackCheckout, trackPaymentInfo, trackPurchase } from "@/lib/track";
 import { guardarEmail, qsDe, salvarAcesso } from "@/lib/acesso";
@@ -76,7 +76,7 @@ export default function Checkout() {
   const base = TIERS_ALL.find((t) => t.key === plano)!;
   // Nome e itens da oferta que a pessoa viu no vídeo (a dor dela); preço e entrega são os do plano.
   const od = plano === "p" ? ofertaDe(q.get("dor")) : null;
-  const tier = od ? { ...base, name: od.nome, items: od.items } : base;
+  const tier = od ? { ...base, name: od.nome, items: itensCheckout(q.get("dor")) } : base;
   const [dd, mm] = (q.get("d") ?? "").split("-").map(Number);
   const yq = Number(q.get("y")) || 0;
 
@@ -92,7 +92,9 @@ export default function Checkout() {
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState<string | null>(null);
   const [pix, setPix] = useState<Resp["pix"]>(null);
-  const [resumoAberto, setResumoAberto] = useState(false);
+  // 11/12/2026: aberto por padrao. Fechado, a garantia de 7 dias so aparecia depois de um clique
+  // que quase ninguem dava -- e e ela que quebra a objecao de produto digital.
+  const [resumoAberto, setResumoAberto] = useState(true);
   const [editaData, setEditaData] = useState(!(dd && mm));
   const [analise, setAnalise] = useState(false);
   const iniciado = useRef(false);

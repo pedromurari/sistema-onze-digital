@@ -139,7 +139,7 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
   return { tl, wi, line };
 }
 
-export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onReveal }: {
+export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onReveal, onFim }: {
   teaser: Teaser;
   onResult: (r: VslResult) => void;
   onBuy: (t: Tier, dor?: string) => void;
@@ -148,6 +148,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   onOferta?: (dor: string) => void;
   /** O número foi revelado: a página por baixo começa a abrir (texto pós-revelação + planos). */
   onReveal?: () => void;
+  /** 11/12/2026: dispara quando o video acaba, para a pagina abrir embaixo so para quem chegou ate o fim. */
+  onFim?: () => void;
 }) {
   const [step, setStep] = useState<Step>("cover");
   const [name, setName] = useState("");
@@ -208,9 +210,12 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   useEffect(() => { onOfertaRef.current = onOferta; }, [onOferta]);
   const onRevealRef = useRef(onReveal);
   useEffect(() => { onRevealRef.current = onReveal; }, [onReveal]);
+  const onFimRef = useRef(onFim);
+  useEffect(() => { onFimRef.current = onFim; }, [onFim]);
   useEffect(() => {
     if (step === "rev") onRevealRef.current?.();
     if (step === "oferta" || step === "fim") onOfertaRef.current?.(respRef.current.dor ?? "dinheiro");
+    if (step === "fim") onFimRef.current?.();
     // pulou o vídeo: sem a fala da data (vai direto para a pergunta)
     if (step === "data" && semFala.current) go("askDate");
   }, [step, go]);
@@ -714,8 +719,13 @@ function Reveal({ py, name, seg, tl, wi }: { py: number; name: string; seg: SegI
         <span className="vsl-boom display inline-block text-[6rem] leading-none text-gold">{py}</span>
         <p className="rise mt-1 text-[0.7rem] font-bold uppercase tracking-[0.25em] text-white/70" style={{ animationDelay: ".9s" }}>Você está no Ano {py}</p>
         <p className="rise display text-[1.7rem] leading-tight" style={{ animationDelay: "1s" }}>{name}</p>
+        {/* 11/12/2026: a manchete promete 2027 e a revelacao entrega o ano que ela vive HOJE.
+            Sem esta linha a pessoa sai achando que ja recebeu o numero de 2027 e nao compra. */}
+        <p className="rise mx-auto mt-2 max-w-[28ch] px-4 text-[0.78rem] font-semibold leading-snug text-white/80" style={{ animationDelay: "1.4s" }}>
+          Esse é o número que você vive <span className="text-gold">hoje</span>. Em 2027 você entra em outro — e é ele que rege o seu ano inteiro.
+        </p>
       </div>
-      <div className="absolute inset-x-5 top-[15.5rem] space-y-3">
+      <div className="absolute inset-x-5 top-[17.5rem] space-y-3">
         {hits.map((h, k) => (
           <div key={h.at} className={`flex ${k % 2 ? "justify-end" : ""}`}>
             <div className="pop"><p className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-[1rem] font-bold leading-tight shadow-2xl ${h.icon === "⚠️" ? "border-[#ff5a4d] bg-[#4a1015]" : "border-white/20 bg-[#101a3d]"}`} style={{ transform: `rotate(${k % 2 ? 2.5 : -2.5}deg)` }}><span className="text-2xl">{h.icon}</span>{h.label}</p></div>

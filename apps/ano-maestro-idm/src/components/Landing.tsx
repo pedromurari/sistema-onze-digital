@@ -34,8 +34,12 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const [classic, setClassic] = useState(false);
   // Página focada no vídeo: o resto só aparece quando o vídeo chega na oferta (ou quem pula o vídeo).
   const [vslOferta, setVslOferta] = useState(false);
+  const [vslFim, setVslFim] = useState(false);
   const [dor, setDor] = useState("");
-  const unlocked = classic;
+  // 11/12/2026 (Pedro): durante o video a tela segue limpa, como ele pediu em 10/12. Quando o video
+  // ACABA e a pessoa nao comprou, a pagina abre embaixo (prova, autoridade, garantia, FAQ) em vez de
+  // deixar so um cartao e o rodape.
+  const unlocked = classic || vslFim;
   const fromVsl = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const calcRef = useRef<HTMLDivElement>(null);
@@ -161,7 +165,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
           {!classic ? (
             <div id="calc" ref={calcRef} className="relative scroll-mt-24">
               <p className="mx-auto mb-3 max-w-[420px] whitespace-nowrap rounded-lg border border-gold/50 bg-gold/15 px-2 py-1.5 text-center text-[0.8rem] font-bold text-gold">👇 Assista ao vídeo e descubra o seu número</p>
-              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => {}} onOferta={(d) => { setDor(d); setVslOferta(true); }} />
+              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => {}} onOferta={(d) => { setDor(d); setVslOferta(true); }} onFim={() => setVslFim(true)} />
             </div>
           ) : (
           <div id="calc" ref={calcRef} className="card relative scroll-mt-24 bg-night p-6 shadow-[0_30px_80px_-30px_rgba(255,184,0,.35)] sm:p-8" style={{ borderColor: "rgba(255,184,0,.45)" }}>
@@ -362,7 +366,9 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
 
       </>)}
       {/* 10/12/2026 (Pedro): só o vídeo na tela. Quando a oferta começa, aparece embaixo só o cartão da dor dela. */}
-      {!classic && vslOferta && (
+      {/* Enquanto a oferta roda no video: so o cartao da dor dela. Quando o video acaba, quem assume
+          e a pagina inteira logo acima -- senao ficariam dois cartoes de oferta na tela. */}
+      {!classic && vslOferta && !vslFim && (
         <section className="section !py-10">
           <div className="wrap mx-auto max-w-md">
             <Plan t={{ ...TIERS[0], ...planoDor(dor) }} onBuy={() => onBuy(TIERS[0].key)} />
