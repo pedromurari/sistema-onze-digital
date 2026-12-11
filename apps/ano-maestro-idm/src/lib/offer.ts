@@ -102,7 +102,7 @@ export const OFERTAS: Record<Dor, OfertaDor> = {
     items: ["O que une, o que faz vocês baterem de frente e um ritual a dois", "O seu 2027 mês a mês: quando conversar e quando respirar", `O que você busca no amor, lá no fundo ${ESFERAS47}`],
   },
   casa: {
-    nome: "Mapa da Sua Vez 2027", artigo: "o meu Mapa", icone: "🌷", trancado: "Seu Número da Alma", destaque: "O que você quer de verdade e deixou para depois", trava: "faltou",
+    nome: "Mapa da Alma 2027", artigo: "o meu Mapa da Alma", icone: "🌷", trancado: "Seu Número da Alma", destaque: "O que você quer de verdade e deixou para depois", trava: "faltou",
     cartoes: [["disse", "🏠", "A casa"], ["cuida", "👨‍👩‍👧", "A família"], ["todos", "💼", "O trabalho"], ["sobra", "🪫", "E você, por último"]], g3: "ainda",
     items: ["O que te faz bem e o que não dá mais pra carregar sozinha", "O seu 2027 mês a mês: quando dizer não e quando descansar", `Como os outros veem você e por que sobra tudo ${ESFERAS47}`],
   },
