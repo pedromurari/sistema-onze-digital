@@ -195,7 +195,12 @@ async function registrarCrm(db: Db, p: Pedido, agora: string) {
       utm_source: u.utm_source ?? null, utm_medium: u.utm_medium ?? null, utm_campaign: u.utm_campaign ?? null,
       utm_content: u.utm_content ?? null, utm_term: u.utm_term ?? null,
     };
-    const { data: ja } = await db.from('seu_numerologo_leads').select('id').eq('email', dados.email).eq('produto', PRODUTO).limit(1);
+    // 11/12/2026: era .eq('produto', PRODUTO) tambem, como se a chave fosse e-mail + produto.
+    // A tabela tem UNIQUE(email) -- uma linha por pessoa, o produto e o ultimo dela. Quem ja era
+    // lead de outro produto (Seu Numerologo, por exemplo) batia na constraint e NUNCA entrava
+    // como comprador do Mapa 2027: o insert morria e so sobrava o erro no log. Procurar so pelo
+    // e-mail e o que mp-webhook e vega-webhook ja fazem nesta mesma tabela.
+    const { data: ja } = await db.from('seu_numerologo_leads').select('id').eq('email', dados.email).limit(1);
     const { error } = ja?.length
       ? await db.from('seu_numerologo_leads').update(dados).eq('id', ja[0].id)
       : await db.from('seu_numerologo_leads').insert(dados);
