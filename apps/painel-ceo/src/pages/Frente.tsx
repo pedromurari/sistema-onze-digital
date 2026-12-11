@@ -2,23 +2,27 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase, CRM_URL } from '../lib/supabase'
 import { formatar, horaBrasilia, type Unidade } from '../lib/formato'
+import MetaBarra from '../components/Meta'
 
 type Frente = { id: string; slug: string; nome: string; status: string; descricao: string | null }
 type Metrica = { chave: string; rotulo: string; unidade: Unidade; ordem: number }
 type Snap = { chave: string; periodo: string; valor: number | null; coletado_em: string }
+type MetaLinha = { chave: string; alvo: number }
 
 export default function Frente() {
   const { slug } = useParams()
   const [frente, setFrente] = useState<Frente | null>(null)
   const [metricas, setMetricas] = useState<Metrica[]>([])
   const [snaps, setSnaps] = useState<Snap[]>([])
+  const [metas, setMetas] = useState<MetaLinha[]>([])
 
   useEffect(() => {
     void (async () => {
       const { data: f } = await supabase.from('painel_frentes').select('*').eq('slug', slug!).maybeSingle()
       if (!f) return
       setFrente(f as Frente)
-      const [m, s] = await Promise.all([
+      const mesAtual = new Date().toISOString().slice(0, 7) + '-01'
+      const [m, s, g] = await Promise.all([
         supabase.from('painel_metricas').select('chave,rotulo,unidade,ordem').eq('frente_id', f.id).order('ordem'),
         supabase
           .from('painel_snapshots')
@@ -26,9 +30,11 @@ export default function Frente() {
           .eq('frente_id', f.id)
           .order('periodo', { ascending: false })
           .limit(200),
+        supabase.from('painel_metas').select('chave,alvo').eq('frente_id', f.id).eq('mes', mesAtual),
       ])
       setMetricas((m.data as Metrica[]) ?? [])
       setSnaps((s.data as Snap[]) ?? [])
+      setMetas((g.data as MetaLinha[]) ?? [])
     })()
   }, [slug])
 
@@ -65,6 +71,12 @@ export default function Frente() {
                 <div key={m.chave} className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
                   <div className="text-[11px] uppercase tracking-wide text-slate-500">{m.rotulo}</div>
                   <div className="mt-1 text-2xl text-slate-100">{formatar(v?.valor ?? null, m.unidade)}</div>
+                  {(() => {
+                    const meta = metas.find((g) => g.chave === m.chave)
+                    return meta ? (
+                      <MetaBarra feito={Number(v?.valor ?? 0)} alvo={Number(meta.alvo)} unidade={m.unidade} />
+                    ) : null
+                  })()}
                   <Faixa serie={serie.map((s) => Number(s.valor ?? 0))} />
                 </div>
               )
