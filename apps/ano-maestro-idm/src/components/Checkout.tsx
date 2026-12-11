@@ -138,7 +138,15 @@ export default function Checkout() {
     try {
       setPedido(localStorage.getItem(KEY));
       const salvo = JSON.parse(localStorage.getItem(PIX_KEY) ?? "null") as PixSalvo | null;
-      if (salvo && salvo.plano === plano && Date.now() - salvo.ts < PIX_VALIDO_MS) {
+      // 11/12/2026: so restaura se o CODIGO ainda estiver vivo, nao so se foi guardado ha pouco.
+      // O ts e a hora em que a tela salvou, e a function devolvia o Pix antigo do pedido pendente:
+      // um codigo vencido ganhava carimbo novo e renascia aqui a cada abertura, dando "QR Code
+      // invalido" no banco. A validade de verdade e a expira_em que a Efi mandou.
+      const venceEm = Date.parse(salvo?.pix?.expira_em ?? "");
+      const pixVivo = Number.isFinite(venceEm)
+        ? venceEm > Date.now() + 2 * 60 * 1000
+        : !!salvo && Date.now() - salvo.ts < PIX_VALIDO_MS;
+      if (salvo && salvo.plano === plano && Date.now() - salvo.ts < PIX_VALIDO_MS && pixVivo) {
         setPedido(salvo.pedido); setPix(salvo.pix); setValorPix(salvo.total);
         setNome(salvo.nome); setEmail(salvo.email); setDia(salvo.dia); setMes(salvo.mes); setAno(salvo.ano); setBumps(salvo.bumps);
       } else if (salvo) localStorage.removeItem(PIX_KEY);
