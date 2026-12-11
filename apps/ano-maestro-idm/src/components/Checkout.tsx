@@ -92,9 +92,23 @@ export default function Checkout() {
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState<string | null>(null);
   const [pix, setPix] = useState<Resp["pix"]>(null);
-  // 11/12/2026: aberto por padrao. Fechado, a garantia de 7 dias so aparecia depois de um clique
-  // que quase ninguem dava -- e e ela que quebra a objecao de produto digital.
-  const [resumoAberto, setResumoAberto] = useState(true);
+  // 11/12/2026 (Pedro, de manha): aberto por padrao no celular, o resumo tomava a tela inteira --
+  // capa + 7 itens + total -- e empurrava o campo de e-mail pra baixo da dobra. Deu 10 pessoas no
+  // checkout e nenhuma preenchendo. No desktop ele fica na coluna da direita e nao atrapalha nada,
+  // entao la continua aberto (a garantia de 7 dias tambem segue visivel ao lado do botao de pagar).
+  const [resumoAberto, setResumoAberto] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 960px)").matches) setResumoAberto(true);
+  }, []);
+
+  // 11/12/2026 (Pedro): quando o Pix aparece, ele tinha que rolar pra achar o botao de copiar --
+  // a pessoa estava no fim da pagina quando apertou pagar e a tela nova nasce na mesma altura.
+  // Fecha o resumo e sobe pro topo, pro "Copiar codigo Pix" ser a primeira coisa que ela ve.
+  useEffect(() => {
+    if (!pix) return;
+    setResumoAberto(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [pix]);
   const [editaData, setEditaData] = useState(!(dd && mm));
   const [analise, setAnalise] = useState(false);
   const iniciado = useRef(false);
@@ -260,7 +274,7 @@ export default function Checkout() {
             <BlocoPix pix={pix} valor={valorPix ?? total} onNovo={novoPedido} />
           ) : (
             <>
-              <h1 className="serif wck-h1" style={{ marginBottom: 18 }}>Libere o seu 2027 agora</h1>
+              <h1 className="serif wck-h1">Libere o seu 2027 agora</h1>
 
               <section className="wck-bloco">
                                 <div className="wck-campos">

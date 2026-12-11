@@ -464,10 +464,17 @@ serve(async (req) => {
       await conferir(db, p);
       const { data: again } = await db.from('mapa2027_pedidos').select('status').eq('id', p.id).single();
       if (again?.status === 'pago') return json(await resposta(db, p.id));
-      if (p.valor_centavos !== valor || metodo === 'cartao') {
+      // 11/12/2026: o codigo Pix da Efi vence em PIX_VALIDADE_S. Devolver o que estava guardado
+      // depois disso entrega um "QR Code invalido" pra pessoa, em qualquer banco -- foi o que
+      // aconteceu no teste do Pedro, que voltou no dia seguinte com o pedido_id ainda no
+      // navegador. Quem abre o checkout, nao paga na hora e volta depois caia exatamente nisso.
+      // Vencido (ou faltando menos de 2 min), derruba a cobranca e gera uma nova.
+      const pixVivo = !!p.pix_copia_cola && !!p.pix_expira_em
+        && Date.parse(p.pix_expira_em) > Date.now() + 2 * 60 * 1000;
+      if (p.valor_centavos !== valor || metodo === 'cartao' || !pixVivo) {
         await removerCobrancaPix(AMB, p.efi_txid);
         p = null; // pedido novo, txid novo
-      } else if (metodo === 'pix') {
+      } else {
         return json(await resposta(db, p.id));
       }
     }
