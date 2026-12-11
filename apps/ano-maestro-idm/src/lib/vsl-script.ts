@@ -10,7 +10,7 @@ export type SegId =
   | "ano1" | "ano2" | "ano3" | "ano4" | "ano5" | "ano6" | "ano7" | "ano8" | "ano9"
   | "ponteDinheiro" | "ponteAmor" | "ponteTrabalho" | "ponteRecomeco"
   | "historia" | "painel" | "oferta"
-  | "ofertaDinheiro" | "ofertaAmor" | "ofertaCasa" | "ofertaTrabalho";
+  | "dorDinheiro" | "dorAmor" | "dorCasa" | "dorTrabalho";
 
 /** Áudios em public/vsl/audio/<id>.mp3: voz clonada do Rodrygo (ElevenLabs), gerados por idm-motion/tools/eleven_vsl.py. */
 export const VOICE_READY = true;
@@ -64,15 +64,15 @@ export const SCRIPT: Record<SegId, string> = {
     "E olha como fica a entrega. Assim que o pagamento é aprovado, chega no seu e-mail o acesso ao seu painel. Você entra com o mesmo e-mail da compra, e o acesso é vitalício: volta quando quiser, quantas vezes quiser. Lá dentro está tudo o que o seu plano inclui, com o passo a passo pra seguir: o seu ano explicado, cada mês com o que fazer, os seus Dias de Ouro marcados, as suas metas no mês certo e, no plano mais completo, o seu Mapa das Sete Esferas pronto pra baixar. Funciona no celular e no computador.",
   oferta:
     "E quem mostra isso é a numerologia: o estudo dos números que você carrega desde que nasceu. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. E nós liberamos esse painel pra você. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. Coloca cada meta no mês em que ela anda. E ainda leva o Mapa das Sete Esferas, que sozinho custa 47 reais. Tudo por 44, uma vez só. Sete dias pra testar: não fez sentido, eu devolvo. Vai passar mais um ano no escuro? Toca no botão.",
-  // 10/12/2026 (noite): oferta de ~25s, uma por dor marcada na 1ª pergunta (copy aprovada pelo Pedro). Preço só na tela.
-  ofertaDinheiro:
-    "Você me disse que o dinheiro nunca sobra. Então olha: eu abri um mês do seu ano pra você. Aqui está o que esse mês pede, e o que é melhor não forçar. Os outros onze já estão calculados com a sua data. E junto vão os seus onze dias de ouro: as datas pra pedir, assinar e negociar. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
-  ofertaAmor:
-    "Você me disse que o seu relacionamento desgasta. Então olha: eu abri um mês do seu ano pra você. Aqui está o que esse mês pede, e o que é melhor não forçar. Os outros onze já estão calculados com a sua data. E junto vai o seu ano comparado com o de quem você ama, lado a lado. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
-  ofertaCasa:
-    "Você me disse que cuida de todos e sobra pra você. Então olha: eu abri um mês do seu ano pra você. Aqui está o que esse mês pede, e o que é melhor não forçar. Os outros onze já estão calculados com a sua data. E cada um mostra quando avançar e quando se recolher, sem culpa. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
-  ofertaTrabalho:
-    "Você me disse que trabalha muito e não sai do lugar. Então olha: eu abri um mês do seu ano pra você. Aqui está o que esse mês pede, e o que é melhor não forçar. Os outros onze já estão calculados com a sua data. E junto vão os seus onze dias de ouro: as datas pra pedir, assinar e negociar. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+  // 10/12/2026 (noite): UMA oferta, a da dor marcada na 1ª pergunta (ideia do Pedro). Preço só na tela.
+  dorDinheiro:
+    "Você me disse que o dinheiro nunca sobra. Não faltou esforço. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa 47 reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+  dorAmor:
+    "Você me disse que o seu relacionamento desgasta. Não faltou amor. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E junto vai o seu ano comparado com o de quem você ama, lado a lado. E ainda leva o Mapa das Sete Esferas, que sozinho custa 47 reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+  dorCasa:
+    "Você me disse que cuida de todos e sobra pra você. Não faltou força. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa 47 reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+  dorTrabalho:
+    "Você me disse que trabalha muito e não sai do lugar. Não faltou capacidade. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa 47 reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
 };
 
 export type Word = { w: string; t: number };

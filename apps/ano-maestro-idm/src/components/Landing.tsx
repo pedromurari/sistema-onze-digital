@@ -5,7 +5,7 @@ import { MONTHS } from "@/lib/copy";
 import { trackLead } from "@/lib/track";
 import { rastrear } from "@/lib/rastreio";
 import { isValidBirth, personalMonths, personalYear, yearCycle } from "@/lib/numerology";
-import { bestMonth, GUARANTEE_DAYS, TIERS, type Tier, type TierInfo } from "@/lib/offer";
+import { bestMonth, GUARANTEE_DAYS, TIERS, type Tier, type TierInfo, ofertaDe } from "@/lib/offer";
 import { ESF } from "@/lib/esferas";
 import PanelDemo from "@/components/PanelDemo";
 import Vsl, { type VslResult } from "@/components/Vsl";
@@ -34,7 +34,8 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const [classic, setClassic] = useState(false);
   // Página focada no vídeo: o resto só aparece quando o vídeo chega na oferta (ou quem pula o vídeo).
   const [vslOferta, setVslOferta] = useState(false);
-  const unlocked = classic || vslOferta;
+  const [dor, setDor] = useState("");
+  const unlocked = classic;
   const fromVsl = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const calcRef = useRef<HTMLDivElement>(null);
@@ -78,12 +79,13 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
 
   const toCalc = () => calcRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
 
-  const onBuy = (tierKey: Tier) => {
+  const onBuy = (tierKey: Tier, dorVideo?: string) => {
     const tier = TIERS.find((x) => x.key === tierKey);
     // Clique no plano (o InitiateCheckout sai na página do checkout, quando ela abre).
-    if (tier) rastrear("checkout_click", { rotulo: `plano_${tierKey}`, valor: tier.price, meta: { com_numero: phase === "done" }, metaEvento: "CliqueCheckout", metaParams: { content_name: tier.name, value: tier.price, currency: "BRL" } });
+    if (tier) rastrear("checkout_click", { rotulo: `plano_${tierKey}`, valor: tier.price, meta: { com_numero: phase === "done", dor: dorVideo ?? dor }, metaEvento: "CliqueCheckout", metaParams: { content_name: tier.name, value: tier.price, currency: "BRL" } });
     const q = new URLSearchParams({
       plano: tierKey,
+      ...(dorVideo || dor ? { dor: dorVideo || dor } : {}),
       // Quem ainda não fez a conta também compra: o checkout pede nome e data (10/12/2026).
       ...(phase === "done" ? {
         n: firstName,
@@ -126,7 +128,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
       <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
         <HeroBackdrop />
-        <div className={`wrap relative grid grid-cols-1 items-center ${classic ? "gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20" : "gap-4 pb-8 pt-5 md:py-10"}`}>
+        <div className={`wrap relative grid grid-cols-1 items-center ${classic ? "gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20" : "gap-3 pb-8 pt-3 md:py-10"}`}>
           {/* Com o vídeo, o texto do topo não aparece: depois da oferta, o mapa da pessoa vem logo abaixo. */}
           {classic && <div className="rise">
             <p className="hidden items-center gap-2 rounded-full border border-gold/30 sm:inline-flex bg-gold/5 px-3 py-1 text-xs text-gold-2"><span className="live-dot" /> 2027 é ano universal 11, o número mestre</p>
@@ -148,22 +150,18 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
           {!classic && (
             // 10/12/2026 (Pedro): headline e subheadline em cima do vídeo, texto literal dele.
             <div className="text-center">
-              <h1 className="display mx-auto max-w-[24ch] text-[1.55rem] leading-[1.12] sm:text-4xl">
+              <h1 className="display mx-auto max-w-[30ch] text-[1.32rem] leading-[1.12] sm:text-4xl">
                 2027 já está escrito no seu número. A maioria das mulheres vai viver o ano no escuro. <span className="text-gold">Você não precisa ser uma delas.</span>
               </h1>
-              <p className="mx-auto mt-3 max-w-[58ch] text-[0.92rem] leading-snug text-muted sm:text-lg">
+              <p className="mx-auto mt-2 max-w-[58ch] text-[0.84rem] leading-snug text-muted sm:text-lg">
                 Descubra grátis o número do seu ano e veja exatamente onde você está jogando energia fora — e onde deveria estar colocando.
               </p>
             </div>
           )}
           {!classic ? (
             <div id="calc" ref={calcRef} className="relative scroll-mt-24">
-              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => {}} onOferta={() => setVslOferta(true)} />
-              {vslOferta && phase === "done" && (
-                <button type="button" onClick={() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rise mx-auto mt-4 block text-sm text-gold underline underline-offset-4">
-                  ↓ O seu mapa grátis está logo abaixo
-                </button>
-              )}
+              <p className="mx-auto mb-3 max-w-[420px] whitespace-nowrap rounded-lg border border-gold/50 bg-gold/15 px-2 py-1.5 text-center text-[0.8rem] font-bold text-gold">👇 Assista ao vídeo e descubra o seu número</p>
+              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => {}} onOferta={(d) => { setDor(d); setVslOferta(true); }} />
             </div>
           ) : (
           <div id="calc" ref={calcRef} className="card relative scroll-mt-24 bg-night p-6 shadow-[0_30px_80px_-30px_rgba(255,184,0,.35)] sm:p-8" style={{ borderColor: "rgba(255,184,0,.45)" }}>
@@ -363,15 +361,23 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       </section>
 
       </>)}
-      {/* Enquanto a pessoa está no vídeo: só o carrossel das turmas e o método embaixo (09/12/2026). */}
-      {!unlocked && (<>
-        <TurmasMarquee />
-        <Metodo teaser={teaser} />
-        {planos}
-      </>)}
+      {/* 10/12/2026 (Pedro): só o vídeo na tela. Quando a oferta começa, aparece embaixo só o cartão da dor dela. */}
+      {!classic && vslOferta && (
+        <section className="section !py-10">
+          <div className="wrap mx-auto max-w-md">
+            <Plan t={{ ...TIERS[0], ...planoDor(dor) }} onBuy={() => onBuy(TIERS[0].key)} />
+            <p className="mt-5 text-center text-sm text-muted">Pix ou cartão · acesso na hora · {GUARANTEE_DAYS} dias de garantia</p>
+          </div>
+        </section>
+      )}
       <RodapeEnxuto />
     </main>
   );
+}
+
+function planoDor(dor: string) {
+  const o = ofertaDe(dor);
+  return o ? { name: o.nome, tag: "Feito com a sua data", pitch: o.destaque, items: o.items, cta: `Abrir ${o.artigo}` } : {};
 }
 
 function CalcLines({ name }: { name: string }) {
@@ -772,8 +778,6 @@ function Metodo({ teaser }: { teaser: Teaser }) {
 function RodapeEnxuto() {
   return (
     <footer className="no-print flex flex-col items-center gap-2 border-t border-line py-6 text-center text-[11px] text-muted">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/despertamente-simbolo-branco.png" alt="Instituto Despertamente" width={28} height={28} className="opacity-80" />
       <p>Instituto Despertamente · <a href={`${BASE}/privacidade/`} className="underline">Privacidade</a></p>
     </footer>
   );

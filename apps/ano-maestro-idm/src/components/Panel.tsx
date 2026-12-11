@@ -75,8 +75,8 @@ function Extras({ comprados }: { comprados: string[] }) {
   for (const k of ["n", "d", "y", "pedido", "t"]) { const v = q.get(k); if (v) p.set(k, v); }
   return (
     <section className="no-print card mb-6 border-gold/40 p-5">
-      <p className="label">Compra confirmada · seus extras</p>
-      <p className="mt-1 text-sm text-muted">Também ficam no e-mail de acesso. Toque para abrir.</p>
+      <p className="label">Também faz parte da sua compra</p>
+      <p className="mt-1 text-sm text-muted">Toque para abrir.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {itens.map((k) => (
           <a key={k} href={`${BASE}/${EXTRAS[k].rota}/?${p.toString()}`} className="flex items-center justify-between gap-3 rounded border border-gold/40 bg-gold/5 px-4 py-3 text-sm hover:bg-gold/10">
@@ -155,7 +155,7 @@ function Dashboard({ name, birth, year, tier, demo, rawN, rawD, from, extras }: 
     <main lang="pt-BR" className="mx-auto max-w-2xl px-4 pb-16 pt-6">
       {from && <p className="no-print card mb-6 border-gold/40 px-4 py-3 text-center text-sm text-gold-2">🎁 Um presente de {from} para você</p>}
       {demo && <p className="no-print card mb-6 border-gold/40 px-4 py-3 text-center text-sm text-gold-2">Visualização de demonstração (sem pagamento).</p>}
-      <Extras comprados={extras} />
+      <Extras comprados={tier === "p" ? [...extras, "dinero"] : extras} />
 
       <header className="card relative overflow-hidden p-5">
         <div className="absolute -right-10 -top-10 size-40 rounded-full bg-gold/10 blur-2xl" />

@@ -16,7 +16,7 @@ import type { UpsellKey } from "@/lib/upsells";
  */
 const ESFERAS = "__esferas";
 const PROXIMO: Partial<Record<UpsellKey, { sim: string; nao: string }>> = {
-  prosperidad: { sim: ESFERAS, nao: "numero-do-dinheiro" },
+  prosperidad: { sim: ESFERAS, nao: ESFERAS },
   dinero: { sim: ESFERAS, nao: ESFERAS },
   "mapa-de-vida": { sim: "mapa", nao: "mapa-de-vida-essencial" },
   "mapa-de-vida-esencial": { sim: "mapa", nao: "mapa" },

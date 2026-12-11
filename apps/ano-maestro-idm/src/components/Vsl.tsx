@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MONTHS } from "@/lib/copy";
 import { isValidBirth, personalMonths, personalYear, yearCycle, type Cycle } from "@/lib/numerology";
-import { TIERS, type Tier } from "@/lib/offer";
+import { OFERTAS, TIERS, type Dor, type Tier } from "@/lib/offer";
 import { rastrear } from "@/lib/rastreio";
 import { beatsFor, PERGUNTAS, SCRIPT, type Tema, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
 import PanelDemo from "@/components/PanelDemo";
@@ -25,7 +25,7 @@ type Step = "cover" | "saudacao" | "quiz" | "askName" | "data" | "askDate" | "co
 // aos 3min30 e 17 de 31 pessoas saíram nesses dois trechos; agora a oferta vem logo depois dos meses.
 // 10/12 (noite): versão resposta direta (copy do Pedro, literal): gancho → nome/data → conta → número →
 // texto pós-revelação (ponte) → o Rodrygo explica os planos (oferta) → cartões.
-const ORDER: Step[] = ["cover", "saudacao", "quiz", "askName", "data", "askDate", "conta", "rev", "ponte", "oferta", "fim"];
+const ORDER: Step[] = ["cover", "saudacao", "quiz", "askName", "data", "askDate", "conta", "rev", "oferta", "fim"];
 
 export type VslResult = { name: string; day: number; month: number; year?: number };
 
@@ -142,10 +142,10 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
 export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onReveal }: {
   teaser: Teaser;
   onResult: (r: VslResult) => void;
-  onBuy: (t: Tier) => void;
+  onBuy: (t: Tier, dor?: string) => void;
   onSkip: () => void;
   /** O vídeo chegou na oferta: a página por baixo destrava. */
-  onOferta?: () => void;
+  onOferta?: (dor: string) => void;
   /** O número foi revelado: a página por baixo começa a abrir (texto pós-revelação + planos). */
   onReveal?: () => void;
 }) {
@@ -202,13 +202,15 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
 
   // 10/12 (noite): o gancho fala primeiro (texto grande na tela, legível sem som) e só no fim pede o nome.
   const askEarly = step === "saudacao" || step === "quiz" || step === "askName";
+  const respRef = useRef(resp);
+  useEffect(() => { respRef.current = resp; }, [resp]);
   const onOfertaRef = useRef(onOferta);
   useEffect(() => { onOfertaRef.current = onOferta; }, [onOferta]);
   const onRevealRef = useRef(onReveal);
   useEffect(() => { onRevealRef.current = onReveal; }, [onReveal]);
   useEffect(() => {
     if (step === "rev") onRevealRef.current?.();
-    if (step === "oferta" || step === "fim") onOfertaRef.current?.();
+    if (step === "oferta" || step === "fim") onOfertaRef.current?.(respRef.current.dor ?? "dinheiro");
     // pulou o vídeo: sem a fala da data (vai direto para a pergunta)
     if (step === "data" && semFala.current) go("askDate");
   }, [step, go]);
@@ -228,7 +230,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
 
   const segId: SegId | null =
     step === "saudacao" || step === "data" || step === "conta" || step === "historia" || step === "painel" ? step
-      : step === "oferta" ? (`oferta${dor.charAt(0).toUpperCase()}${dor.slice(1)}` as SegId)
+      : step === "oferta" ? (`dor${dor.charAt(0).toUpperCase()}${dor.slice(1)}` as SegId)
       : step === "rev" && py ? (`ano${py}` as SegId)
       : step === "askName" ? "nome"
       : step === "quiz" && perg && !reacao ? (`perg${PERGUNTAS.indexOf(perg) + 1}` as SegId)
@@ -251,8 +253,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   // A caixa do nome só aparece quando o Rodrygo pede ("Escreve aqui embaixo o seu nome completo").
   const escreveAt = step === "saudacao" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("Escreve")) : -1;
   const pedeNome = step === "askName" || (escreveAt >= 0 && seg.wi >= escreveAt);
-  // Oferta: enquanto o painel está na tela (antes do "Custa menos que um jantar", quando entra o cartão do preço).
-  const tudoAt = step === "oferta" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("Custa")) : -1;
+  // Oferta: enquanto o painel está na tela (antes do "Se não fizer sentido", quando entra o cartão do preço).
+  const tudoAt = step === "oferta" && seg.tl ? seg.tl.words.findIndex((w) => w.w.startsWith("fizer")) : -1;
   const emPainel = step === "oferta" && !!seg.tl && (tudoAt < 0 || seg.wi < tudoAt);
 
   const unlockVoice = () => {
@@ -499,12 +501,12 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
         {step === "conta" && dateOk && <CalcScene birth={birth} refYear={cycle!.refYear} onDone={onCalcDone} />}
         {(step === "rev" || step === "ponte") && py > 0 && yearInfo && (
           step === "rev"
-            ? <Reveal py={py} name={yearInfo.name} keyword={yearInfo.keyword} seg={segId} tl={seg.tl} wi={seg.wi} />
+            ? <Reveal py={py} name={yearInfo.name} seg={segId} tl={seg.tl} wi={seg.wi} />
             : <MonthsLocked tl={seg.tl} wi={seg.wi} birth={birth} resp={resp} />
         )}
         {step === "historia" && <HistoriaScene tl={seg.tl} wi={seg.wi} />}
         {step === "painel" && <PanelScene teaser={teaser} birth={birth} name={firstName} />}
-        {(step === "oferta" || step === "fim") && <OfertaScene tl={step === "fim" ? null : seg.tl} wi={seg.wi} teaser={teaser} birth={birth} dor={dor} onBuy={(t) => { track(`buy_${t}`); onBuy(t); }} />}
+        {(step === "oferta" || step === "fim") && <OfertaScene tl={step === "fim" ? null : seg.tl} wi={seg.wi} py={py} dor={dor as Dor} onBuy={(t) => { track(`buy_${t}`); onBuy(t, dor); }} />}
       </div>
 
       {step === "ponte" && (
@@ -517,9 +519,9 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
       )}
       {step === "oferta" && emPainel && (
         <div className="absolute inset-x-4 bottom-7 z-30">
-          <button type="button" onClick={() => { track("buy_p"); onBuy("p"); }}
-            className="btn btn-pulse rise w-full !py-3 text-base">
-            Abrir o meu 2027 · R${TIERS[0].price}
+          <button type="button" onClick={() => { track("buy_p"); onBuy("p", dor); }}
+            className="btn btn-pulse rise w-full !px-2 !py-3 text-base">
+            🔓 Abrir {OFERTAS[dor as Dor].artigo}
           </button>
         </div>
       )}
@@ -648,61 +650,78 @@ function CalcScene({ birth, refYear, onDone }: { birth: { day: number; month: nu
   const reductions: number[] = [];
   let x = raw;
   while (x > 9) { x = sum(digits(x)); reductions.push(x); }
-  const total = 3 + 1 + reductions.length; // grupos, soma, reduções
-  const [n, setN] = useState(0);
+  // 10/12/2026 (Pedro): rápido e com suspense. A última redução não mostra o resultado: gira a roleta até o Rodrygo falar.
+  const total = 3 + 1 + reductions.length;
+  const [n, setN] = useState(1);
+  const [roda, setRoda] = useState(1);
   const doneRef = useRef(onDone);
   useEffect(() => { doneRef.current = onDone; }, [onDone]);
   useEffect(() => {
     const t = setInterval(() => setN((v) => {
-      if (v + 1 >= total) { clearInterval(t); setTimeout(() => doneRef.current(), 900); }
+      if (v + 1 >= total) { clearInterval(t); setTimeout(() => doneRef.current(), 1500); }
       return Math.min(v + 1, total);
-    }), 800);
+    }), 560);
     return () => clearInterval(t);
   }, [total]);
+  const girando = n >= total;
+  useEffect(() => {
+    if (!girando) return;
+    const t = setInterval(() => setRoda((r) => (r % 9) + 1), 70);
+    return () => clearInterval(t);
+  }, [girando]);
 
-  return (
-    <div className="-mt-20 w-full text-center">
-      <div className="flex flex-wrap items-end justify-center gap-x-2 gap-y-3">
-        {groups.map((g, gi) => n > gi && (
-          <div key={g.label} className="pop flex items-end gap-2">
-            {gi > 0 && <span className="display pb-3 text-3xl text-white/50">+</span>}
-            <div>
-              <p className="text-[0.6rem] uppercase tracking-[0.2em] text-muted">{g.label}</p>
-              <p className="display text-4xl tabular-nums">{g.d.join("+")}</p>
-            </div>
-          </div>
-        ))}
+  if (girando) return (
+    <div className="absolute inset-0 grid place-items-center">
+      <div className="vsl-flash absolute inset-0" />
+      <div className="-mt-16 text-center">
+        <div className="relative mx-auto grid size-44 place-items-center rounded-full">
+          <span className="vsl-spin absolute inset-0 rounded-full border-[6px] border-gold/20 border-t-gold" />
+          <span className="display text-[6.5rem] leading-none text-gold tabular-nums">{roda}</span>
+        </div>
+        <p className="rise mt-5 display text-2xl">O seu número é…</p>
       </div>
-      {n > 3 && <p className="pop mt-5 display text-5xl tabular-nums">= {raw}</p>}
-      {reductions.map((r, i) => n > 4 + i && (
-        <p key={i} className="pop mt-2 display text-3xl tabular-nums text-white/80">{digits(i === 0 ? raw : reductions[i - 1]).join("+")} = <span className={i === reductions.length - 1 ? "text-gold" : ""}>{r}</span></p>
-      ))}
+    </div>
+  );
+  const num = n <= 3 ? null : n === 4 ? raw : reductions[n - 5];
+  return (
+    <div className="absolute inset-0 grid place-items-center overflow-hidden">
+      {num === null ? (
+        <div key={n} className="vsl-slam -mt-20 text-center">
+          <p className="text-sm font-bold uppercase tracking-[0.3em] text-white/60">{groups[n - 1].label}</p>
+          <p className="display text-[6.5rem] leading-none tabular-nums">{[birth.day, birth.month, refYear][n - 1]}</p>
+        </div>
+      ) : (
+        <div key={n} className="vsl-slam -mt-20 text-center">
+          <div className="vsl-flash absolute inset-0" />
+          <p className="display text-2xl text-white/70 tabular-nums">{(n === 4 ? groups.flatMap((g) => g.d) : digits(n === 5 ? raw : reductions[n - 6])).join(" + ")}</p>
+          <p className="display text-[8rem] leading-none text-gold tabular-nums">{num}</p>
+        </div>
+      )}
     </div>
   );
 }
 
-function Reveal({ py, name, keyword, seg, tl, wi }: { py: number; name: string; keyword: string; seg: SegId | null; tl: Timeline | null; wi: number }) {
-  // O espelho (10/12/2026): o que a pessoa provavelmente viveu no ano dela entra na tela frase a frase.
+function Reveal({ py, name, seg, tl, wi }: { py: number; name: string; seg: SegId | null; tl: Timeline | null; wi: number }) {
+  // O número explode na tela, sobe, e o que ela viveu entra frase a frase (10/12/2026).
   const hits = (seg ? beatsFor(seg) : [])
     .map(([trig, icon, label]) => ({ at: tl ? tl.words.findIndex((w) => w.w.startsWith(trig)) : -1, icon, label }))
     .filter((b) => b.at >= 0 && b.at <= wi);
   return (
-    <div className="-mt-28 text-center">
-      <div className="relative mx-auto mt-2 grid size-28 place-items-center">
-        <div className="glow absolute -inset-8 rounded-full" />
-        <div className="absolute inset-0 rounded-full border-2 border-gold/50" />
-        <span className="pop display text-[4.75rem] leading-none text-gold">{py}</span>
+    <div className="absolute inset-0 overflow-hidden">
+      <div className="vsl-flash absolute inset-0" />
+      {[0, 1, 2].map((i) => <span key={i} className="vsl-onda" style={{ animationDelay: `${i * 0.16}s` }} />)}
+      <div className="vsl-tremor absolute inset-x-0 top-12 text-center">
+        <span className="vsl-boom display inline-block text-[6rem] leading-none text-gold">{py}</span>
+        <p className="rise mt-1 text-[0.7rem] font-bold uppercase tracking-[0.25em] text-white/70" style={{ animationDelay: ".9s" }}>Você está no Ano {py}</p>
+        <p className="rise display text-[1.7rem] leading-tight" style={{ animationDelay: "1s" }}>{name}</p>
       </div>
-      <p className="mt-3 text-[0.65rem] uppercase tracking-[0.25em] text-muted">Você está agora no Ano {py}</p>
-      <p className="rise mt-1 display text-2xl leading-tight">{name}</p>
-      <p className="mt-1 text-xs uppercase tracking-[0.25em] text-muted">{keyword}</p>
-      <ul className="mx-auto mt-3 w-fit space-y-1.5 text-left">
-        {hits.map((h) => (
-          <li key={h.at} className="pop flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-sm font-semibold">
-            <span>{h.icon}</span><span>{h.label}</span>
-          </li>
+      <div className="absolute inset-x-5 top-[15.5rem] space-y-3">
+        {hits.map((h, k) => (
+          <div key={h.at} className={`flex ${k % 2 ? "justify-end" : ""}`}>
+            <div className="pop"><p className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-[1rem] font-bold leading-tight shadow-2xl ${h.icon === "⚠️" ? "border-[#ff5a4d] bg-[#4a1015]" : "border-white/20 bg-[#101a3d]"}`} style={{ transform: `rotate(${k % 2 ? 2.5 : -2.5}deg)` }}><span className="text-2xl">{h.icon}</span>{h.label}</p></div>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
@@ -811,84 +830,107 @@ function MonthsLocked({ tl, wi, birth, resp }: { tl: Timeline | null; wi: number
   );
 }
 
+/** Fotos das turmas presenciais, todas de uma vez na tela (prova, pedido do Pedro 10/12/2026). */
+const FOTOS_PROVA = ["turma-grupo", "02", "pb-01", "03", "pb-07", "turma-escada", "07", "pb-12", "10", "pb-03", "11", "pb-20", "13", "pb-16", "14", "pb-24", "17", "pb-09", "22", "pb-14", "23", "pb-05", "02", "pb-18"];
+
 /**
- * Oferta de ~25s (10/12/2026, noite): abre janeiro da pessoa de verdade, depois mostra os outros 11 trancados
- * e, em "Custa menos que um jantar", o cartão com o preço.
+ * Oferta da dor marcada na 1ª pergunta: item trancado → fotos das turmas → pacote → cartão com o preço.
  */
-const BONUS: Record<string, string> = {
-  dinheiro: "✨ + 11 dias de ouro já marcados",
-  trabalho: "✨ + 11 dias de ouro já marcados",
-  amor: "❤️ + o seu ano comparado com o de quem você ama",
-  casa: "🤲 Quando avançar e quando se recolher",
-};
-function OfertaScene({ tl, wi, teaser, birth, dor, onBuy }: { tl: Timeline | null; wi: number; teaser: Teaser; birth: { day: number; month: number }; dor: string; onBuy: (t: Tier) => void }) {
+function OfertaScene({ tl, wi, py, dor, onBuy }: { tl: Timeline | null; wi: number; py: number; dor: Dor; onBuy: (t: Tier) => void }) {
+  const o = OFERTAS[dor];
   const at = (w: string) => { const i = tl ? tl.words.findIndex((x) => x.w.startsWith(w)) : -1; return i >= 0 && wi >= i; };
-  if (!tl || at("Custa")) return <Offer onBuy={onBuy} />;
-  if (at("outros")) {
+  useEffect(() => { for (const f of FOTOS_PROVA) { const im = new Image(); im.src = `${BASE}/idm/turmas/${f}.jpg`; } }, []);
+  if (!tl || at("fizer")) return <Offer dor={dor} onBuy={onBuy} />;
+  if (at("método,") && !at("mapa")) {
     return (
-      <div className="rise absolute inset-x-4 top-14">
-        <p className="mb-3 text-center display text-[1.35rem] leading-tight">Os seus <span className="text-gold">12 meses</span> de 2027</p>
-        <div className="grid grid-cols-4 gap-2">
-          {M.map((nm, i) => (
-            <div key={nm} className={`pop rounded-lg border py-3 text-center ${i === 0 ? "border-gold bg-gold/20" : "border-white/12 bg-white/[0.04]"}`} style={{ animationDelay: `${i * 0.06}s` }}>
-              <p className={`text-[0.6rem] uppercase ${i === 0 ? "text-gold" : "text-muted"}`}>{nm.slice(0, 3)}</p>
-              {i === 0 ? <p className="display text-xl leading-6 text-gold">{personalMonths(birth)[0]}</p> : <p className="text-base">🔒</p>}
-            </div>
+      <div className="absolute inset-x-0 bottom-0 top-12 overflow-hidden">
+        <div className="grid h-full auto-rows-fr grid-cols-4 gap-1 p-1">
+          {FOTOS_PROVA.map((f, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={`${BASE}/idm/turmas/${f}.jpg`} alt="" className="pop size-full min-h-0 rounded object-cover" style={{ animationDelay: `${((i * 7) % FOTOS_PROVA.length) * 0.04}s` }} />
           ))}
         </div>
-        {at("junto") || at("cada") ? <p className="pop mt-4 rounded-xl border border-gold/50 bg-gold/15 px-3 py-3 text-center text-[0.95rem] font-bold leading-snug">{BONUS[dor] ?? BONUS.dinheiro}</p> : null}
+        <div className="absolute inset-x-0 bottom-0 h-[62%]" style={{ background: "linear-gradient(to top, #05070f 62%, rgba(5,7,15,.75) 80%, transparent)" }} />
+        <div className="rise absolute inset-x-4 bottom-[12.5rem] text-center" style={{ animationDelay: ".5s" }}>
+          <p className="display text-[2rem] leading-none text-gold">Centenas de pessoas</p>
+          <p className="mt-1.5 text-sm font-semibold text-white">nas turmas presenciais do Instituto Despertamente</p>
+        </div>
       </div>
     );
   }
-  const n = personalMonths(birth)[0];
-  const jan = teaser.months[String(n)];
-  return (
-    <div className="pop absolute inset-x-4 top-14 rounded-2xl border border-gold/60 bg-night-2 p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.22em] text-gold">🔓 Janeiro de 2027</p>
-          <p className="mt-1 display text-[1.5rem] leading-tight">{jan.name.split("·").pop()?.trim()}</p>
+  if (at("mapa")) {
+    const linhas = [
+      { t: o.items[0], on: true },
+      { t: o.items[1], on: at("onze") },
+      { t: o.items[2], on: at(o.g3) },
+    ];
+    return (
+      <div className="pop absolute inset-x-4 top-14 rounded-2xl border border-gold/60 bg-night-2 p-4">
+        <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-gold">O que você recebe</p>
+        <p className="mt-1 display text-[1.55rem] leading-tight">{o.icone} {o.nome}</p>
+        <div className="mt-3 space-y-2">
+          {linhas.map((l, i) => (
+            <p key={i} className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-[0.85rem] font-semibold leading-snug transition-all duration-500 ${l.on ? "border-gold/50 bg-gold/10" : "border-white/10 opacity-30"}`}>
+              <span className="text-gold">{l.on ? "✓" : "•"}</span><span>{l.t}</span>
+            </p>
+          ))}
         </div>
-        <span className="display text-[3rem] leading-none text-gold">{n}</span>
       </div>
-      <div className={`mt-3 rounded-xl border px-3 py-2 transition-all duration-500 ${at("Aqui") ? "border-gold/50 bg-gold/10" : "border-white/10 opacity-40"}`}>
-        <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-gold">O que esse mês pede</p>
-        <p className="mt-0.5 text-[0.85rem] font-semibold leading-snug">{jan.do}</p>
+    );
+  }
+  // A dor dela, cartão por cartão, torto e alternando de lado.
+  if (!at(o.trava)) {
+    return (
+      <div className="absolute inset-x-4 top-20 space-y-4">
+        {o.cartoes.map(([w, ic, t], k) => at(w) && (
+          <div key={t} className={`flex ${k % 2 ? "justify-end" : ""}`}>
+            <div className="pop"><p className="flex items-center gap-3 rounded-2xl border border-white/20 bg-[#101a3d] px-4 py-3.5 text-[1.02rem] font-bold shadow-2xl" style={{ transform: `rotate(${k % 2 ? 3 : -3}deg)` }}><span className="text-3xl">{ic}</span>{t}</p></div>
+          </div>
+        ))}
       </div>
-      <div className={`mt-2 rounded-xl border px-3 py-2 transition-all duration-500 ${at("melhor") ? "border-white/40 bg-white/10" : "border-white/10 opacity-40"}`}>
-        <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-white/70">Melhor não forçar</p>
-        <p className="mt-0.5 text-[0.85rem] font-semibold leading-snug">{jan.avoid}</p>
-      </div>
+    );
+  }
+  return (
+    <div className="pop absolute inset-x-4 top-14 rounded-2xl border border-gold/60 bg-night-2 p-5 text-center">
+      <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-gold">{dor === "amor" ? "Os dois anos, lado a lado" : "Calculado com os seus dados"}</p>
+      <p className="mx-auto mt-2 max-w-[15ch] display text-[1.6rem] leading-tight">{o.trancado}</p>
+      {dor === "amor" ? (
+        <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="rounded-xl border border-gold bg-gold/15 py-3"><p className="text-[0.65rem] uppercase text-gold">Você</p><p className="display text-5xl leading-tight text-gold">{py}</p></div>
+          <span className="text-2xl">❤️</span>
+          <div className="rounded-xl border border-white/20 bg-white/5 py-3"><p className="text-[0.65rem] uppercase text-white/70">Quem você ama</p><p className="grid h-[3.75rem] place-items-center display text-5xl text-white/80">?</p></div>
+        </div>
+      ) : (
+        <div className="relative mx-auto mt-4 grid size-28 place-items-center rounded-full border-2 border-gold/60">
+          <div className="glow absolute -inset-5 rounded-full" />
+          <span className="relative display text-7xl text-gold">?</span>
+        </div>
+      )}
+      <p className="mx-auto mt-5 max-w-[22ch] text-[0.95rem] font-semibold leading-snug text-white/85">{o.destaque}</p>
     </div>
   );
 }
 
-function Offer({ onBuy }: { onBuy: (t: Tier) => void }) {
-  // Oferta única: tudo num plano só (decisão do Pedro, 10/12/2026). Antes, 2 planos e 0 cliques.
-  const o = TIERS[0];
+function Offer({ dor, onBuy }: { dor: Dor; onBuy: (t: Tier) => void }) {
+  const o = OFERTAS[dor];
+  const t = TIERS[0];
   return (
-    <div className="-mt-4 w-full space-y-2">
-      <div className="rise rounded-xl border border-gold bg-gold/10 p-3 ring-1 ring-gold/60">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-gold">Tudo num painel só seu</p>
-            <p className="display text-xl leading-tight">{o.name}</p>
-          </div>
-          <div className="shrink-0 text-right">
-            <p className="display text-2xl leading-none text-gold">R${o.price}</p>
-            <p className="text-[0.6rem] text-white/60">pagamento único</p>
-          </div>
-        </div>
-        <div className="mt-2 space-y-0.5">
+    <div className="-mt-4 w-full">
+      <div className="rise rounded-2xl border border-gold bg-[#0d1430] p-4 ring-1 ring-gold/60">
+        <p className="text-center text-[0.62rem] font-bold uppercase tracking-[0.2em] text-gold">Feito com a sua data</p>
+        <p className="mt-1 text-center display text-[1.6rem] leading-tight">{o.nome}</p>
+        <div className="mt-3 space-y-2">
           {o.items.map((it) => (
-            <p key={it} className="flex gap-1.5 text-[0.68rem] leading-[1.3] text-white/90"><span className="text-gold">✓</span>{it}</p>
+            <p key={it} className="flex gap-2 text-[0.84rem] leading-snug text-white"><span className="text-gold">✓</span>{it}</p>
           ))}
         </div>
+        <p className="mt-3 text-center display text-[2.6rem] leading-none text-gold">R${t.price}</p>
+        <p className="mt-1 text-center text-[0.7rem] text-white/70">pagamento único · Pix ou cartão</p>
       </div>
-      <button type="button" onClick={() => onBuy(o.key)} className="btn btn-pulse rise w-full !py-3 text-base">
-        Abrir o meu 2027 · R${o.price}
+      <button type="button" onClick={() => onBuy(t.key)} className="btn btn-pulse rise mt-3 w-full !px-2 !py-3.5 text-base">
+        🔓 Abrir {o.artigo}
       </button>
-      <p className="text-center text-[0.7rem] text-white/60">Pix ou cartão · acesso na hora · 7 dias de garantia</p>
+      <p className="mt-2 text-center text-[0.75rem] text-white/70">Acesso na hora · 7 dias de garantia</p>
     </div>
   );
 }

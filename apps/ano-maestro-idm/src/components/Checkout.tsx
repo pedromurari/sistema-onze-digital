@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Copy, CreditCard, Lock, QrCode, ShieldCheck, Zap, Loader2 } from "lucide-react";
-import { BUMPS, GUARANTEE_DAYS, TIERS, TIERS_ALL, type Tier } from "@/lib/offer";
+import { BUMPS, GUARANTEE_DAYS, ofertaDe, TIERS, TIERS_ALL, type Tier } from "@/lib/offer";
 import { BASE, brl, chamar, mensagemRecusa, useBrick, useConfig, usePolling, type Resp } from "@/lib/pay";
 import { trackCheckout, trackPaymentInfo, trackPurchase } from "@/lib/track";
 import { guardarEmail, qsDe, salvarAcesso } from "@/lib/acesso";
@@ -73,7 +73,10 @@ export default function Checkout() {
   const q = useSearchParams();
   const cfg = useConfig();
   const plano = (["c", "p"].includes(q.get("plano") ?? "") ? q.get("plano") : "p") as Tier; // "e" saiu de venda em 10/12/2026
-  const tier = TIERS_ALL.find((t) => t.key === plano)!;
+  const base = TIERS_ALL.find((t) => t.key === plano)!;
+  // Nome e itens da oferta que a pessoa viu no vídeo (a dor dela); preço e entrega são os do plano.
+  const od = plano === "p" ? ofertaDe(q.get("dor")) : null;
+  const tier = od ? { ...base, name: od.nome, items: od.items } : base;
   const [dd, mm] = (q.get("d") ?? "").split("-").map(Number);
   const yq = Number(q.get("y")) || 0;
 
@@ -199,7 +202,7 @@ export default function Checkout() {
       <div className="wck-card">
         <button type="button" className="wck-resumo-barra" aria-expanded={resumoAberto} onClick={() => setResumoAberto((v) => !v)}>
           <span style={{ minWidth: 0 }}>
-            <span className="serif wck-resumo-titulo">Mapa 2027 · {tier.name}</span>
+            <span className="serif wck-resumo-titulo">{tier.name.startsWith("Mapa") ? tier.name : `Mapa 2027 · ${tier.name}`}</span>
             <span className="wck-small" style={{ display: "block" }}>Acesso imediato no seu e-mail</span>
           </span>
           <span style={{ textAlign: "right", flexShrink: 0 }}>

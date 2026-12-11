@@ -39,7 +39,7 @@ const COMPLETO: TierInfo = {
     "Painel mês a mês: você abre o mês e sabe onde colocar energia e onde não forçar",
     "Seus 11 Dias de Ouro: as datas pra agir",
     "Metas alinhadas ao seu número (menos força de vontade, mais timing)",
-    "Mapa das 7 Esferas completo (alma, talento, destino…), que sozinho custa R$ 47",
+    "Mapa das 7 Esferas completo (alma, talento, destino…), que sozinho custa R$ 47",
     "Compatibilidade 2027 sem limite: o seu ano com o do seu par, família ou sócio",
     "Seu ciclo de 9 anos (2026–2034): de onde você vem e pra onde está indo",
   ],
@@ -84,3 +84,32 @@ export function bestMonth(birth: { day: number; month: number }) {
   }
   return { index: 0, number: ms[0] };
 }
+
+/** 10/12/2026 (Pedro): mesma entrega e mesmo preço (plano "p"), vendida pela dor que a pessoa marcou no vídeo. */
+export type Dor = "dinheiro" | "amor" | "casa" | "trabalho";
+/** `cartoes` = [palavra da fala que faz aparecer, ícone, texto]; `trava` e `g3` = palavras que trocam a cena. */
+export type OfertaDor = { nome: string; artigo: string; icone: string; trancado: string; destaque: string; trava: string; cartoes: [string, string, string][]; g3: string; items: string[] };
+const ESFERAS47 = "(Mapa das 7 Esferas, que sozinho custa R$ 47)";
+export const OFERTAS: Record<Dor, OfertaDor> = {
+  dinheiro: {
+    nome: "Mapa do Dinheiro 2027", artigo: "o meu Mapa do Dinheiro", icone: "💰", trancado: "Seu Número do Dinheiro", destaque: "Descubra por que o seu dinheiro não sobra", trava: "faltou",
+    cartoes: [["disse", "🤐", "Tem vergonha de cobrar"], ["dinheiro", "🫴", "Resolve a vida de todo mundo"], ["sobra.", "💸", "Cai na conta e some"]], g3: "ainda",
+    items: ["Por que o seu dinheiro vai embora e o que fazer diferente", "O seu 2027 mês a mês: quando arriscar, segurar ou pedir", `O talento que pode virar dinheiro ${ESFERAS47}`],
+  },
+  amor: {
+    nome: "Mapa do Casal 2027", artigo: "o meu Mapa do Casal", icone: "❤️", trancado: "Vocês dois, lado a lado", destaque: "Entenda o que desgasta vocês dois", trava: "faltou",
+    cartoes: [["disse", "⚡", "Briga por coisa pequena"], ["relacionamento", "🔥", "Um quer mudar tudo"], ["desgasta.", "🛋️", "O outro quer sossego"], ["desgasta.", "🤐", "Um fala, o outro se fecha"]], g3: "ainda",
+    items: ["O que une, o que faz vocês baterem de frente e um ritual a dois", "O seu 2027 mês a mês: quando conversar e quando respirar", `O que você busca no amor, lá no fundo ${ESFERAS47}`],
+  },
+  casa: {
+    nome: "Mapa da Sua Vez 2027", artigo: "o meu Mapa", icone: "🌷", trancado: "Seu Número da Alma", destaque: "O que você quer de verdade e deixou para depois", trava: "faltou",
+    cartoes: [["disse", "🏠", "A casa"], ["cuida", "👨‍👩‍👧", "A família"], ["todos", "💼", "O trabalho"], ["sobra", "🪫", "E você, por último"]], g3: "ainda",
+    items: ["O que te faz bem e o que não dá mais pra carregar sozinha", "O seu 2027 mês a mês: quando dizer não e quando descansar", `Como os outros veem você e por que sobra tudo ${ESFERAS47}`],
+  },
+  trabalho: {
+    nome: "Mapa do Talento 2027", artigo: "o meu Mapa do Talento", icone: "💎", trancado: "Seu Talento Oculto", destaque: "Descubra no que você é boa de verdade", trava: "faltou",
+    cartoes: [["disse", "🏋️‍♀️", "Faz o seu e o dos outros"], ["muito", "🏃‍♀️", "Quem faz metade passa na frente"], ["lugar.", "😮‍💨", "Se mata no que nem é o seu forte"]], g3: "ainda",
+    items: ["O seu dom natural e como usar ele a seu favor", "O seu 2027 mês a mês: quando aparecer e quando se preparar", `O seu caminho: liderar, ensinar, criar ou cuidar ${ESFERAS47}`],
+  },
+};
+export const ofertaDe = (dor: string | null | undefined): OfertaDor | null => OFERTAS[dor as Dor] ?? null;

@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <>
       <ChargeNotice />
-      <Suspense><Guard precisa={["dinero", "prosperidad"]}><ProsperidadView full={false} /></Guard></Suspense>
+      <Suspense><Guard precisa={["dinero", "prosperidad", "p"]}><ProsperidadView full={false} /></Guard></Suspense>
     </>
   );
 }

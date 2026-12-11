@@ -367,3 +367,18 @@ body:has([data-lp-anuncio]) .site-main { padding-top: 0; }
 @keyframes apaga { to { stroke-dashoffset: 1; opacity: 0.2; } }
 .drena { transform-box: view-box; animation: drena 1.8s ease-in 0.3s forwards; }
 @keyframes drena { from { transform: scaleY(1); fill: #ffb800; } to { transform: scaleY(0.12); fill: #e0584c; } }
+
+/* Soma e revelação do número no vídeo (10/12/2026) */
+.vsl-slam{animation:vsl-slam .28s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes vsl-slam{from{transform:scale(3.2) rotate(-6deg);opacity:0;filter:blur(10px)}to{transform:none;opacity:1;filter:none}}
+.vsl-flash{background:radial-gradient(circle,#fff3c4,rgba(255,184,0,.75) 45%,transparent 80%);animation:vsl-flash .55s ease-out both;pointer-events:none}
+@keyframes vsl-flash{from{opacity:.9}to{opacity:0}}
+.vsl-spin{animation:vsl-spin .5s linear infinite}
+@keyframes vsl-spin{to{transform:rotate(360deg)}}
+.vsl-boom{animation:vsl-boom 1.25s cubic-bezier(.2,1,.3,1) both;filter:drop-shadow(0 0 26px rgba(255,184,0,.65))}
+@keyframes vsl-boom{0%{transform:translateY(170px) scale(7);opacity:0}16%{transform:translateY(170px) scale(2.5);opacity:1}24%{transform:translateY(170px) scale(2.9)}68%{transform:translateY(170px) scale(2.6)}100%{transform:none}}
+.vsl-onda{position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(255,184,0,.8);animation:vsl-onda .9s ease-out both;pointer-events:none}
+@keyframes vsl-onda{from{transform:scale(.4);opacity:1}to{transform:scale(6);opacity:0}}
+.vsl-tremor{animation:vsl-tremor .4s .18s linear}
+@keyframes vsl-tremor{0%,100%{transform:none}20%{transform:translate(-9px,6px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(4px,3px)}}
+@media (prefers-reduced-motion:reduce){.vsl-slam,.vsl-flash,.vsl-boom,.vsl-onda,.vsl-tremor{animation-duration:.01s}}
