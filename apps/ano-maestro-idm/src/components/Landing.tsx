@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { MONTHS } from "@/lib/copy";
 import { trackLead } from "@/lib/track";
 import { rastrear } from "@/lib/rastreio";
+import { salvarVolta } from "@/lib/volta";
 import { isValidBirth, personalMonths, personalYear, yearCycle } from "@/lib/numerology";
 import { bestMonth, GUARANTEE_DAYS, TIERS, type Tier, type TierInfo, ofertaDe } from "@/lib/offer";
 import { ESF } from "@/lib/esferas";
@@ -36,6 +38,18 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const [vslOferta, setVslOferta] = useState(false);
   const [vslFim, setVslFim] = useState(false);
   const [dor, setDor] = useState("");
+  const respostas = useRef<Record<string, string>>({});
+  const router = useRouter();
+  // Toque em comprar: a tela responde na hora, e toque repetido não faz nada (11/12/2026).
+  const [abrindo, setAbrindo] = useState(false);
+  const indo = useRef(false);
+  useEffect(() => {
+    const f = () => { indo.current = false; setAbrindo(false); };
+    window.addEventListener("pageshow", f);
+    return () => { indo.current = false; window.removeEventListener("pageshow", f); };
+  }, []);
+  // A oferta apareceu: já baixa o checkout, para abrir sem espera.
+  useEffect(() => { if (vslOferta) router.prefetch("/checkout/"); }, [vslOferta, router]);
   // 11/12/2026 (Pedro): durante o video a tela segue limpa, como ele pediu em 10/12. Quando o video
   // ACABA e a pessoa nao comprou, a pagina abre embaixo (prova, autoridade, garantia, FAQ) em vez de
   // deixar so um cartao e o rodape.
@@ -81,9 +95,23 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
     trackLead(r.name.trim() || undefined, { nascimento: nasc, ano: yearCycle({ day: r.day, month: r.month }).now, ano2027: personalYear({ day: r.day, month: r.month }, 2027).number });
   };
 
+  // Voltou do checkout: mesmos dados, sem contar outra "conta feita" no Meta.
+  const onVolta = (r: VslResult) => {
+    fromVsl.current = true;
+    setName(r.name.slice(0, 40));
+    setDay(String(r.day));
+    setMonth(String(r.month));
+    setYear(r.year ? String(r.year) : "");
+    setPhase("done");
+  };
+
   const toCalc = () => calcRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   const onBuy = (tierKey: Tier, dorVideo?: string) => {
+    if (indo.current) return;
+    indo.current = true;
+    setAbrindo(true);
+    salvarVolta({ name, day, month, year, resp: respostas.current });
     const tier = TIERS.find((x) => x.key === tierKey);
     // Clique no plano (o InitiateCheckout sai na página do checkout, quando ela abre).
     if (tier) rastrear("checkout_click", { rotulo: `plano_${tierKey}`, valor: tier.price, meta: { com_numero: phase === "done", dor: dorVideo ?? dor }, metaEvento: "CliqueCheckout", metaParams: { content_name: tier.name, value: tier.price, currency: "BRL" } });
@@ -100,7 +128,9 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
     new URLSearchParams(window.location.search).forEach((v, k) => {
       if (k.startsWith("utm_") || k === "gclid" || k === "fbclid") q.set(k, v);
     });
-    window.location.href = `${BASE}/checkout/?${q.toString()}`;
+    // Troca de tela sem recarregar a página. Se não abrir em 2,5s (aparelho antigo), vai pelo caminho normal.
+    router.push(`/checkout/?${q.toString()}`);
+    setTimeout(() => { if (indo.current && !location.pathname.includes("/checkout")) window.location.href = `${BASE}/checkout?${q.toString()}`; }, 2500);
   };
 
   // Bloco dos 3 planos: na página inteira e também no fim da versão "só o vídeo" (09/12/2026).
@@ -129,6 +159,14 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   return (
     // data-lp-anuncio: página de campanha, sem o rodapé grande do site e sem botão flutuante.
     <main data-lp-anuncio>
+      {abrindo && (
+        <div role="status" className="fixed inset-0 z-[100] grid place-items-center bg-[#05070f]/95">
+          <div className="text-center">
+            <span className="mx-auto block size-10 animate-spin rounded-full border-4 border-gold/25 border-t-gold" />
+            <p className="mt-4 font-semibold text-white">Abrindo o pagamento seguro…</p>
+          </div>
+        </div>
+      )}
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
       <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
         <HeroBackdrop />
@@ -165,7 +203,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
           {!classic ? (
             <div id="calc" ref={calcRef} className="relative scroll-mt-24">
               <p className="mx-auto mb-3 max-w-[420px] whitespace-nowrap rounded-lg border border-gold/50 bg-gold/15 px-2 py-1.5 text-center text-[0.8rem] font-bold text-gold">👇 Assista ao vídeo e descubra o seu número</p>
-              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => {}} onOferta={(d) => { setDor(d); setVslOferta(true); }} onFim={() => setVslFim(true)} />
+              <Vsl teaser={teaser} onResult={onVslResult} onBuy={onBuy} onSkip={() => {}} onOferta={(d) => { setDor(d); setVslOferta(true); }} onFim={() => setVslFim(true)} onVolta={onVolta} onAnswers={(r) => { respostas.current = r; }} />
             </div>
           ) : (
           <div id="calc" ref={calcRef} className="card relative scroll-mt-24 bg-night p-6 shadow-[0_30px_80px_-30px_rgba(255,184,0,.35)] sm:p-8" style={{ borderColor: "rgba(255,184,0,.45)" }}>

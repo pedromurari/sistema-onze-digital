@@ -5,6 +5,7 @@ import { MONTHS } from "@/lib/copy";
 import { isValidBirth, personalMonths, personalYear, yearCycle, type Cycle } from "@/lib/numerology";
 import { OFERTAS, TIERS, type Dor, type Tier } from "@/lib/offer";
 import { rastrear } from "@/lib/rastreio";
+import { lerVolta } from "@/lib/volta";
 import { beatsFor, PERGUNTAS, SCRIPT, type Tema, timeline, VOICE_READY, type SegId, type Timeline } from "@/lib/vsl-script";
 import PanelDemo from "@/components/PanelDemo";
 import { CenaAnimada, CENAS_GANCHO } from "@/components/VslCenas";
@@ -139,7 +140,7 @@ function useSegment(id: SegId | null, onEnd: () => void, voiceRef: React.RefObje
   return { tl, wi, line };
 }
 
-export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onReveal, onFim }: {
+export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onReveal, onFim, onVolta, onAnswers }: {
   teaser: Teaser;
   onResult: (r: VslResult) => void;
   onBuy: (t: Tier, dor?: string) => void;
@@ -150,6 +151,10 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   onReveal?: () => void;
   /** 11/12/2026: dispara quando o video acaba, para a pagina abrir embaixo so para quem chegou ate o fim. */
   onFim?: () => void;
+  /** 11/12/2026: voltou do checkout; a página recebe de novo nome e data, sem contar outra conta no Meta. */
+  onVolta?: (r: VslResult) => void;
+  /** Respostas do quiz, para a página guardar quando a pessoa vai pro checkout. */
+  onAnswers?: (r: Record<string, string>) => void;
 }) {
   const [step, setStep] = useState<Step>("cover");
   const [name, setName] = useState("");
@@ -205,7 +210,9 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   // 10/12 (noite): o gancho fala primeiro (texto grande na tela, legível sem som) e só no fim pede o nome.
   const askEarly = step === "saudacao" || step === "quiz" || step === "askName";
   const respRef = useRef(resp);
-  useEffect(() => { respRef.current = resp; }, [resp]);
+  const onAnswersRef = useRef(onAnswers);
+  useEffect(() => { onAnswersRef.current = onAnswers; }, [onAnswers]);
+  useEffect(() => { respRef.current = resp; onAnswersRef.current?.(resp); }, [resp]);
   const onOfertaRef = useRef(onOferta);
   useEffect(() => { onOfertaRef.current = onOferta; }, [onOferta]);
   const onRevealRef = useRef(onReveal);
@@ -291,13 +298,39 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
     }
   };
 
+  // Voltou do checkout (11/12/2026): em vez de recomeçar o vídeo, cai no cartão da oferta dela.
+  const voltou = useRef(false);
+  const onVoltaRef = useRef(onVolta);
+  useEffect(() => { onVoltaRef.current = onVolta; }, [onVolta]);
+  useEffect(() => {
+    const restaurar = () => {
+      const v = lerVolta();
+      if (!v) return;
+      voltou.current = true;
+      voice.current?.pause();
+      music.current?.pause();
+      respRef.current = v.resp; // o efeito da oferta lê daqui
+      setResp(v.resp);
+      setName(v.name); setDay(v.day); setMonth(v.month); setYear(v.year);
+      setNeedsTap(false);
+      if (v.day && v.month) onVoltaRef.current?.({ name: v.name, day: Number(v.day), month: Number(v.month), year: v.year ? Number(v.year) : undefined });
+      setStep("fim");
+      rastrear("vsl_cena", { rotulo: "volta_checkout" });
+    };
+    restaurar();
+    // Alguns navegadores devolvem a página congelada no meio da oferta, com a voz parada.
+    const f = (e: PageTransitionEvent) => { if (e.persisted) restaurar(); };
+    window.addEventListener("pageshow", f);
+    return () => window.removeEventListener("pageshow", f);
+  }, []);
+
   // Começa sozinho, mudo, assim que o vídeo aparece na tela.
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
     let started = false;
     const begin = () => {
-      if (started) return;
+      if (started || voltou.current) return;
       started = true;
       io.disconnect();
       const m = music.current;

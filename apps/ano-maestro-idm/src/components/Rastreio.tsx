@@ -11,7 +11,8 @@
  *    vsl_nome, vsl_saida).
  * Relatório: select * from mapa2027_funil(dia_ini, dia_fim).
  */
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { iniciarRastreio, paginaVista, rastrear } from "@/lib/rastreio";
 
 function nomeDaSecao(el: Element, i: number): string {
@@ -22,6 +23,15 @@ function nomeDaSecao(el: Element, i: number): string {
 }
 
 export default function Rastreio() {
+  // Troca de tela sem recarregar (página ↔ checkout, 11/12/2026): conta a página vista, como antes.
+  const caminho = usePathname();
+  const anterior = useRef(caminho);
+  useEffect(() => {
+    if (anterior.current === caminho) return;
+    anterior.current = caminho;
+    paginaVista();
+    rastrear("view_content", { metaEvento: "ViewContent", metaParams: { content_name: "mapa-2027", content_type: "product" } });
+  }, [caminho]);
   useEffect(() => {
     iniciarRastreio();
     // Espera o pixel (até 2s) pra o PageView sair no navegador também; sem ele, vai só pelo servidor.

@@ -18,6 +18,8 @@ import { Check, ChevronDown, Copy, CreditCard, Lock, QrCode, ShieldCheck, Zap, L
 import { BUMPS, GUARANTEE_DAYS, itensCheckout, ofertaDe, TIERS, TIERS_ALL, type Tier } from "@/lib/offer";
 import { BASE, brl, chamar, mensagemRecusa, useBrick, useConfig, usePolling, type Resp } from "@/lib/pay";
 import { trackCheckout, trackPaymentInfo, trackPurchase } from "@/lib/track";
+import { rastrear } from "@/lib/rastreio";
+import { limparVolta } from "@/lib/volta";
 import { guardarEmail, qsDe, salvarAcesso } from "@/lib/acesso";
 import "@/app/checkout/checkout.css";
 
@@ -156,6 +158,36 @@ export default function Checkout() {
     trackCheckout(precoPlano / 100);
   }, [precoPlano]);
   const [valorPix, setValorPix] = useState<number | null>(null);
+
+  // 11/12/2026: em que campo a pessoa para. Guarda só o nome do campo e se ficou preenchido, nunca o que ela digitou.
+  const campos = useRef({ tocou: new Set<string>(), ultimo: "nada", inicio: 0, saiu: "" });
+  const tocou = (c: string) => {
+    const k = campos.current;
+    k.ultimo = c;
+    if (k.tocou.has(c)) return;
+    k.tocou.add(c);
+    rastrear("form_start", { rotulo: `checkout:${c}`, meta: { segundo: Math.round((Date.now() - k.inicio) / 1000) } });
+  };
+  const estado = useRef({ nome_ok: false, email_ok: false, data_ok: false, metodo: "pix", pix: false, erro: "" });
+  useEffect(() => {
+    estado.current = { nome_ok: nome.trim().length > 1, email_ok: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()), data_ok: Number(dia) >= 1 && Number(mes) >= 1, metodo, pix: !!pix, erro };
+  });
+  useEffect(() => { if (erro) rastrear("form_start", { rotulo: "checkout:erro", meta: { msg: erro.slice(0, 120) } }); }, [erro]);
+  useEffect(() => { if (pix) campos.current.ultimo = "pix_gerado"; }, [pix]);
+  useEffect(() => {
+    const k = campos.current;
+    k.inicio = Date.now();
+    const sair = () => {
+      const rot = `checkout:${k.ultimo}`;
+      if (k.saiu === rot) return;
+      k.saiu = rot;
+      rastrear("vsl_saida", { rotulo: rot, meta: { segundo: Math.round((Date.now() - k.inicio) / 1000), ...estado.current, campos: [...k.tocou] } });
+    };
+    const oculto = () => { if (document.visibilityState === "hidden") sair(); };
+    document.addEventListener("visibilitychange", oculto);
+    window.addEventListener("pagehide", sair);
+    return () => { sair(); document.removeEventListener("visibilitychange", oculto); window.removeEventListener("pagehide", sair); };
+  }, []);
   useEffect(() => {
     try {
       setPedido(localStorage.getItem(KEY));
@@ -185,6 +217,7 @@ export default function Checkout() {
 
   const aposPago = (r: Resp) => {
     try { localStorage.removeItem(KEY); localStorage.removeItem(PIX_KEY); } catch {}
+    limparVolta();
     const id = r.pedido_id ?? pedido ?? "";
     trackPurchase((r.valor_centavos ?? total) / 100, id, "mapa");
     const p = new URLSearchParams();
@@ -246,7 +279,7 @@ export default function Checkout() {
   const resumo = (
     <aside className="wck-resumo">
       <div className="wck-card">
-        <button type="button" className="wck-resumo-barra" aria-expanded={resumoAberto} onClick={() => setResumoAberto((v) => !v)}>
+        <button type="button" className="wck-resumo-barra" aria-expanded={resumoAberto} onClick={() => { tocou("resumo"); setResumoAberto((v) => !v); }}>
           <span style={{ minWidth: 0 }}>
             <span className="serif wck-resumo-titulo">{tier.name.startsWith("Mapa") ? tier.name : `Mapa 2027 · ${tier.name}`}</span>
             <span className="wck-small" style={{ display: "block" }}>Acesso imediato no seu e-mail</span>
@@ -261,7 +294,7 @@ export default function Checkout() {
         <div className={`wck-resumo-corpo ${resumoAberto ? "aberto" : ""}`}>
           <div className="wck-capa">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${BASE}/idm/capa-mapa-2027.png`} alt="Mapa do Ano Pessoal 2027" style={{ objectPosition: "center 40%" }} />
+            <img src={`${BASE}/idm/capa-mapa-2027.png`} loading="lazy" alt="Mapa do Ano Pessoal 2027" style={{ objectPosition: "center 40%" }} />
             <div className="wck-capa-txt">
               <span className="wck-pill">Método NPS · Instituto Despertamente</span>
               <p className="serif" style={{ marginTop: 8 }}>{tier.name.startsWith("Mapa") ? tier.name : `Mapa 2027 · ${tier.name}`}</p>
@@ -291,7 +324,7 @@ export default function Checkout() {
       <header className="wck-top">
         <div className="wck-top-in">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <span className="wck-brand"><img src={`${BASE}/idm/despertamente-simbolo-branco.png`} alt="" /> Instituto Despertamente</span>
+          <span className="wck-brand"><img src={`${BASE}/idm/despertamente-simbolo-branco-120.png`} alt="" /> Instituto Despertamente</span>
           <span className="wck-safe"><Lock className="h-3.5 w-3.5" /> Pagamento seguro</span>
         </div>
       </header>
@@ -310,11 +343,11 @@ export default function Checkout() {
                                 <div className="wck-campos">
                   <div className="wck-campo">
                     <label htmlFor="wck-nome">Seu nome</label>
-                    <input id="wck-nome" type="text" autoComplete="name" placeholder="Como você gosta de ser chamado(a)" value={nome} onChange={(e) => setNome(e.target.value)} />
+                    <input id="wck-nome" type="text" autoComplete="name" placeholder="Como você gosta de ser chamado(a)" value={nome} onFocus={() => tocou("nome")} onChange={(e) => setNome(e.target.value)} />
                   </div>
                   <div className="wck-campo">
                     <label htmlFor="wck-email">Seu melhor e-mail</label>
-                    <input id="wck-email" type="email" inputMode="email" autoComplete="email" placeholder="o acesso chega aqui" value={email} onChange={(e) => setEmail(e.target.value)} />
+                    <input id="wck-email" type="email" inputMode="email" autoComplete="email" placeholder="o acesso chega aqui" value={email} onFocus={() => tocou("email")} onChange={(e) => setEmail(e.target.value)} onBlur={() => { if (estado.current.email_ok) tocou("email_ok"); else if (email.trim()) tocou("email_errado"); }} />
                   </div>
                 </div>
               </section>
@@ -324,7 +357,7 @@ export default function Checkout() {
                 <label className="wck-rotulo">Sua data de nascimento</label>
                 <div className="wck-campo">
                   <div className="wck-data">
-                    <select value={dia} onChange={(e) => setDia(e.target.value)} aria-label="Dia">
+                    <select value={dia} onFocus={() => tocou("data")} onChange={(e) => setDia(e.target.value)} aria-label="Dia">
                       <option value="">Dia</option>
                       {Array.from({ length: 31 }, (_, i) => String(i + 1)).map((d) => <option key={d} value={d}>{d}</option>)}
                     </select>
@@ -347,10 +380,10 @@ export default function Checkout() {
                 <label className="wck-rotulo">Como você quer pagar?</label>
 
                 <div className="wck-metodos">
-                  <button type="button" className={`wck-metodo ${metodo === "pix" ? "on" : ""}`} onClick={() => setMetodo("pix")}>
+                  <button type="button" className={`wck-metodo ${metodo === "pix" ? "on" : ""}`} onClick={() => { tocou("pix"); setMetodo("pix"); }}>
                     <QrCode className="h-5 w-5" /><span><b>Pix</b><span>Liberação na hora</span></span>
                   </button>
-                  <button type="button" className={`wck-metodo ${metodo === "cartao" ? "on" : ""}`} onClick={() => setMetodo("cartao")}>
+                  <button type="button" className={`wck-metodo ${metodo === "cartao" ? "on" : ""}`} onClick={() => { tocou("cartao"); setMetodo("cartao"); }}>
                     <CreditCard className="h-5 w-5" /><span><b>Cartão</b><span>Crédito, à vista</span></span>
                   </button>
                 </div>

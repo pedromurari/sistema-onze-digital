@@ -48,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
           t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
           document,'script','https://connect.facebook.net/en_US/fbevents.js');
+          fbq.disablePushState=true; /* o PageView da troca de tela sai do Rastreio, uma vez só */
           fbq('init','1472969447740954');
           fbq('init','1165211125501519');
         `}</Script>
