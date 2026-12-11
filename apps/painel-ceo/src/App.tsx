@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import Frente from './pages/Frente'
 import Agenda from './pages/Agenda'
 import Decisoes from './pages/Decisoes'
+import Agentes from './pages/Agentes'
 
 type Estado = 'carregando' | 'deslogado' | 'sem_permissao' | 'ok'
 
@@ -66,6 +67,7 @@ export default function App() {
           <Aba para="/">Início</Aba>
           <Aba para="/agenda">Minha agenda</Aba>
           <Aba para="/decisoes">Decisões</Aba>
+          <Aba para="/agentes">Agentes</Aba>
           <button
             onClick={() => supabase.auth.signOut()}
             className="ml-auto text-xs text-slate-500 hover:text-slate-300"
@@ -80,6 +82,7 @@ export default function App() {
           <Route path="/frente/:slug" element={<Frente />} />
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/decisoes" element={<Decisoes />} />
+          <Route path="/agentes" element={<Agentes />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
