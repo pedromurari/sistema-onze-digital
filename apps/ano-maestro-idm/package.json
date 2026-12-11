@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/prefetch-fix.mjs",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "node --test --experimental-strip-types src/lib/numerology.test.ts"

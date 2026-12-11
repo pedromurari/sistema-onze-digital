@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { MONTHS } from "@/lib/copy";
 import { trackLead } from "@/lib/track";
 import { rastrear } from "@/lib/rastreio";
@@ -27,6 +28,20 @@ import type { Teaser } from "@/components/Funnel";
 const M = MONTHS.pt;
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+const importarCheckout = () => import("@/components/Checkout");
+const Checkout = dynamic(importarCheckout, { ssr: false, loading: () => <Abrindo /> });
+
+function Abrindo() {
+  return (
+    <div role="status" className="fixed inset-0 z-[100] grid place-items-center bg-[#05070f]">
+      <div className="text-center">
+        <span className="mx-auto block size-10 animate-spin rounded-full border-4 border-gold/25 border-t-gold" />
+        <p className="mt-4 font-semibold text-white">Abrindo o pagamento seguro…</p>
+      </div>
+    </div>
+  );
+}
+
 export default function Landing({ teaser }: { teaser: Teaser }) {
   const [name, setName] = useState("");
   const [day, setDay] = useState("");
@@ -39,17 +54,20 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const [vslFim, setVslFim] = useState(false);
   const [dor, setDor] = useState("");
   const respostas = useRef<Record<string, string>>({});
-  const router = useRouter();
-  // Toque em comprar: a tela responde na hora, e toque repetido não faz nada (11/12/2026).
-  const [abrindo, setAbrindo] = useState(false);
+  // 11/12/2026: o checkout abre por cima desta página, sem recarregar (o endereço muda para /checkout; atualizar a
+  // página ou abrir o link direto cai na rota normal). O site do Instituto, que serve esta página, recusa a troca
+  // de rota do Next (404 no RSC), por isso é feito na mão com pushState.
+  const noCheckout = (usePathname() ?? "").includes("/checkout");
   const indo = useRef(false);
+  const rolagem = useRef(0);
+  const esteve = useRef(false);
   useEffect(() => {
-    const f = () => { indo.current = false; setAbrindo(false); };
-    window.addEventListener("pageshow", f);
-    return () => { indo.current = false; window.removeEventListener("pageshow", f); };
-  }, []);
+    if (noCheckout) { esteve.current = true; window.scrollTo(0, 0); return; }
+    indo.current = false;
+    if (esteve.current) { esteve.current = false; requestAnimationFrame(() => window.scrollTo(0, rolagem.current)); }
+  }, [noCheckout]);
   // A oferta apareceu: já baixa o checkout, para abrir sem espera.
-  useEffect(() => { if (vslOferta) router.prefetch("/checkout/"); }, [vslOferta, router]);
+  useEffect(() => { if (vslOferta) void importarCheckout().catch(() => {}); }, [vslOferta]);
   // 11/12/2026 (Pedro): durante o video a tela segue limpa, como ele pediu em 10/12. Quando o video
   // ACABA e a pessoa nao comprou, a pagina abre embaixo (prova, autoridade, garantia, FAQ) em vez de
   // deixar so um cartao e o rodape.
@@ -110,7 +128,6 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
   const onBuy = (tierKey: Tier, dorVideo?: string) => {
     if (indo.current) return;
     indo.current = true;
-    setAbrindo(true);
     salvarVolta({ name, day, month, year, resp: respostas.current });
     const tier = TIERS.find((x) => x.key === tierKey);
     // Clique no plano (o InitiateCheckout sai na página do checkout, quando ela abre).
@@ -128,9 +145,11 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
     new URLSearchParams(window.location.search).forEach((v, k) => {
       if (k.startsWith("utm_") || k === "gclid" || k === "fbclid") q.set(k, v);
     });
-    // Troca de tela sem recarregar a página. Se não abrir em 2,5s (aparelho antigo), vai pelo caminho normal.
-    router.push(`/checkout/?${q.toString()}`);
-    setTimeout(() => { if (indo.current && !location.pathname.includes("/checkout")) window.location.href = `${BASE}/checkout?${q.toString()}`; }, 2500);
+    rolagem.current = window.scrollY;
+    const url = `${BASE}/checkout?${q.toString()}`;
+    try { window.history.pushState(null, "", url); } catch { window.location.href = url; return; }
+    // Se em 2,5s o checkout não apareceu (aparelho antigo, internet caiu), vai pelo caminho normal.
+    setTimeout(() => { if (indo.current && !document.getElementById("wck-email")) window.location.href = url; }, 2500);
   };
 
   // Bloco dos 3 planos: na página inteira e também no fim da versão "só o vídeo" (09/12/2026).
@@ -156,17 +175,11 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
     </section>
   );
 
+  if (noCheckout) return <Suspense fallback={<Abrindo />}><Checkout /></Suspense>;
+
   return (
     // data-lp-anuncio: página de campanha, sem o rodapé grande do site e sem botão flutuante.
     <main data-lp-anuncio>
-      {abrindo && (
-        <div role="status" className="fixed inset-0 z-[100] grid place-items-center bg-[#05070f]/95">
-          <div className="text-center">
-            <span className="mx-auto block size-10 animate-spin rounded-full border-4 border-gold/25 border-t-gold" />
-            <p className="mt-4 font-semibold text-white">Abrindo o pagamento seguro…</p>
-          </div>
-        </div>
-      )}
       {/* ── 1. HERO ─────────────────────────────────────────────────── */}
       <section className="band-deep relative overflow-hidden" style={{ borderTop: 0 }}>
         <HeroBackdrop />
