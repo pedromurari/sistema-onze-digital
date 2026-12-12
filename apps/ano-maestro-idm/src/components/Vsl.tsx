@@ -1098,13 +1098,34 @@ function PerguntaScene({ n, eyebrow, titulo, sub, ops, onPick }: {
 }
 
 /** Carta antes da oferta: os cartões entram na palavra em que o Rodrygo fala deles. A legenda fica embaixo. */
+const FOTOS_TURMAS = ["turma-grupo", "02", "pb-03", "07", "pb-08", "10", "turma-certificados", "pb-12", "13", "pb-17", "22", "turma-escada", "pb-21", "23"];
+
 function CartaScene({ tl, wi, artigo, onBuy }: { tl: Timeline | null; wi: number; artigo: string; onBuy: () => void }) {
   const at = (p: string) => (tl ? tl.words.findIndex((w) => w.w.toLowerCase().startsWith(p)) : -1);
   const viu = (p: string) => { const i = at(p); return i >= 0 && wi >= i; };
   const preco = viu("quarenta");
+  // Carrega as fotos assim que a carta começa: a palavra "turmas" vem uns 5 s depois.
+  useEffect(() => { FOTOS_TURMAS.forEach((f) => { const im = new Image(); im.src = `${BASE}/idm/turmas/${f}.jpg`; }); }, []);
+  const turmas = viu("turmas");
+  const fotosGrandes = turmas && !viu("normalmente");
   return (
     <div className="absolute inset-x-5 top-14 bottom-32 flex flex-col items-center justify-center gap-3 text-center">
       <p className="rise text-[0.62rem] font-bold uppercase tracking-[0.24em] text-gold">Método NPS · Instituto Despertamente</p>
+      {/* 12/12/2026 (Pedro): fotos das turmas no vídeo, para autoridade. Entram quando ele fala "turmas presenciais";
+          grandes até "normalmente", depois ficam numa faixa fina no topo enquanto o preço aparece. */}
+      {turmas && (
+        <div className={`pop -mx-5 w-[calc(100%+2.5rem)] ${fotosGrandes ? "" : "order-first"}`}>
+          {fotosGrandes && <p className="mb-2 text-sm font-bold">Turmas presenciais do Instituto pelo Brasil</p>}
+          <div className="marquee" style={{ ["--dur" as string]: fotosGrandes ? "38s" : "60s" }}>
+            <div className="marquee-track">
+              {[...FOTOS_TURMAS, ...FOTOS_TURMAS].map((f, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={i} src={`${BASE}/idm/turmas/${f}.jpg`} alt="" className={`w-auto rounded-lg border border-white/15 object-cover ${fotosGrandes ? "h-40" : "h-14"}`} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       {viu("plataforma") && <p className="vsl-boom display text-[1.5rem] leading-tight">O seu 2027 numa <span className="text-gold">plataforma</span> só sua</p>}
       {viu("normalmente") && (
         <p className={`pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-base text-white/80 transition-all duration-500 ${preco ? "scale-90 opacity-50" : ""}`} style={{ transform: "rotate(-2deg)" }}>
