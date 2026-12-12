@@ -154,7 +154,7 @@ export type AppView =
   | 'team' | 'settings' | 'cobranca' | 'funil_lancamento' | 'disparos_monitor' | 'disparos_massa' | 'chat_conversas'
   | 'operacoes_tarefas' | 'operacoes_calendario_geral' | 'operacoes_calendario_conteudo' | 'reels_idm'
   | 'mapa_mental' | 'rh_diretoria' | 'rh' | 'rh_fechamento_folha' | 'provas_trabalhos' | 'pedagogico_diretoria' | 'franquia_psi' | 'posts' | 'parceiros' | 'equipe_11ds'
-  | 'aquecimento_chips' | 'time_comercial' | 'comercial_diretoria' | 'pessoas' | 'workshops' | 'webinario' | 'ceo_rotina' | 'diva'
+  | 'aquecimento_chips' | 'time_comercial' | 'comercial_diretoria' | 'pessoas' | 'workshops' | 'webinario' | 'ceo_rotina' | 'painel_ceo' | 'diva'
   | 'marketing_diretoria' | 'marketing_aniversariantes' | 'trafego_gestor' | 'trafego_regras';
 
 export const DEFAULT_NON_ADMIN_PERMISSIONS: AccessPermissions = {
@@ -358,6 +358,7 @@ export function canAccessView(
     posts: false, // admin-only — isAdmin check at top of function already handles it
     parceiros: false, // admin-only — isAdmin check at top of function already handles it
     ceo_rotina: false, // admin-only — isAdmin check at top of function already handles it
+    painel_ceo: false, // admin-only — isAdmin check at top of function already handles it
     equipe_11ds: false, // admin-only — isAdmin check at top of function already handles it
     franquia_psi: permissions.canViewFranquiaPsi,
     aquecimento_chips: false, // admin-only — isAdmin check at top of function already handles it

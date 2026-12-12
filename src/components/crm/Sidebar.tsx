@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Settings, UserCog,
   Rocket, BarChart3,
   ChevronLeft, ChevronRight, Plus, Brain, Scale, Menu,
-  GripVertical, Pencil, Check, CheckCircle2, MessageSquare, MessageCircle, TrendingUp, GitBranch, CalendarDays, Radio, Image, Handshake, Bot, Flame, Users, Contact, ReceiptText, Calculator, BriefcaseBusiness, FileCheck2, Megaphone, Target, Video, Presentation, GraduationCap, Cake, ClipboardList, HeartHandshake,
+  GripVertical, Pencil, Check, CheckCircle2, MessageSquare, MessageCircle, TrendingUp, GitBranch, CalendarDays, Radio, Image, Handshake, Bot, Flame, Users, Contact, ReceiptText, Calculator, BriefcaseBusiness, FileCheck2, Megaphone, Target, Video, Presentation, GraduationCap, Cake, ClipboardList, HeartHandshake, Gauge,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { LancamentoWizard } from '@/components/crm/LancamentoWizard';
@@ -32,6 +32,7 @@ const BASE_MENU: MenuItem[] = [
   // CRM
   { key: 'pessoas',                    label: 'Pessoas',             icon: Contact },
   { key: 'ceo_rotina',                 label: 'CEO',                  icon: ClipboardList, adminOnly: true },
+  { key: 'painel_ceo',                 label: 'Painel do CEO',        icon: Gauge, adminOnly: true },
   // DP Comercial
   { key: 'comercial_diretoria',        label: 'Diretoria',            icon: Megaphone },
   { key: 'time_comercial',             label: 'Time Comercial',      icon: Users },

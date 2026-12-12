@@ -44,6 +44,7 @@ const Posts             = lazy(() => import('./Posts').then(m => ({ default: m.P
 const ReelsIDM           = lazy(() => import('./ReelsIDM').then(m => ({ default: m.ReelsIDM })));
 const Parceiros         = lazy(() => import('./Parceiros').then(m => ({ default: m.Parceiros })));
 const CeoRotina          = lazy(() => import('./CeoRotina').then(m => ({ default: m.CeoRotina })));
+const PainelCeo          = lazy(() => import('./painel/PainelCeo').then(m => ({ default: m.PainelCeo })));
 const Workshops          = lazy(() => import('./Workshops').then(m => ({ default: m.Workshops })));
 const Diva                = lazy(() => import('./diva/Diva').then(m => ({ default: m.Diva })));
 const WebinarioPainel    = lazy(() => import('./webinario/WebinarioPainel').then(m => ({ default: m.WebinarioPainel })));
@@ -261,6 +262,7 @@ export function CRMLayout() {
       case 'posts': return isAdmin ? <Posts /> : <RestrictedView />;
       case 'parceiros': return isAdmin ? <Parceiros /> : <RestrictedView />;
       case 'ceo_rotina': return isAdmin ? <CeoRotina /> : <RestrictedView />;
+      case 'painel_ceo': return isAdmin ? <PainelCeo /> : <RestrictedView />;
       case 'workshops': return <Workshops />;
       case 'diva': return <Diva />;
       case 'webinario': return <WebinarioPainel />;
