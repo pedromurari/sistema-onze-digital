@@ -1126,17 +1126,23 @@ function CartaScene({ tl, wi, artigo, onBuy }: { tl: Timeline | null; wi: number
           </div>
         </div>
       )}
-      {viu("plataforma") && <p className="vsl-boom display text-[1.5rem] leading-tight">O seu 2027 numa <span className="text-gold">plataforma</span> só sua</p>}
-      {viu("normalmente") && (
-        <p className={`pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-base text-white/80 transition-all duration-500 ${preco ? "scale-90 opacity-50" : ""}`} style={{ transform: "rotate(-2deg)" }}>
-          Normalmente <s className="decoration-[#ff5a4d] decoration-2">R$ 100</s>
-        </p>
-      )}
-      {viu("black") && (
-        <p className={`pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/70 transition-all duration-500 ${preco ? "scale-90 opacity-50" : ""}`} style={{ transform: "rotate(2deg)" }}>
-          Black Friday: saiu ainda mais barato
-        </p>
-      )}
+      {viu("plataforma") && <p className={`vsl-boom display leading-tight transition-all duration-500 ${preco ? "text-[1.2rem]" : "text-[1.5rem]"}`}>O seu 2027 numa <span className="text-gold">plataforma</span> só sua</p>}
+      {/* Quando o preço entra, R$ 100 e Black Friday viram uma linha só: com as fotos no topo, os dois cartões
+          empurravam o botão para fora do vídeo no celular. */}
+      {preco ? (
+        <p className="text-xs text-white/60">Normalmente <s className="decoration-[#ff5a4d] decoration-2">R$ 100</s> · na Black Friday saiu mais barato</p>
+      ) : (<>
+        {viu("normalmente") && (
+          <p className="pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-base text-white/80" style={{ transform: "rotate(-2deg)" }}>
+            Normalmente <s className="decoration-[#ff5a4d] decoration-2">R$ 100</s>
+          </p>
+        )}
+        {viu("black") && (
+          <p className="pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/70" style={{ transform: "rotate(2deg)" }}>
+            Black Friday: saiu ainda mais barato
+          </p>
+        )}
+      </>)}
       {preco && (
         <div className="vsl-boom relative rounded-2xl border border-gold bg-gold/15 px-6 py-3 shadow-[0_0_44px_-4px_rgba(255,184,0,.75)]">
           <span className="vsl-onda" />
