@@ -42,6 +42,9 @@ function Abrindo() {
   );
 }
 
+/** 12/12/2026 (Pedro): depois do pitch, no máximo 3 blocos (oferta, Rodrygo e turmas, perguntas). */
+const ENXUTA = true;
+
 export default function Landing({ teaser }: { teaser: Teaser }) {
   const [name, setName] = useState("");
   const [day, setDay] = useState("");
@@ -254,8 +257,11 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
       {unlocked && (<>
       {/* Preço logo abaixo do vídeo: quem rolava na oferta saía antes de achar o botão (10/12/2026). */}
       {planos}
+      {!ENXUTA && (<>
       <TurmasMarquee />
+      </>)}
 
+      {!ENXUTA && (<>
       {/* ── 2. RESULTADO ────────────────────────────────────────────── */}
       {phase === "calc" && (
         <div className="grid place-items-center py-16">
@@ -315,6 +321,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </div>
       </section>
 
+      </>)}
       {/* ── 6. AUTORIDADE ───────────────────────────────────────────── */}
       <section className="band-deep section">
         <div className="wrap grid grid-cols-1 items-center gap-12 md:grid-cols-[0.9fr_1.1fr]">
@@ -342,6 +349,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </div>
       </section>
 
+      {!ENXUTA && (<>
       <ProvaTurmas />
 
       {/* ── 7. PARA QUEM ────────────────────────────────────────────── */}
@@ -385,6 +393,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </div>
       </section>
 
+      </>)}
       {/* ── 10. FAQ ─────────────────────────────────────────────────── */}
       <section className="band section">
         <div className="wrap max-w-3xl">
@@ -402,6 +411,12 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </div>
       </section>
 
+      {ENXUTA && (
+        <p className="wrap mx-auto max-w-2xl pb-10 text-center text-xs leading-relaxed text-muted">
+          Conteúdo de autoconhecimento. Não substitui orientação profissional (médica, psicológica, jurídica ou financeira). Ao comprar, você concorda com a entrega imediata do conteúdo digital. Pagamento seguro: Pix via Efí · cartão via Mercado Pago.
+        </p>
+      )}
+      {!ENXUTA && (<>
       {/* ── 11. CTA FINAL ───────────────────────────────────────────── */}
       <section className="section">
         <div className="wrap text-center">
@@ -415,6 +430,7 @@ export default function Landing({ teaser }: { teaser: Teaser }) {
         </div>
       </section>
 
+      </>)}
       </>)}
       {/* 10/12/2026 (Pedro): só o vídeo na tela. Quando a oferta começa, aparece embaixo só o cartão da dor dela. */}
       {/* Enquanto a oferta roda no video: so o cartao da dor dela. Quando o video acaba, quem assume

@@ -328,6 +328,8 @@ export default function Checkout() {
           <span className="wck-safe"><Lock className="h-3.5 w-3.5" /> Pagamento seguro</span>
         </div>
       </header>
+      {/* 12/12/2026 (Pedro): faixa curta de urgencia real (dias ate 2027, condicao de fim de ano). */}
+      <FaixaFimDeAno dor={q.get("dor")} nome={od?.nome} />
 
       <div className="wck-grid">
         {resumo}
@@ -440,6 +442,38 @@ export default function Checkout() {
         <p style={{ marginTop: 6 }}>Pix processado pela Efí · Cartão processado pelo Mercado Pago</p>
         <p style={{ marginTop: 6 }}><a href={`${BASE}/privacidade/`}>Política de Privacidade</a></p>
       </footer>
+    </div>
+  );
+}
+
+/** Faixa do topo do checkout: dias que faltam para 2027 (hora de Brasília) e a condição de fim de ano. */
+const FAIXA_DOR: Record<string, string> = {
+  dinheiro: "Descubra antes da virada em quais meses o seu dinheiro vai render.",
+  amor: "Descubra antes da virada como o seu ano conversa com o de quem você ama.",
+  casa: "Descubra antes da virada o que você precisa parar de carregar sozinha.",
+  trabalho: "Descubra antes da virada quando o seu talento vai ser reconhecido.",
+};
+function FaixaFimDeAno({ dor, nome }: { dor: string | null; nome?: string }) {
+  const [dias, setDias] = useState<number | null>(null);
+  useEffect(() => {
+    const calc = () => {
+      const agoraBR = Date.now() - 3 * 3600_000; // America/Sao_Paulo (sem horário de verão)
+      const virada = Date.UTC(2027, 0, 1);
+      setDias(Math.max(0, Math.ceil((virada - agoraBR) / 86_400_000)));
+    };
+    calc();
+    const t = setInterval(calc, 60_000);
+    return () => clearInterval(t);
+  }, []);
+  if (dias === null || dias === 0) return null;
+  return (
+    <div style={{ background: "linear-gradient(90deg,#2a1d05,#3b2a08,#2a1d05)", borderBottom: "1px solid rgba(212,175,55,.35)", padding: "9px 14px", textAlign: "center", lineHeight: 1.35 }}>
+      <p style={{ margin: 0, fontSize: 13, color: "#f5e6b8" }}>
+        ⏳ Faltam <b style={{ color: "#ffd56a", fontSize: 15 }}>{dias} {dias === 1 ? "dia" : "dias"}</b> para 2027. {FAIXA_DOR[dor ?? ""] ?? "Descubra o seu ano antes que ele comece."}
+      </p>
+      <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "rgba(245,230,184,.75)" }}>
+        {nome ? `${nome}: condição de fim de ano, ` : "Condição de fim de ano: "}<s>R$ 100</s> por <b style={{ color: "#ffd56a" }}>R$ 44</b> · só até 31/12
+      </p>
     </div>
   );
 }
