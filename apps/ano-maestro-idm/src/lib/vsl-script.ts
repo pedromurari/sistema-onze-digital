@@ -67,24 +67,24 @@ export const SCRIPT: Record<SegId, string> = {
     "E quem mostra isso é a numerologia: o estudo dos números que você carrega desde que nasceu. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. E nós liberamos esse painel pra você. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. Coloca cada meta no mês em que ela anda. E ainda leva o Mapa das Sete Esferas, que sozinho custa 47 reais. Tudo por 44, uma vez só. Sete dias pra testar: não fez sentido, eu devolvo. Vai passar mais um ano no escuro? Toca no botão.",
   // 10/12/2026 (noite): UMA oferta, a da dor marcada na 1ª pergunta (ideia do Pedro). Preço só na tela.
   dorDinheiro:
-    "Você me disse que o dinheiro nunca sobra. Não faltou esforço. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa quarenta e sete reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+    "Você me disse que o dinheiro nunca sobra. Não faltou esforço. Faltou saber quando. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa quarenta e sete reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
   dorAmor:
-    "Você me disse que o seu relacionamento desgasta. Não faltou amor. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E junto vai o seu ano comparado com o de quem você ama, lado a lado. E ainda leva o Mapa das Sete Esferas, que sozinho custa quarenta e sete reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+    "Você me disse que o seu relacionamento desgasta. Não faltou amor. Faltou saber quando. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E junto vai o seu ano comparado com o de quem você ama, lado a lado. E ainda leva o Mapa das Sete Esferas, que sozinho custa quarenta e sete reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
   dorCasa:
-    "Você me disse que cuida de todos e sobra pra você. Não faltou força. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa quarenta e sete reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+    "Você me disse que cuida de todos e sobra pra você. Não faltou força. Faltou saber quando. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa quarenta e sete reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
   dorTrabalho:
-    "Você me disse que trabalha muito e não sai do lugar. Não faltou capacidade. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa quarenta e sete reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+    "Você me disse que trabalha muito e não sai do lugar. Não faltou capacidade. Faltou saber quando. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa quarenta e sete reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
   // 12/12/2026 (Pedro): perguntas depois do número + carta antes da oferta (preço falado, a pedido dele).
   interesse:
     "Agora me responde: você quer conhecer o seu mapa completo? Os seus doze meses e as suas Sete Esferas?",
   q2Dinheiro:
-    "Se você soubesse a hora certa de pedir e de guardar, o seu dinheiro ia render mais?",
+    "E você quer que 2027 seja o ano em que o seu dinheiro finalmente sobra?",
   q2Amor:
-    "Se você soubesse a hora certa de conversar, o seu relacionamento ia ter mais paz?",
+    "E você quer que 2027 seja o ano de paz no seu relacionamento?",
   q2Casa:
-    "Se você soubesse a hora certa de dizer não, ia sobrar mais tempo pra você?",
+    "E você quer que 2027 seja o ano em que finalmente sobra tempo pra você?",
   q2Trabalho:
-    "Se você soubesse a hora certa de aparecer, o seu trabalho ia ser mais reconhecido?",
+    "E você quer que 2027 seja o ano em que o seu trabalho é reconhecido?",
   q3:
     "Quantas vezes você já prometeu que o ano ia ser diferente?",
   carta:

@@ -554,7 +554,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
         {step === "q2" && (
           <PerguntaScene key="q2" n={2} eyebrow={naoSei.current ? "Tudo bem. Responda mais duas e decida" : "Pergunta 2 de 3"}
             titulo={Q2[dor as Dor]?.t ?? Q2.dinheiro.t} sub={Q2[dor as Dor]?.s ?? Q2.dinheiro.s}
-            ops={[{ k: "certeza", icon: "🙌", t: "Com certeza" }, { k: "acho", icon: "🙂", t: "Acho que sim" }]}
+            ops={[{ k: "muito", icon: "🙌", t: "Quero muito" }, { k: "sim", icon: "🙂", t: "Quero, sim" }]}
             onPick={(k) => { rastrear("cta_click", { rotulo: `q2_${k}` }); go("q3"); }} />
         )}
         {step === "q3" && (
@@ -1055,10 +1055,10 @@ function Equalizer() {
  * no mapa e a garantia, e depois segue para a mesma oferta.
  */
 const Q2: Record<Dor, { t: React.ReactNode; s: string }> = {
-  dinheiro: { t: <>O seu dinheiro ia <span className="text-gold">render mais</span>?</>, s: "Se você soubesse a hora certa de pedir e de guardar." },
-  amor: { t: <>O seu relacionamento ia ter mais <span className="text-gold">paz</span>?</>, s: "Se você soubesse a hora certa de conversar." },
-  casa: { t: <>Ia sobrar mais <span className="text-gold">tempo pra você</span>?</>, s: "Se você soubesse a hora certa de dizer não." },
-  trabalho: { t: <>O seu trabalho ia ser mais <span className="text-gold">reconhecido</span>?</>, s: "Se você soubesse a hora certa de aparecer." },
+  dinheiro: { t: <>2027 vai ser o ano em que o seu dinheiro <span className="text-gold">sobra</span>?</>, s: "É isso que você quer para o seu ano?" },
+  amor: { t: <>2027 vai ser o ano de <span className="text-gold">paz</span> no seu relacionamento?</>, s: "É isso que você quer para o seu ano?" },
+  casa: { t: <>2027 vai ser o ano em que sobra <span className="text-gold">tempo pra você</span>?</>, s: "É isso que você quer para o seu ano?" },
+  trabalho: { t: <>2027 vai ser o ano em que o seu trabalho é <span className="text-gold">reconhecido</span>?</>, s: "É isso que você quer para o seu ano?" },
 };
 
 /** 12/12/2026 (Pedro): perguntas curtas depois do número, nenhuma com "não". Os botões entram junto com a fala. */
