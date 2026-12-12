@@ -59,8 +59,19 @@ function mascaraZap(v: string) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
+// 11/12/2026: o middleware manda pra ca quem perdeu o acesso ao painel, com
+// `?motivo=`. Sem explicar, a pessoa cai numa tela de pagamento sem entender por
+// que foi tirada de onde estava.
+const MOTIVO: Record<string, string> = {
+  teste_terminou:
+    'Os seus 7 dias de teste terminaram. Assine para voltar ao painel \u2014 os seus clientes, a sua agenda e as suas anota\u00e7\u00f5es continuam l\u00e1, do jeito que voc\u00ea deixou.',
+  cancelada:
+    'A sua assinatura est\u00e1 cancelada, ent\u00e3o o painel ficou indispon\u00edvel. Assine de novo para voltar \u2014 nada do que voc\u00ea registrou foi apagado.'
+};
+
 export function Checkout() {
   const params = useSearchParams();
+  const motivo = MOTIVO[params.get('motivo') ?? ''] ?? null;
   const [planos, setPlanos] = useState<Plano[]>([]);
   const [planoId, setPlanoId] = useState<PlanoId>((params.get('plano') as PlanoId) || 'despertaweb-mensal');
   const [nome, setNome] = useState('');
@@ -235,6 +246,12 @@ export function Checkout() {
           </span>
         </div>
       </header>
+
+      {motivo && (
+        <div className='border-b border-[#E1DACE] bg-[#2F4A6D]/[0.06] px-5 py-3'>
+          <p className='mx-auto max-w-5xl text-sm text-[#2F4A6D]'>{motivo}</p>
+        </div>
+      )}
 
       {ambiente === 'homolog' && (
         <div className='bg-[#F6C667]/30 px-5 py-2 text-center text-sm font-medium text-[#6B4A0E]'>
