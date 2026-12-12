@@ -21,12 +21,12 @@ import type { Teaser } from "@/components/Funnel";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const M = MONTHS.pt;
 
-type Step = "cover" | "saudacao" | "quiz" | "askName" | "data" | "askDate" | "conta" | "rev" | "interesse" | "duvida" | "ponte" | "historia" | "painel" | "oferta" | "fim";
+type Step = "cover" | "saudacao" | "quiz" | "askName" | "data" | "askDate" | "conta" | "rev" | "interesse" | "q2" | "q3" | "carta" | "ponte" | "historia" | "painel" | "oferta" | "fim";
 // 10/12/2026: história (32s) e painel/entrega (35s) saíram do caminho. No dia 09 a oferta só aparecia
 // aos 3min30 e 17 de 31 pessoas saíram nesses dois trechos; agora a oferta vem logo depois dos meses.
 // 10/12 (noite): versão resposta direta (copy do Pedro, literal): gancho → nome/data → conta → número →
 // texto pós-revelação (ponte) → o Rodrygo explica os planos (oferta) → cartões.
-const ORDER: Step[] = ["cover", "saudacao", "quiz", "askName", "data", "askDate", "conta", "rev", "interesse", "oferta", "fim"];
+const ORDER: Step[] = ["cover", "saudacao", "quiz", "askName", "data", "askDate", "conta", "rev", "interesse", "q2", "q3", "carta", "oferta", "fim"];
 
 export type VslResult = { name: string; day: number; month: number; year?: number };
 
@@ -173,6 +173,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   const vozBarrada = useRef(false);
   // "Prefiro só a conta": sem fala, só as perguntas, a conta e a revelação com legenda.
   const semFala = useRef(false);
+  const naoSei = useRef(false); // tocou "Ainda não sei" na 1ª pergunta depois do número
   const stage = useRef<HTMLDivElement>(null);
   const music = useRef<HTMLAudioElement | null>(null);
   const voice = useRef<HTMLAudioElement | null>(null);
@@ -229,7 +230,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   // No navegador do Instagram o vídeo passava ~185px do fim da tela: respostas e botões ficavam cortados e
   // 16 de 50 pessoas saíam na 1ª pergunta (10/12/2026). Enquadra o vídeo nas cenas com botão, só se ele já está à vista.
   useEffect(() => {
-    if (!["quiz", "askName", "interesse", "duvida", "ponte", "oferta", "fim"].includes(step)) return;
+    if (!["quiz", "askName", "interesse", "q2", "q3", "ponte", "oferta", "fim"].includes(step)) return;
     const el = stage.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -241,7 +242,8 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   const next = useCallback(() => go(ORDER[ORDER.indexOf(step) + 1] ?? "fim"), [step, go]);
 
   const segId: SegId | null =
-    step === "saudacao" || step === "data" || step === "conta" || step === "historia" || step === "painel" ? step
+    step === "saudacao" || step === "data" || step === "conta" || step === "historia" || step === "painel" || step === "interesse" || step === "q3" || step === "carta" ? step
+      : step === "q2" ? (`q2${dor.charAt(0).toUpperCase()}${dor.slice(1)}` as SegId)
       : step === "oferta" ? (`dor${dor.charAt(0).toUpperCase()}${dor.slice(1)}` as SegId)
       : step === "rev" && py ? (`ano${py}` as SegId)
       : step === "askName" ? "nome"
@@ -251,7 +253,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
   // A conta tem animação própria: só avança quando a fala E a animação terminarem.
   const conta = useRef({ calc: false, spoken: false });
   const onSegEnd = useCallback(() => {
-    if (step === "quiz" || step === "askName") return; // espera a resposta dela
+    if (step === "quiz" || step === "askName" || step === "interesse" || step === "q2" || step === "q3") return; // espera a resposta dela
     if (step !== "conta") return next();
     conta.current.spoken = true;
     if (conta.current.calc) next();
@@ -543,11 +545,26 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
             : <MonthsLocked tl={seg.tl} wi={seg.wi} birth={birth} resp={resp} />
         )}
         {step === "interesse" && (
-          <InteresseScene nome={firstName} onPick={(k) => { rastrear("cta_click", { rotulo: `interesse_${k}` }); go(k === "sim" ? "oferta" : "duvida"); }} />
+          <PerguntaScene key="interesse" n={1} eyebrow={firstName ? `${firstName}, me responde` : "Me responde"}
+            titulo={<>Você quer conhecer o seu <span className="text-gold">mapa completo</span>?</>}
+            sub="Os seus 12 meses de 2027 e o seu Mapa das 7 Esferas."
+            ops={[{ k: "sim", icon: "✨", t: "Sim, quero ver" }, { k: "nao_sei", icon: "🤔", t: "Ainda não sei" }]}
+            onPick={(k) => { naoSei.current = k === "nao_sei"; rastrear("cta_click", { rotulo: `interesse_${k}` }); go("q2"); }} />
         )}
-        {step === "duvida" && (
-          <DuvidaScene itens={OFERTAS[dor as Dor].items} onOk={() => { rastrear("cta_click", { rotulo: "duvida_ver_oferta" }); go("oferta"); }} />
+        {step === "q2" && (
+          <PerguntaScene key="q2" n={2} eyebrow={naoSei.current ? "Tudo bem. Responda mais duas e decida" : "Pergunta 2 de 3"}
+            titulo={Q2[dor as Dor]?.t ?? Q2.dinheiro.t} sub={Q2[dor as Dor]?.s ?? Q2.dinheiro.s}
+            ops={[{ k: "certeza", icon: "🙌", t: "Com certeza" }, { k: "acho", icon: "🙂", t: "Acho que sim" }]}
+            onPick={(k) => { rastrear("cta_click", { rotulo: `q2_${k}` }); go("q3"); }} />
         )}
+        {step === "q3" && (
+          <PerguntaScene key="q3" n={3} eyebrow="Pergunta 3 de 3"
+            titulo={<>Quantas vezes você prometeu que o ano ia ser <span className="text-gold">diferente</span>?</>}
+            sub="E chegou em dezembro do mesmo jeito."
+            ops={[{ k: "muitas", icon: "😔", t: "Muitas vezes" }, { k: "algumas", icon: "🤏", t: "Algumas vezes" }]}
+            onPick={(k) => { rastrear("cta_click", { rotulo: `q3_${k}` }); go("carta"); }} />
+        )}
+        {step === "carta" && <CartaScene tl={seg.tl} wi={seg.wi} />}
         {step === "historia" && <HistoriaScene tl={seg.tl} wi={seg.wi} />}
         {step === "painel" && <PanelScene teaser={teaser} birth={birth} name={firstName} />}
         {(step === "oferta" || step === "fim") && <OfertaScene tl={step === "fim" ? null : seg.tl} wi={seg.wi} py={py} dor={dor as Dor} onBuy={(t) => { track(`buy_${t}`); onBuy(t, dor); }} />}
@@ -573,7 +590,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
       {/* batidas: cartões que entram conforme a fala */}
 
       {/* legenda */}
-      {seg.tl && seg.line && (step !== "oferta" || emPainel) && !pedeNome && step !== "quiz" && step !== "data" && (
+      {seg.tl && seg.line && (step !== "oferta" || emPainel) && !pedeNome && step !== "quiz" && step !== "data" && step !== "interesse" && step !== "q2" && step !== "q3" && (
         <div className={`absolute inset-x-0 ${step === "rev" ? "bottom-[5.5rem]" : step === "ponte" || step === "oferta" ? "bottom-[5.75rem]" : step === "saudacao" && needsTap ? "bottom-[7.5rem]" : "bottom-16"} z-20 px-5 text-center`}>
           <p className={`vsl-cap mx-auto font-extrabold leading-snug ${step === "rev" ? "max-w-[30ch] text-base" : step === "ponte" ? "max-w-[26ch] text-[1.1rem]" : "max-w-[22ch] text-[1.35rem]"}`}>
             {seg.line.map((i) => (
@@ -1033,18 +1050,32 @@ function Equalizer() {
  * a pessoa escolhe ver o mapa completo. Sem a opção "não": "Ainda não sei" mostra o que vem
  * no mapa e a garantia, e depois segue para a mesma oferta.
  */
-function InteresseScene({ nome, onPick }: { nome: string; onPick: (k: "sim" | "nao_sei") => void }) {
+const Q2: Record<Dor, { t: React.ReactNode; s: string }> = {
+  dinheiro: { t: <>O seu dinheiro ia <span className="text-gold">render mais</span>?</>, s: "Se você soubesse a hora certa de pedir e de guardar." },
+  amor: { t: <>O seu relacionamento ia ter mais <span className="text-gold">paz</span>?</>, s: "Se você soubesse a hora certa de conversar." },
+  casa: { t: <>Ia sobrar mais <span className="text-gold">tempo pra você</span>?</>, s: "Se você soubesse a hora certa de dizer não." },
+  trabalho: { t: <>O seu trabalho ia ser mais <span className="text-gold">reconhecido</span>?</>, s: "Se você soubesse a hora certa de aparecer." },
+};
+
+/** 12/12/2026 (Pedro): perguntas curtas depois do número, nenhuma com "não". Os botões entram junto com a fala. */
+function PerguntaScene({ n, eyebrow, titulo, sub, ops, onPick }: {
+  n: number; eyebrow: string; titulo: React.ReactNode; sub: string;
+  ops: { k: string; icon: string; t: string }[]; onPick: (k: string) => void;
+}) {
   const [esc, setEsc] = useState<string | null>(null);
-  const pick = (k: "sim" | "nao_sei") => { if (esc) return; setEsc(k); setTimeout(() => onPick(k), 450); };
-  const ops = [
-    { k: "sim" as const, icon: "✨", t: "Sim, quero ver" },
-    { k: "nao_sei" as const, icon: "🤔", t: "Ainda não sei" },
-  ];
+  const pick = (k: string) => { if (esc) return; setEsc(k); setTimeout(() => onPick(k), 380); };
   return (
     <div className="absolute inset-x-4 bottom-10 top-14 flex flex-col">
-      <p className="mt-4 text-center text-[0.62rem] font-bold uppercase tracking-[0.28em] text-gold">{nome ? `${nome}, uma pergunta` : "Uma pergunta"}</p>
-      <h3 className="rise mx-auto mt-2 max-w-[16ch] text-center display text-[1.75rem] leading-[1.1]">Você quer conhecer o seu <span className="text-gold">mapa completo</span>?</h3>
-      <p className="rise mx-auto mt-3 max-w-[30ch] text-center text-[0.9rem] leading-snug text-white/80">O que fazer em cada mês de 2027 e o seu Mapa das 7 Esferas.</p>
+      <div className="flex items-center gap-1.5">
+        {[1, 2, 3].map((i) => (
+          <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
+            <span className="block h-full rounded-full bg-gold transition-all duration-700" style={{ width: i < n || (i === n && esc) ? "100%" : i === n ? "35%" : "0%" }} />
+          </span>
+        ))}
+      </div>
+      <p className="mt-4 text-center text-[0.62rem] font-bold uppercase tracking-[0.24em] text-gold">{eyebrow}</p>
+      <h3 className="rise mx-auto mt-2 max-w-[16ch] text-center display text-[1.75rem] leading-[1.1]">{titulo}</h3>
+      <p className="rise mx-auto mt-3 max-w-[30ch] text-center text-[0.9rem] leading-snug text-white/80">{sub}</p>
       <div className="mt-4 grid flex-1 content-center gap-2.5">
         {ops.map((o, i) => {
           const on = esc === o.k;
@@ -1053,6 +1084,7 @@ function InteresseScene({ nome, onPick }: { nome: string; onPick: (k: "sim" | "n
               className={`pop relative flex items-center gap-4 overflow-hidden rounded-2xl border px-5 py-5 text-left text-white transition-all duration-300 active:scale-95 ${on ? "border-gold bg-gold/20 shadow-[0_0_34px_-4px_rgba(255,184,0,.65)]" : "border-gold/25 bg-gradient-to-b from-white/[0.1] to-white/[0.03]"} ${esc && !on ? "!opacity-25" : ""}`}>
               <span className={`grid size-14 shrink-0 place-items-center rounded-full border text-[1.7rem] ${on ? "border-gold bg-gold/30" : "border-gold/35 bg-[#0b1430]"}`}>{o.icon}</span>
               <span className="text-lg font-bold leading-tight">{o.t}</span>
+              {on && <span className="pop absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-gold text-xs font-black text-night">✓</span>}
             </button>
           );
         })}
@@ -1061,22 +1093,22 @@ function InteresseScene({ nome, onPick }: { nome: string; onPick: (k: "sim" | "n
   );
 }
 
-function DuvidaScene({ itens, onOk }: { itens: string[]; onOk: () => void }) {
+/** Carta antes da oferta: os cartões entram na palavra em que o Rodrygo fala deles. A legenda fica embaixo. */
+function CartaScene({ tl, wi }: { tl: Timeline | null; wi: number }) {
+  const at = (p: string) => (tl ? tl.words.findIndex((w) => w.w.toLowerCase().startsWith(p)) : -1);
+  const viu = (p: string) => { const i = at(p); return i >= 0 && wi >= i; };
   return (
-    <div className="absolute inset-x-4 bottom-7 top-14 flex flex-col">
-      <p className="mt-4 text-center text-[0.62rem] font-bold uppercase tracking-[0.28em] text-gold">Sem problema</p>
-      <h3 className="rise mx-auto mt-2 max-w-[18ch] text-center display text-[1.6rem] leading-[1.1]">Veja o que vem no <span className="text-gold">seu mapa</span></h3>
-      <ul className="mt-4 grid flex-1 content-center gap-2">
-        {itens.map((t, i) => (
-          <li key={t} style={{ animationDelay: `${0.15 + i * 0.15}s` }} className="pop flex gap-2.5 rounded-xl border border-gold/25 bg-white/[0.05] px-3.5 py-2.5 text-[0.9rem] leading-snug">
-            <span className="text-gold">✓</span><span>{t}</span>
-          </li>
-        ))}
-        <li style={{ animationDelay: `${0.15 + itens.length * 0.15}s` }} className="pop flex gap-2.5 rounded-xl border border-gold/50 bg-gold/10 px-3.5 py-2.5 text-[0.9rem] leading-snug">
-          <span>🛡️</span><span><b>7 dias de garantia.</b> Se não fizer sentido para você, devolvemos o seu dinheiro.</span>
-        </li>
-      </ul>
-      <button type="button" onClick={onOk} className="btn btn-pulse rise mt-3 w-full !px-2 !py-3.5 text-base">Continuar</button>
+    <div className="absolute inset-x-5 top-14 bottom-36 flex flex-col items-center justify-center gap-3 text-center">
+      <p className="rise text-[0.62rem] font-bold uppercase tracking-[0.24em] text-gold">Método NPS · Instituto Despertamente</p>
+      {viu("plataforma") && <p className="pop display text-[1.5rem] leading-tight">O seu 2027 numa <span className="text-gold">plataforma</span> só sua</p>}
+      {viu("normalmente") && <p className="pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-base text-white/80">Normalmente <s>R$ 100</s></p>}
+      {viu("black") && <p className="pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/70">Black Friday: saiu ainda mais barato</p>}
+      {viu("quarenta") && (
+        <div className="pop rounded-2xl border border-gold bg-gold/15 px-6 py-3 shadow-[0_0_34px_-6px_rgba(255,184,0,.6)]">
+          <p className="display text-[2.6rem] leading-none text-gold">R$ 44</p>
+          <p className="mt-1 text-xs font-semibold text-white/85">só até 31/12</p>
+        </div>
+      )}
     </div>
   );
 }

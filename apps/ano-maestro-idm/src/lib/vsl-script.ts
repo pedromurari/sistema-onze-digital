@@ -10,7 +10,8 @@ export type SegId =
   | "ano1" | "ano2" | "ano3" | "ano4" | "ano5" | "ano6" | "ano7" | "ano8" | "ano9"
   | "ponteDinheiro" | "ponteAmor" | "ponteTrabalho" | "ponteRecomeco"
   | "historia" | "painel" | "oferta"
-  | "dorDinheiro" | "dorAmor" | "dorCasa" | "dorTrabalho";
+  | "dorDinheiro" | "dorAmor" | "dorCasa" | "dorTrabalho"
+  | "interesse" | "q2Dinheiro" | "q2Amor" | "q2Casa" | "q2Trabalho" | "q3" | "carta";
 
 /** Áudios em public/vsl/audio/<id>.mp3: voz clonada do Rodrygo (ElevenLabs), gerados por idm-motion/tools/eleven_vsl.py. */
 export const VOICE_READY = true;
@@ -73,6 +74,21 @@ export const SCRIPT: Record<SegId, string> = {
     "Você me disse que cuida de todos e sobra pra você. Não faltou força. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa 47 reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
   dorTrabalho:
     "Você me disse que trabalha muito e não sai do lugar. Não faltou capacidade. Faltou saber quando. O nosso método, o NPS, de numerologia pitagórica aplicada, vem desenvolvendo e capacitando milhares de mulheres e homens por todo o Brasil e pelo mundo. O seu mapa te dá o caminho. Você abre o mês e vê o que fazer, onde insistir e onde parar. Vê as suas onze datas de ouro pra pedir, assinar e começar. E ainda leva o Mapa das Sete Esferas, que sozinho custa 47 reais. Custa menos que um jantar. E você tem sete dias pra testar: se não fizer sentido, eu devolvo. Toca no botão e abre o seu ano.",
+  // 12/12/2026 (Pedro): perguntas depois do número + carta antes da oferta (preço falado, a pedido dele).
+  interesse:
+    "Agora me responde: você quer conhecer o seu mapa completo? Os seus doze meses e as suas Sete Esferas?",
+  q2Dinheiro:
+    "Se você soubesse a hora certa de pedir e de guardar, o seu dinheiro ia render mais?",
+  q2Amor:
+    "Se você soubesse a hora certa de conversar, o seu relacionamento ia ter mais paz?",
+  q2Casa:
+    "Se você soubesse a hora certa de dizer não, ia sobrar mais tempo pra você?",
+  q2Trabalho:
+    "Se você soubesse a hora certa de aparecer, o seu trabalho ia ser mais reconhecido?",
+  q3:
+    "Quantas vezes você já prometeu que o ano ia ser diferente?",
+  carta:
+    "Então presta atenção no que eu vou te mostrar agora. O Método NPS é o mesmo estudo que a gente faz no atendimento e nas turmas presenciais do Instituto. Nós colocamos tudo dentro de uma plataforma, feita com o seu nome e a sua data. Normalmente a gente cobra cem reais por ela. Na Black Friday, no mês passado, ela saiu ainda mais barata. E agora, pensando em você e no seu 2027, a gente decidiu liberar de novo, por quarenta e quatro reais, só até o final do ano. Você chegou até aqui, respondeu tudo e já sabe o seu número. Essa condição é pra você.",
 };
 
 export type Word = { w: string; t: number };
