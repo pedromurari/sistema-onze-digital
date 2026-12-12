@@ -82,7 +82,7 @@ function RestrictedView() {
   );
 }
 
-export function CRMLayout() {
+export function CRMLayout({ viewInicial }: { viewInicial?: View } = {}) {
   const { user } = useAuth();
 
   // Um canal de realtime para o sistema inteiro: traduz mudanca no banco em invalidacao
@@ -95,6 +95,10 @@ export function CRMLayout() {
   const matrix = user?.permissionMatrix;
   const isAdmin = user?.tipo === 'admin';
   const [currentView, setCurrentView] = useState<View>(() => {
+    // Uma URL propria (ex: /painel) semeia o modulo inicial. Ela ganha do
+    // localStorage de proposito: quem abre um link direto quer AQUELA tela, nao
+    // a que estava aberta ontem. Sem URL, segue valendo o ultimo modulo usado.
+    if (viewInicial) return viewInicial;
     try { return (localStorage.getItem('crm_last_view') as View) || 'dashboard'; }
     catch { return 'dashboard'; }
   });
@@ -262,7 +266,9 @@ export function CRMLayout() {
       case 'posts': return isAdmin ? <Posts /> : <RestrictedView />;
       case 'parceiros': return isAdmin ? <Parceiros /> : <RestrictedView />;
       case 'ceo_rotina': return isAdmin ? <CeoRotina /> : <RestrictedView />;
-      case 'painel_ceo': return isAdmin ? <PainelCeo /> : <RestrictedView />;
+      // Nao basta ser admin: o painel do CEO e restrito por recurso, e a matriz
+      // do banco e quem decide. Ver o comentario de `recursoExigido` na Sidebar.
+      case 'painel_ceo': return matrix?.painel_ceo?.ver === true ? <PainelCeo /> : <RestrictedView />;
       case 'workshops': return <Workshops />;
       case 'diva': return <Diva />;
       case 'webinario': return <WebinarioPainel />;

@@ -22,9 +22,15 @@ interface SidebarProps {
   onMobileMenuOpenChange: (open: boolean) => void;
 }
 
+// `recursoExigido` esconde o item a menos que a matriz do banco diga `ver=true`
+// para aquele recurso -- e NAO aceita o atalho de admin. Existe porque
+// `canAccessView` faz `if (isAdmin) return true` antes de olhar recurso algum,
+// entao sem isto nao ha como ter um modulo restrito a uma pessoa so: todo admin
+// veria. Falha fechada de proposito: se a matriz nao vier, o item nao aparece --
+// num modulo restrito, esconder por duvida e o erro mais barato.
 type MenuItem =
-  | { key: View; label: string; icon: React.ElementType; adminOnly?: boolean }
-  | { group: string; label: string; icon: React.ElementType; adminOnly?: boolean; children: { key: View; label: string }[] };
+  | { key: View; label: string; icon: React.ElementType; adminOnly?: boolean; recursoExigido?: string }
+  | { group: string; label: string; icon: React.ElementType; adminOnly?: boolean; recursoExigido?: string; children: { key: View; label: string }[] };
 
 const BASE_MENU: MenuItem[] = [
   // Início
@@ -32,7 +38,7 @@ const BASE_MENU: MenuItem[] = [
   // CRM
   { key: 'pessoas',                    label: 'Pessoas',             icon: Contact },
   { key: 'ceo_rotina',                 label: 'CEO',                  icon: ClipboardList, adminOnly: true },
-  { key: 'painel_ceo',                 label: 'Painel do CEO',        icon: Gauge, adminOnly: true },
+  { key: 'painel_ceo',                 label: 'Painel do CEO',        icon: Gauge, adminOnly: true, recursoExigido: 'painel_ceo' },
   // DP Comercial
   { key: 'comercial_diretoria',        label: 'Diretoria',            icon: Megaphone },
   { key: 'time_comercial',             label: 'Time Comercial',      icon: Users },
@@ -266,6 +272,7 @@ export function Sidebar({ currentView, onViewChange, mobileMenuOpen, onMobileMen
 
   const renderMobileMenuItems = () => MENU.map((item) => {
     if ('adminOnly' in item && item.adminOnly && !isAdmin) return null;
+    if ('recursoExigido' in item && item.recursoExigido && matrix?.[item.recursoExigido]?.ver !== true) return null;
     if ('key' in item && !canAccessView(item.key, permissions, Boolean(isAdmin), matrix)) return null;
 
     if ('group' in item) {
@@ -377,6 +384,7 @@ export function Sidebar({ currentView, onViewChange, mobileMenuOpen, onMobileMen
 
         {MENU.map((item, idx) => {
           if ('adminOnly' in item && item.adminOnly && !isAdmin) return null;
+    if ('recursoExigido' in item && item.recursoExigido && matrix?.[item.recursoExigido]?.ver !== true) return null;
           if ('key' in item && !canAccessView(item.key, permissions, Boolean(isAdmin), matrix)) return null;
 
           const itemId = getItemId(item);

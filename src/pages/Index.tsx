@@ -5,6 +5,7 @@ import { CRMLayout } from '@/components/crm/CRMLayout';
 import { ParceiroPortal } from '@/components/crm/ParceiroPortal';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
+import type { AppView } from '@/lib/access-control';
 import { ehChunkVelho, recarregarUmaVez } from '@/lib/chunk-velho';
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: Error | null }> {
@@ -40,7 +41,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
   }
 }
 
-function AppContent() {
+function AppContent({ viewInicial }: { viewInicial?: AppView }) {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -60,15 +61,18 @@ function AppContent() {
 
   return (
     <LeadsProvider>
-      <CRMLayout />
+      <CRMLayout viewInicial={viewInicial} />
     </LeadsProvider>
   );
 }
 
-const Index = () => (
+// `viewInicial` existe para dar URL propria a um modulo (ex: /painel). O CRM
+// navega por estado, nao por rota, entao sem isto nao ha link que abra uma tela
+// especifica -- so entrar e clicar no menu.
+const Index = ({ viewInicial }: { viewInicial?: AppView } = {}) => (
   <ErrorBoundary>
     <AuthProvider>
-      <AppContent />
+      <AppContent viewInicial={viewInicial} />
     </AuthProvider>
   </ErrorBoundary>
 );

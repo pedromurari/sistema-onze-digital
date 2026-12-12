@@ -158,6 +158,9 @@ const App = () => (
               <Route path="/diva/confirmacao/:leadId"      element={<DivaConfirmacao />} />
               <Route path="/diva/terapeuta/:terapeutaId"   element={<DivaTerapeutaPainel />} />
               <Route path="/ir/:slug"               element={<LinkRedirect />} />
+              {/* URL propria do Painel do CEO. Rota estatica, entao ganha do
+                  curinga /:vendedor (react-router v6 prioriza estaticas). */}
+              <Route path="/painel"                 element={<Index viewInicial="painel_ceo" />} />
               <Route path="/"                       element={<RaizPorDominio />} />
               <Route path="*"                       element={<NotFound />} />
             </Routes>
