@@ -3,7 +3,7 @@ import Home from './Home';
 import Frente from './Frente';
 import Agenda from './Agenda';
 import Decisoes from './Decisoes';
-import Agentes from './Agentes';
+import Escritorio from './Escritorio';
 
 /**
  * Painel do CEO dentro do CRM.
@@ -18,19 +18,24 @@ import Agentes from './Agentes';
  * a tela de Frente abre pelo slug guardado em `frenteAberta`, não por `/frente/:slug`.
  * Login e checagem de permissão saíram: o CRM já autentica, e a view é admin-only
  * (a RLS por `painel_ceo` continua valendo no banco).
+ *
+ * 11/12/2026 (noite): a aba Agentes saiu e deu lugar ao Escritório. O CEO nao
+ * queria ler uma lista de agentes, queria andar pelo escritorio e parar em cada
+ * departamento -- entao a planta do predio e a primeira aba, e o detalhe de cada
+ * agente passou pra reuniao da sala, onde ele de fato mexe.
  */
 
-type Aba = 'inicio' | 'agenda' | 'decisoes' | 'agentes';
+type Aba = 'escritorio' | 'inicio' | 'agenda' | 'decisoes';
 
 const ABAS: { chave: Aba; rotulo: string }[] = [
+  { chave: 'escritorio', rotulo: 'Escritório' },
   { chave: 'inicio', rotulo: 'Início' },
   { chave: 'agenda', rotulo: 'Minha agenda' },
   { chave: 'decisoes', rotulo: 'Decisões' },
-  { chave: 'agentes', rotulo: 'Agentes' },
 ];
 
 export function PainelCeo() {
-  const [aba, setAba] = useState<Aba>('inicio');
+  const [aba, setAba] = useState<Aba>('escritorio');
   const [frenteAberta, setFrenteAberta] = useState<string | null>(null);
 
   function trocarAba(nova: Aba) {
@@ -63,6 +68,7 @@ export function PainelCeo() {
         </div>
       </header>
       <div className="mx-auto max-w-7xl px-5 py-7">
+        {aba === 'escritorio' && <Escritorio />}
         {aba === 'inicio' &&
           (frenteAberta ? (
             <Frente slug={frenteAberta} onVoltar={() => setFrenteAberta(null)} />
@@ -71,7 +77,6 @@ export function PainelCeo() {
           ))}
         {aba === 'agenda' && <Agenda />}
         {aba === 'decisoes' && <Decisoes />}
-        {aba === 'agentes' && <Agentes />}
       </div>
     </div>
   );
