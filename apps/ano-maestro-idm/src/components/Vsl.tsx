@@ -564,7 +564,7 @@ export default function Vsl({ teaser, onResult, onBuy, onSkip, onOferta, onRevea
             ops={[{ k: "muitas", icon: "😔", t: "Muitas vezes" }, { k: "algumas", icon: "🤏", t: "Algumas vezes" }]}
             onPick={(k) => { rastrear("cta_click", { rotulo: `q3_${k}` }); go("carta"); }} />
         )}
-        {step === "carta" && <CartaScene tl={seg.tl} wi={seg.wi} />}
+        {step === "carta" && <CartaScene tl={seg.tl} wi={seg.wi} artigo={OFERTAS[dor as Dor].artigo} onBuy={() => { track("buy_p"); rastrear("cta_click", { rotulo: "carta_comprar" }); onBuy("p", dor); }} />}
         {step === "historia" && <HistoriaScene tl={seg.tl} wi={seg.wi} />}
         {step === "painel" && <PanelScene teaser={teaser} birth={birth} name={firstName} />}
         {(step === "oferta" || step === "fim") && <OfertaScene tl={step === "fim" ? null : seg.tl} wi={seg.wi} py={py} dor={dor as Dor} onBuy={(t) => { track(`buy_${t}`); onBuy(t, dor); }} />}
@@ -771,7 +771,10 @@ function Reveal({ py, name, seg, tl, wi }: { py: number; name: string; seg: SegI
     <div className="absolute inset-0 overflow-hidden">
       <div className="vsl-flash absolute inset-0" />
       {[0, 1, 2].map((i) => <span key={i} className="vsl-onda" style={{ animationDelay: `${i * 0.16}s` }} />)}
-      <div className="vsl-tremor absolute inset-x-0 top-12 text-center">
+      {/* 12/12/2026: cabeçalho e cartões numa coluna só. Com o cartão fixo em top-[17.5rem], nome de ano
+          em 2 linhas ("Sabedoria e da Paciência") empurrava o texto para baixo dos cartões. */}
+      <div className="absolute inset-x-0 top-12 bottom-[8.5rem] flex flex-col">
+      <div className="vsl-tremor shrink-0 text-center">
         <span className="vsl-boom display inline-block text-[6rem] leading-none text-gold">{py}</span>
         <p className="rise mt-1 text-[0.7rem] font-bold uppercase tracking-[0.25em] text-white/70" style={{ animationDelay: ".9s" }}>Você está no Ano {py}</p>
         <p className="rise display text-[1.7rem] leading-tight" style={{ animationDelay: "1s" }}>{name}</p>
@@ -781,12 +784,13 @@ function Reveal({ py, name, seg, tl, wi }: { py: number; name: string; seg: SegI
           Esse é o número que você vive <span className="text-gold">hoje</span>. Em 2027 você entra em outro — e é ele que rege o seu ano inteiro.
         </p>
       </div>
-      <div className="absolute inset-x-5 top-[17.5rem] space-y-3">
+      <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-hidden px-5">
         {hits.map((h, k) => (
           <div key={h.at} className={`flex ${k % 2 ? "justify-end" : ""}`}>
-            <div className="pop"><p className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-[1rem] font-bold leading-tight shadow-2xl ${h.icon === "⚠️" ? "border-[#ff5a4d] bg-[#4a1015]" : "border-white/20 bg-[#101a3d]"}`} style={{ transform: `rotate(${k % 2 ? 2.5 : -2.5}deg)` }}><span className="text-2xl">{h.icon}</span>{h.label}</p></div>
+            <div className="pop"><p className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-[1rem] font-bold leading-tight shadow-2xl ${hits.length > 2 ? "!py-2 !text-[0.9rem]" : ""} ${h.icon === "⚠️" ? "border-[#ff5a4d] bg-[#4a1015]" : "border-white/20 bg-[#101a3d]"}`} style={{ transform: `rotate(${k % 2 ? 2.5 : -2.5}deg)` }}><span className="text-2xl">{h.icon}</span>{h.label}</p></div>
           </div>
         ))}
+      </div>
       </div>
     </div>
   );
@@ -1094,20 +1098,33 @@ function PerguntaScene({ n, eyebrow, titulo, sub, ops, onPick }: {
 }
 
 /** Carta antes da oferta: os cartões entram na palavra em que o Rodrygo fala deles. A legenda fica embaixo. */
-function CartaScene({ tl, wi }: { tl: Timeline | null; wi: number }) {
+function CartaScene({ tl, wi, artigo, onBuy }: { tl: Timeline | null; wi: number; artigo: string; onBuy: () => void }) {
   const at = (p: string) => (tl ? tl.words.findIndex((w) => w.w.toLowerCase().startsWith(p)) : -1);
   const viu = (p: string) => { const i = at(p); return i >= 0 && wi >= i; };
+  const preco = viu("quarenta");
   return (
-    <div className="absolute inset-x-5 top-14 bottom-36 flex flex-col items-center justify-center gap-3 text-center">
+    <div className="absolute inset-x-5 top-14 bottom-32 flex flex-col items-center justify-center gap-3 text-center">
       <p className="rise text-[0.62rem] font-bold uppercase tracking-[0.24em] text-gold">Método NPS · Instituto Despertamente</p>
-      {viu("plataforma") && <p className="pop display text-[1.5rem] leading-tight">O seu 2027 numa <span className="text-gold">plataforma</span> só sua</p>}
-      {viu("normalmente") && <p className="pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-base text-white/80">Normalmente <s>R$ 100</s></p>}
-      {viu("black") && <p className="pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/70">Black Friday: saiu ainda mais barato</p>}
-      {viu("quarenta") && (
-        <div className="pop rounded-2xl border border-gold bg-gold/15 px-6 py-3 shadow-[0_0_34px_-6px_rgba(255,184,0,.6)]">
-          <p className="display text-[2.6rem] leading-none text-gold">R$ 44</p>
-          <p className="mt-1 text-xs font-semibold text-white/85">só até 31/12</p>
+      {viu("plataforma") && <p className="vsl-boom display text-[1.5rem] leading-tight">O seu 2027 numa <span className="text-gold">plataforma</span> só sua</p>}
+      {viu("normalmente") && (
+        <p className={`pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-base text-white/80 transition-all duration-500 ${preco ? "scale-90 opacity-50" : ""}`} style={{ transform: "rotate(-2deg)" }}>
+          Normalmente <s className="decoration-[#ff5a4d] decoration-2">R$ 100</s>
+        </p>
+      )}
+      {viu("black") && (
+        <p className={`pop rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/70 transition-all duration-500 ${preco ? "scale-90 opacity-50" : ""}`} style={{ transform: "rotate(2deg)" }}>
+          Black Friday: saiu ainda mais barato
+        </p>
+      )}
+      {preco && (
+        <div className="vsl-boom relative rounded-2xl border border-gold bg-gold/15 px-6 py-3 shadow-[0_0_44px_-4px_rgba(255,184,0,.75)]">
+          <span className="vsl-onda" />
+          <p className="display text-[2.8rem] leading-none text-gold">R$ 44</p>
+          <p className="mt-1 text-xs font-semibold text-white/85">⏳ só até 31/12</p>
         </div>
+      )}
+      {viu("condição") && (
+        <button type="button" onClick={onBuy} className="btn btn-pulse pop mt-1 w-full !px-2 !py-3 text-base">🔓 Abrir {artigo}</button>
       )}
     </div>
   );
